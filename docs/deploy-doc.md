@@ -74,7 +74,36 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
-**v10.6** — a human who joins a shared world is no longer played by the AI.
+**v10.9** — v10.5 and v10.6 restored on top of v10.8. Play: **https://iqbalnabeel-cmd.github.io/age-of-crowns/**
+
+**READ THIS FIRST. v10.5 AND v10.6 WERE NEVER UPLOADED.** On 18 Dec 2026 GitHub held only v10.4:
+the v10.5 and v10.6 files died with a sandbox before he uploaded them, and the project files held
+no copy. v10.7 (stacking limits) and v10.8 (archer range) were then built on v10.4. **v10.9 puts
+both lost builds back, rebuilt from the notes below**, so the live game finally has what Notion
+had been describing since 26 Nov. **Check GitHub, not Notion, before saying a build is live.**
+
+- **v10.6 restored**: `tickAI` gates on `!G.emp[k].ai`; `join` sets the world's `ai=false`; seats
+  carry `seenT` in game hours; `SEAT_IDLE_H=72`; `x-aoc-token` on every client request and in BOTH
+  CORS allow-headers lists; `markSeen` before `advance`, and it hands a crown back at once even
+  when the clock does not move. `meta.gameT` mirrors `G.t` so the seat check needs no unpack.
+  Garrison readouts key on `gar.e`, not the province owner. Test: `tools/v106-seats.mjs`.
+- **v10.5 restored**: `cityGap` (rules.js), `cityHexR`/`cityTapR`/`garRoom`/`citiesAt`/
+  `resolveCityTap`/`pickCity`/`cityLabelY`/`labelBox` (ui.js). Label width measured again with
+  getBBox at **0.614 of the font size per character**, not 0.563, and 0.92 above the baseline:
+  0.563 let names overlap. A city with no figure and no name gets a count badge (`g.cgar`).
+  Paved roads: casing, carriageway and a broken centre line (`.roadline`). Test: `tools/v105-cities.js`.
+- **THE TAP CIRCLE NEEDS `style="stroke:none"`.** `.pin circle` in the CSS strokes every circle in a
+  pin and a CSS rule beats a presentation attribute, so the bigger invisible target drew as a ring.
+- **Two harnesses changed, with notes in them.** `v103-cull` asserts every army is ACCOUNTED FOR
+  (figure, count in name, or badge), as v10.6 found. `v96-navy` section 8 runs four seeds instead
+  of one: with the gate on the flag, `ai=true` really puts an eighth crown in play, and seed 4242
+  alone builds no Archer Galley (seeds 1 and 99 build 5 and 11).
+- **The whole suite was run before packaging**, which is the v10.6 lesson.
+
+**v10.8** — archer range (Loose order). **v10.7** — stacking limits, 10 a stack, 5 a fleet. Both
+built on v10.4; see the Notion pages `DESIGN — stacking limits` and `DESIGN — archer range`.
+
+**v10.6** (never uploaded until v10.9) — a human who joins a shared world is no longer played by the AI.
 Play: **https://iqbalnabeel-cmd.github.io/age-of-crowns/**
 
 **MULTIPLAYER WAS BROKEN FOR TWO HUMANS AND HAD BEEN SINCE v8.6.** Read the v10.6 section before
@@ -148,6 +177,9 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v10.9 | **The two lost builds, restored.** v10.5 and v10.6 were never uploaded and no copy survived; v10.7 and v10.8 had been built on v10.4. Both rebuilt from this doc on top of v10.8, with their tests, and the whole suite green | Audit, 18 Dec |
+| v10.8 | **Archer range.** Loose order at a neighbouring cell, return fire, walls soak, 3h between volleys | His design |
+| v10.7 | **Stacking limits.** 10 a land stack (20 a home garrison), 5 a fleet, softer penalties past it | His design |
 | v10.6 | **A second human was still played by the AI.** `tickAI` skipped `k===G.player` and nothing else, and on the server `G.player` is whoever MADE the world, so every joined crown was run by the AI as well as by its player. Live since v8.6; survived because **nobody has ever played a shared world with two humans in it**. The gate is now the `ai` flag, a seat sets it, and a crown unseen for 72 GAME hours goes back to the AI. Plus two display bugs the suite caught on the way | His question |
 | v10.5 | **Cities you can hit, and a map you can read.** His two v10.1 play-test ideas, and the measurement reframed the first one: a city's tap target was a flat **30px at every zoom**, under the project's own 40px floor from v7.6, but at his zoom the tightest pair of cities is **6px apart**, so a uniform bigger hex would have made it worse. Both the marker and the target now come from the distance to the nearest neighbour, an ambiguous tap asks instead of guessing, names never overprint, and a crowded city hides its garrison figure, which turned out to be what was actually burying the names | QA v10.1 |
 | v10.4 | **One link, one install.** The game ships as `index.html` at the bare Pages URL, so uploading over it replaces the live game in place and the home-screen icon picks it up by itself. Every build until now put the version in the ADDRESS, and an installed web app is pinned to the exact URL it came from, so **every single build forced him to delete the icon and install again.** Also puts the version in the More sheet, because the address was what used to carry it | His request |
@@ -164,7 +196,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v9.3 | **The full-window city screen.** A city on a phone opens as a window of its own with a red X and all four tabs inside, 8 build rows at once where the sheet fitted 4. Phones only; a laptop keeps the drawer. Plus the last nine user-facing strings still speaking in turns | v9.3 — the full-window city screen |
 | v9.2 | **The pace build.** Everything he wrote down after playing v9.1: the queue float, stacks showing per-type chips when zoomed out, everything three times faster, the free countryside emptied, no wounds or pause for marching, a smooth pinch, the new unit art folded in, and Add to Home Screen | v9.2 — the pace build |
 
-## v10.6 — SHARED WORLDS. THE AI GATE IS `ai`, NEVER `G.player`
+## v10.6 — SHARED WORLDS. THE AI GATE IS `ai`, NEVER `G.player` (lost before upload; restored in v10.9)
 
 He asked how multiplayer works now that every world holds all eight crowns. Reading the code to
 answer turned this up, and a test confirmed it before a line changed.
@@ -227,7 +259,7 @@ It now counts work under way, which an AI crown cannot help producing.
    ten men behind a strength band. It keys on `gar.e` now. Pre-existing, found at Baghdad with
    France holding the ground and an Abbasid army sitting in it.
 
-## v10.5 — CITIES SIZED BY THE ROOM THEY HAVE. READ THE NUMBERS BEFORE CHANGING ANY OF IT
+## v10.5 — CITIES SIZED BY THE ROOM THEY HAVE. READ THE NUMBERS BEFORE CHANGING ANY OF IT (lost before upload; restored in v10.9)
 
 His two asks from the v10.1 play test: *"why can't we design our cities like this big so that
 it's easy for me to tap it and see all the buildings that are being built in it?"* and *"why

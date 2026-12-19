@@ -12,7 +12,8 @@ Lead one of 8 historical empires across a real world map: 80 cities over 367 nam
 country, projected from actual coordinates. Hold 30 cities to win.
 
 - **A clock, not turns.** The world runs in hours and keeps running while you are away.
-- **18 units** across six arms and three tiers, with armour, wounds and scouting.
+- **22 units** across six arms and three tiers, with armour, wounds and scouting, plus stacking
+  limits and archers that can shoot at the next stretch of country.
 - **Five materials** plus manpower. Every city makes one of grain, timber, iron, stone or horses,
   chosen by what the place really was, and all eight crowns trade them on an open market.
 - **Rivers, roads and nine kinds of ground**, all of which change how far and how fast you march.
