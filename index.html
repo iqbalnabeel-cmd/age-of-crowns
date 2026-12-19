@@ -211,11 +211,12 @@ h1,h2,h3{font-weight:normal}
 #map.dragging{shape-rendering:optimizeSpeed}
 .seacell.stgt{fill:#bcd0c2;stroke:var(--gold);stroke-width:1.6;stroke-opacity:1}
 .seacell.ssel{stroke:#fffbe8;stroke-width:2;stroke-opacity:1}
-.meshlink{stroke:#5f5647;stroke-width:1.1;stroke-linecap:round;opacity:0.5;stroke-dasharray:4 4.5;vector-effect:non-scaling-stroke;pointer-events:none}
+.meshlink{stroke:#5f5647;stroke-width:1.1;stroke-linecap:round;opacity:0.48;stroke-dasharray:4 4.5;vector-effect:non-scaling-stroke;pointer-events:none}
 .meshnode{fill:#4a4234;opacity:0.75;pointer-events:none}
-.road{stroke:#f2ece0;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0.95;vector-effect:non-scaling-stroke;pointer-events:none}
-.roadcase{stroke:#3b3025;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:0.45;vector-effect:non-scaling-stroke;pointer-events:none}
-.cellpip{fill:#7a684a;opacity:0.4;pointer-events:none}
+.road{stroke:#efe6cf;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:0.885;vector-effect:non-scaling-stroke;pointer-events:none}
+.roadline{stroke:#8a7552;stroke-width:0.8;stroke-dasharray:5 6;fill:none;opacity:0.8;vector-effect:non-scaling-stroke;pointer-events:none}
+.roadcase{stroke:#2e251c;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;opacity:0.85;vector-effect:non-scaling-stroke;pointer-events:none}
+.cellpip{fill:#7a684a;opacity:0.22;pointer-events:none}
 .cell.target{stroke:var(--gold);stroke-width:1.6;stroke-dasharray:3 2.4}
 .cell.icept{stroke:#fffbe8;stroke-width:3.2;stroke-dasharray:4 2.4;stroke-opacity:1;fill:#b5382c!important}
 .cell.pathhl{stroke:#fffbe8;stroke-width:1.8}
@@ -2198,7 +2199,7 @@ const CHIPTH=280;
 const HELP_HTML='<b>Playing with someone else</b><ul><li>Choose <b>Play online</b> on the first screen, then <b>Create a world</b>. You get a six-letter code and a <b>link that carries it</b>. Send the link and whoever opens it lands straight on the join screen.</li><li>A new world <b>waits in the lobby</b> and its clock stands still until somebody presses <b>Begin the war</b>. So a friend who joins twenty minutes late is not twenty minutes behind.</li><li>Whoever made the world begins it. If they wander off, anyone in it may begin it after an hour.</li><li>Once it has begun, the world runs on a server on its own clock, <b>whether anyone is watching or not</b>. Close the game, come back tomorrow, and the war has moved on without you.</li><li>Every crown nobody has taken is played by the game.</li><li><b>Worlds you are in</b> are listed on the online screen. Your crown is proved by something kept on that device, so rejoin from the same browser and it is still yours.</li></ul><b>The goal</b><ul><li>Hold <b>30 of the 80 cities</b> to win. The game tells you the number at the top of the Standings screen, because a world can be set to a different one.</li><li>Thirty sounds modest and is not. Every crown starts with six, and the grey cities fight for their own ground now, so thirty means you are four or five times the size of anyone left standing. It was measured again after v9.8: thirty is the bar at which a determined crown wins in about <b>five weeks</b> whether there are two of you on the map or eight. Every crown in every world reaches it, so the bar is a finish line and not a wall.</li><li><b>You choose how long a war is before you begin.</b> On the start screen: <b>Short</b> is 20 cities and about a fortnight, <b>Normal</b> is 30, and <b>Long</b> is 42 and means breaking somebody properly. In a shared world the host chooses and everyone plays to it.</li><li><b>Capitals decide it.</b> Take a crown&rsquo;s capital and their empire comes apart: every day, the provinces furthest from their fallen capital throw off the crown and swear to whoever stands nearest. Retaking the capital stops it, so a collapse can still be fought.</li><li>Which means yours is the most important place on the map. Garrison it.</li><li>Every stretch of open country between the cities is ground you can take and hold too. A city pays 8 gold a day, a stretch of country 1.6.</li></ul><b>The clock</b><ul><li>There are no turns. The world runs on a clock and everything happens in hours.</li><li>The button at the top right sets the <b>speed of the world</b>. Tap it and pick: paused, real time, or one of three fast rates. Each says what it does to a day.</li><li>Leave the game and come back and the hours you were away are played out for you.</li></ul><b>Moving armies</b><ul><li>Tap your army, press <b>Move</b>, then tap where. Only the places you can reach light up.</li><li><b>Every army on the march has a name</b>, taken from its arm and the city that raised it: the <b>2nd Spearmen of Baghdad</b>, the <b>1st Knights of Aachen</b>. The short form sits under them on the map and the Chronicle uses it, so you can follow one force through a war.</li><li>The number never comes round again. Lose the 1st Spearmen and the next you raise are the 3rd, not the 1st.</li><li>Foot cross an average stretch of country in about <b>an hour and a half</b>, and <b>55 minutes</b> on a road. Horse do it in half that: <b>45 minutes</b>, or <b>27</b> on a road. Siege engines take <b>two and a half hours</b>.</li><li>Stretches are not all the same size, and since v8.5 the time <b>follows the distance</b>. A wide plain takes longer than two short steps through a valley, and the game now picks the route that is genuinely quickest rather than the one with fewest steps on it.</li><li>A <b>road</b> is the difference between arriving and arriving first. You start with roads between your own homeland cities, so you move faster at home than an invader does.</li><li>Tap somewhere far away and they set off and keep going until they arrive. You do not have to nurse them along.</li><li><b>Halt</b> stops them where they are. Past halfway across a stretch they finish it; short of halfway they turn round and come back. Either way the walk after you press it is shorter than the walk they had already done.</li><li><b>Route</b> is for when the short way is the wrong way. Press <b>Move</b> and the bar at the top offers <b>+ Stops</b>; it is also under <b>More</b>. Press it, then tap each place you want them to pass through, in order. The numbered stops appear on the map and the bar says how long the whole march takes. Press <b>March</b> and they go. Tap the last stop again to take it back.</li><li>Use it to go round a mountain, keep off a border, or arrive from a direction nobody is watching. The game still picks the way between one stop and the next, so a route costs you a few taps, not the convenience.</li><li><b>Split</b> divides the stack so only part of it goes. Until you split, the whole stack marches, including anyone who finishes training while you are looking at it.</li></ul><b>Archers</b><ul><li>An army with archers in it can <b>Loose</b>: shoot at an enemy army within range <b>without moving</b>. Press Loose, and what your archers can reach glows red.</li><li>Range is counted in stretches of country. Everyone starts at <b>1</b>, the next stretch. <b>Longbows reach 2</b> once you research Fletching level 3, Master Bowyers. Crossbows always reach 1, but they pierce armour.</li><li>Only the archers shoot. Nobody moves and no ground changes hands, even if the enemy is wiped out.</li><li>If the enemy has archers that can reach you, they <b>shoot back</b> at the same moment.</li><li>Walls soak up arrows: each ring stops some of them.</li><li>After a volley the archers need <b>3 hours</b> to gather arrows.</li><li>In a fight, <b>the line protects the archers</b>. While any spearmen, swordsmen or horse stand in front, archers take only half their share of the losses. A stack of nothing but archers has no such shelter.</li></ul><b>How big an army should be</b><ul><li>An army works best at <b>10 men or fewer</b>. A garrison inside its own city works best at <b>20 or fewer</b>.</li><li>You can go over. Every man past the limit fights at <b>three quarters strength</b>, and the whole army marches <b>2% slower</b> for each one, up to 20% slower.</li><li>So thirty men fight like twenty-five, not thirty. Two or three armies side by side beat one huge one.</li><li>The army card shows your troops against the limit, like <b>12 / 10</b>, and turns red when you are over.</li><li>Fleets work the same way: <b>5 warships</b>, then each extra ship fights at three quarters and the fleet sails 5% slower per ship, up to 20%. Troops crossing the sea are not affected.</li></ul><b>Columns on the road</b><ul><li>An army between two places is a <b>column</b>: strung out on the march, not formed for battle.</li><li>Anything of yours beside <b>either end</b> of that road may strike it. Those places glow <b>red</b>.</li><li>A column fights at &minus;40% and never fights to the last man. It breaks off and falls back to the ground it left, losing the march.</li></ul><b>Fighting</b><ul><li>A battle is not instant. It runs for <b>6 to 12 hours</b> and you can watch it. Tap the crossed swords on the map to see how it is going.</li><li>Any column of yours that reaches the province <b>before the fighting ends</b> joins in. Relief is real, so send it.</li><li>Attacking a defended city offers <b>Assault</b> (fight now) or <b>Lay siege</b> (starve it out). A <b>dashed ring</b> means a city is under siege.</li><li><b>A siege takes weeks, not hours.</b> The garrison starves a little each day, walls slow it down, and a big garrison behind three rings can hold for a month. Storming costs lives and settles it today; a siege costs time and settles it eventually.</li><li>Storming a defended city takes roughly <b>twice the numbers</b>. Forty-five men behind walls will throw back sixty, and need about ninety to break.</li><li>Units have hit points and armour. Wounds heal by the hour, fastest inside your own cities.</li><li><b>Marching costs your men nothing.</b> No wounds, no tiring, no waiting to recover, and an army that has just won a battle can attack again the same hour. The only thing that ever takes a man down is a fight.</li></ul><b>Scouting, and what the bands mean</b><ul><li>You cannot see what an enemy force is made of. You get one word for its size: <b>undefended</b>, <b>weak</b> (1 to 4), <b>moderate</b> (5 to 9), <b>strong</b> (10 to 15), <b>formidable</b> (16 or more).</li><li>Tap any strength band in the game to see that scale again.</li><li><b>Outriders</b> are how you see past it. 15 gold, a day to raise, and close to useless in a line. March them with an army and every enemy in that province and the ones beside it is reported <b>by name and number</b>.</li><li>Riders <b>take no ground</b>. A force of nothing but Outriders can walk anywhere and hold nothing, so they buy you sight and never land. Mix one real soldier in and the force takes ground as normal.</li><li>Lose the riders and the report goes cold. Sight is something you have to keep paying for.</li></ul><b>The map</b><ul><li><b>Every stretch of country has a name</b>, not just the cities. Zoom in and they appear. They are real places from that part of the world, so the map is somewhere you can talk about: you march to <b>Karkh</b>, not to the cell south of Baghdad.</li><li><b>Tap any stretch of country</b> and it tells you whose it is, what the ground does to a march and to a fight, whether a river runs along its edges, what it pays, what is standing on it, and what it borders.</li></ul><b>The ground</b><ul><li>Every stretch of country is a kind of ground. <b>Hills</b> and <b>mountains</b> are slow to cross and hard to take from anyone dug in. <b>Snow</b> is slow and gives no shelter. <b>Forest</b> and <b>marshland</b> are slow and they hide what is in them. <b>Desert</b> is slow and open. <b>Steppe</b> is faster than open country. The <b>suburbs</b> around a city are quick to move through and awkward to clear.</li><li>Press <b>Ground</b> on the left to colour the whole map by the country instead of by who owns it. The province outlines still say whose it is. Press it again to go back.</li><li>Tap the <b>Ground</b> line on any army or city to see the whole table.</li><li><b>The blue lines are rivers and they are real.</b> Crossing one adds half again to that stretch of the march, and attacking across one costs you a fifth of your strength in the fight.</li><li>A <b>road is a bridge</b>. Build one and the river costs you nothing, and rough ground costs you half what it did. That is most of the reason to build roads.</li><li><b>The tracks on the map are the ways you can march.</b> Thin dashed lines are cart tracks, branching out from each city into the country around it. A thick line is a <b>paved road</b>, laid on top of the very same track.</li><li>From a city’s <b>Buildings</b> tab you can pave the road to a neighbouring city, or <b>pave the tracks around this city</b>, which covers every stretch of country in the province. Your homeland came with its tracks paved. Land you conquer did not.</li><li>No track is ever drawn across open water. If you cannot see a line, you cannot march it, and you will need ships.</li><li>Inside a city only half the ground counts, so walls and mountains never stack into something nobody can take.</li><li>A force standing in forest or marsh reports <b>one band weaker</b> than it really is. Outriders close enough to see cut through that.</li></ul><b>The city queue</b><ul><li>Every city has <b>one queue</b>, and buildings and troops share it. The <b>Queue</b> tab shows what is under way and what is waiting, in the order it will be paid for.</li><li>Press <b>+Q</b> beside anything on the Recruit or Build tab to line it up, <b>even when you cannot afford it</b>. Nothing is charged until it starts.</li><li>The moment the gold is there, the thing at the top of the waiting list takes it and starts on its own. You do not have to come back and press anything.</li><li>The <b>arrows move an item up or down</b>, and that is the whole point of the queue: the order is how you tell the city what the next gold is for.</li><li>Something that cannot start because the <b>yard is busy</b> or the <b>day&rsquo;s muster is full</b> is stepped over, so one queued building never freezes your recruiting. Something that cannot start because the <b>treasury is short</b> holds everything behind it.</li><li>Dropping a waiting item costs nothing. Cancelling something already in training still refunds half, as it always did.</li></ul><b>Cities</b><ul><li>Tier 1 troops can be raised anywhere you rule. Tier 2 and 3 need <b>buildings</b>: Barracks, Archery Range, Stables, and a Siege Workshop for any siege engine.</li><li>Buildings may only be raised in your <b>homeland</b>, or in a conquered city once you <b>annex</b> it.</li><li>A freshly conquered city pays half tribute while the unrest settles.</li><li>Walls toughen the garrison and slow a siege.</li></ul><b>The sea</b><ul><li>Crossing water is <b>one order</b>. Tap a place across the water and the game offers to send them: they march into the water, sail, come ashore and march on.</li><li>Troops at sea <b>cannot fight</b>. Any warship that catches them will cut them to pieces, so escort them or pick a quiet crossing.</li><li>An enemy fleet sitting on your harbour blockades it and stops you building ships there.</li></ul><b>Three ships</b><ul><li><b>War Galley.</b> 30 gold, 16 hours, needs only a harbour. Carries three soldiers and is the cheapest strength on the water. <b>Losses always take the cheapest hulls first</b>, so a few galleys in front of better ships are a shield you can afford.</li><li><b>Archer Galley.</b> 55 gold, needs a <b>Naval Dock</b>. It <b>looses a volley before the fleets close</b>, and the enemy cannot answer it. Two archers beat two more galleys for the same number of hulls.</li><li><b>Fire Galley.</b> 85 gold, needs a <b>Naval Dock L2</b>. Carries nobody at all. It hits far harder when it is the one attacking, it <b>burns a troop crossing outright</b> with no survivors, and it is the only ship heavy enough to break a harbour.</li><li>The <b>Naval Dock</b> is a building like any other, in a port city, from the Buildings tab. L1 opens the archers, L2 opens the fire ships, and either one lays down every ship <b>a quarter faster</b>.</li><li>A ship you cannot build yet is still listed, greyed out, saying what it needs.</li></ul><b>Bombarding a harbour</b><ul><li>Bring a fleet alongside an enemy port and the fleet card offers to <b>bombard</b> it. Once a day.</li><li>It <b>kills part of the garrison</b> and, if you have brought enough Fire Galleys, <b>brings a wall down</b>. A walled harbour fires back and sinks some of your ships.</li><li><b>It never captures anything.</b> Ships cannot hold ground. What a bombardment does is make the landing that follows survivable, which is the whole point: shell the walls flat over two days, then put your men ashore.</li><li>A couple of War Galleys will scratch a garrison and nothing more. Breaking stone takes fire.</li></ul><b>Diplomacy</b><ul><li>You begin <b>at peace</b> with every crown, and their borders are sealed to you.</li><li><b>No crown will ever declare war on you first.</b> You are at war when you say so. They will fight each other the whole time, and they will fight back hard the moment you open it, but the first move is always yours.</li><li>Once you have drawn a sword on a crown they remember it, truce or no truce, and may declare on you from then on.</li><li>Tap one of their armies or one of their cities and the game offers you the declaration there and then. You can also open the <b>Diplomacy</b> panel.</li><li><b>Free lords</b>, the grey cities, may be attacked at any time and never declare on you.</li><li>But they are <b>not empty</b>. Every grey city has <b>walls from the first morning</b> and a garrison sized to what the city is worth, so you fight your way in rather than walk in.</li><li>The <b>country between them is open</b>. A free lord holds his city and nothing else, so you can march the whole length of the map without being stopped every mile. What you cannot do is stroll into the city at the end of it.</li><li>They are poor troops: <b>militia and levies only</b>, no horse, no siege. A free lord cannot march on you and cannot take anything of yours. He can only make taking his land cost you a real army and real days.</li><li>A <b>rich city</b> is a harder prize than a market town, and both grow stronger the longer you leave them. Take the ones you want early.</li><li>War costs no gold, but every other crown notes your appetite for conquest.</li></ul><b>The five things worth owning</b><ul><li>Gold is not the only thing you spend. <b>Every city makes one material</b> as well, and which one depends on the city: Toledo and Uppsala make iron, Jerusalem and Great Zimbabwe make stone, Mecca and Buda make horses, Cairo and Angkor make grain.</li><li><b>Grain</b> feeds your army, every single day. <b>Timber</b> makes bows, crossbows, siege engines and ships. <b>Iron</b> makes spears, swords and armour. <b>Stone</b> makes walls and roads. <b>Horses</b> make every kind of cavalry.</li><li>You also need <b>men</b>. One for a tier-1 soldier, two for tier 2, three for tier 3. They come in from your cities and the country around them, and no amount of gold hurries them.</li><li>The strip under the header is what you have, with what you gain each day underneath. <b>A number turns red when you are running out.</b></li><li><b>Tap any of them.</b> You get what is in store, what you make a day and where it comes from city by city, what it is spent on, and <b>what is sitting in a queue waiting for it</b>. There is a button straight to the Market from there too.</li><li><b>Your six home cities make all five between them</b>, and one of them doubles whatever your region is famous for. So you can always build something, and you will always want more of one thing than you have.</li><li>This is the real reason to take a particular city. A grey city is no longer eight gold a day; it is the timber you need for a siege train.</li></ul><b>Making more of what you have</b><ul><li>A city that makes a material can build the works for it, and <b>only for it</b>: a <b>Sawmill</b> where there is timber, a <b>Mine</b> for iron or stone, a <b>Stud Farm</b> for horses, a <b>Watermill</b> for grain.</li><li>Level 1 is <b>half as much again</b>, level 2 is <b>double</b>.</li><li>You cannot build a sawmill in a city with no timber, which is the point: these deepen what a place already is rather than letting every city make everything. Taking a particular city is still the way to get a particular thing.</li></ul><b>One conquest at a time</b><ul><li>You may only <b>annex one city at a time</b>. Start a second and the game tells you which one is holding it up.</li><li><b>Press +Q and it waits its turn</b>, beginning the moment the first finishes. So it is a queue, not a wall.</li><li>Every crown obeys it, including the ones the game plays. It is there so a crown that gets ahead does not digest what it swallows any faster than anyone else.</li><li>Annexation is quicker than it was to make up for it: <b>14 hours</b> for an ordinary city, <b>20</b> for a great one.</li></ul><b>Feeding an army</b><ul><li>Every soldier eats grain every day. <b>Half as much</b> standing in your own land as out in somebody else&rsquo;s.</li><li>Run short and nobody disappears. Your men stop healing and their condition slides, so a starving army is beaten before it is fought.</li><li>A city or two of grain feeds a hundred men in the field without you noticing. It only bites when your army has outgrown your land.</li></ul><b>The marketplace</b><ul><li>Press <b>Market</b> on the left. There is <b>nothing to build first</b> and no trading post to unlock. It is open from the first morning.</li><li><b>Every crown on the map trades there</b>, all eight of them, and they are genuinely buying and selling: they put up what they have too much of and they go looking for what they are short of, whether you are watching or not.</li><li>One tab per material. Each page shows what others are <b>selling</b> to you at the top, what they are <b>buying</b> from you underneath, and your own standing offers below that.</li><li>Press <b>Buy</b> and you take as much of that lot as your gold will cover. Press <b>Sell</b> and you fill as much of their order as you can. No numbers to type for the common case.</li><li>To set your own price, use <b>Make an offer</b>. The goods leave your store, or the gold leaves your treasury, <b>the moment you offer</b>, and comes straight back if you cancel. Nothing is ever lost in the middle.</li><li>You may hold <b>five offers</b> at a time, so an offer is a decision, not a fishing line.</li><li>Prices float. Anything in glut goes cheap and anything scarce is dear, and the band is roughly half to three times what the thing is normally worth.</li><li><b>An empire you are at war with will not deal with you.</b> Its offers vanish from the book the day you declare, and come back when the war ends. Starting a war with the only crown selling horses is a real cost.</li><li>This is the answer to a bad hand. If your corner of the world has no iron, you do not have to conquer iron. You can buy it, for as long as you can keep the peace with somebody who has it.</li></ul><b>How long things take</b><ul><li>Troops are raised in <b>6, 12 or 20 hours</b> depending on their tier. Buildings go up in <b>8 hours</b> for a first level and <b>16</b> for a second; a third ring of walls takes <b>24</b>. A road takes <b>12</b>, and annexing a conquered city <b>14 hours</b>, or 20 for a great one.</li><li>All of that was three times slower until v9.2, when it was priced in whole days instead of hours.</li></ul><b>Finding things on a phone</b><ul><li>The bar across the bottom is the whole menu: <b>Cities</b>, <b>Armies</b>, <b>Chronicle</b>, <b>Standings</b> and <b>More</b>. Everything else, including the Marketplace, Diplomacy, Research and the save code, is under More.</li><li><b>Armies</b> is new and it is the one to know. It lists every force you have, in the field and on the road, with what each one is doing. <b>Anything standing idle is listed first</b> and the tab wears a red count of them, because an idle army is one you have forgotten about.</li><li>Press <b>Go</b> on any row and the map flies to that force and opens its card.</li><li>The <b>Chronicle</b> tab also carries a count of what happened while you were not looking.</li><li>On a laptop the old icon rail down the left stays exactly as it was. The bottom bar is for phones, where width is scarce and your thumb is already at the bottom.</li></ul><b>Reading a city from the map</b><ul><li>Zoom in and small marks appear under each city, one for each thing built there: <b>walls</b> (with the number of rings), <b>barracks</b>, <b>archery range</b>, <b>stables</b>, <b>siege workshop</b>, <b>naval dock</b>, <b>market</b> and the works for whatever it makes.</li><li>They are always in the same order, so the shape of a city&rsquo;s row is something you learn rather than read. You can see which of your ports has the dock, and whether the city you are about to storm has one ring of wall or three, without opening anything.</li><li><b>Your own cities also show what they are doing right now.</b> A gold ring round the city fills as the work goes on, a chip above it says what is being built, and a small number beside it is how many troops are in the yard.</li><li>You see that for <b>your cities only</b>. What somebody else is building is theirs to know, the same as the size of their armies.</li></ul><b>Putting it on your phone</b><ul><li>Open the game in your browser, then choose <b>Install app</b> or <b>Add to Home Screen</b> from the browser menu. On iPhone it is the share button, then <b>Add to Home Screen</b>.</li><li>You get a crown icon on your home screen, and tapping it opens the game <b>full screen</b>, with no address bar across the top of the map.</li><li>It is the same game and the same save. Nothing is downloaded and there is no app store involved.</li></ul><b>Research</b><ul><li>Each level adds 10% damage to its track.</li></ul>';
 // v5.6j: there was no version marker anywhere in the game, so "is the deployed file the current
 // one" could only ever be answered by diffing bytes. It is now on screen, at the foot of Help.
-const GAME_VERSION='v10.8';
+const GAME_VERSION='v10.9';
 // garrison strength band for cities you do not own (no exact numbers — Nabeel's fog rule)
 // jump straight to one of your cities
 let _toastT=null;
@@ -4071,6 +4072,25 @@ function homeEmpOf(pv){return pv.home?BASE2EMP[pv.home]||null:null;}
 function cellOf(id){return MAPD5.cells[id];}
 
 function provOf(pid){return MAPD5.provs[pid];}
+// v10.5 (restored in v10.9): how much room a city has, in map units: the distance from its centre
+// to the nearest other city. Static map data, so it is worked out once. Samarra and Tikrit are 4
+// units apart, Baghdad 10, and 47 of the 80 cities have a neighbour inside 40, which is why one
+// uniform bigger hex was never the fix. The marker, the tap target and whether a garrison figure
+// is drawn all come from this number.
+let CITYGAP=null;
+function cityGap(pid){
+  if(!CITYGAP){
+    CITYGAP={};
+    const ids=Object.keys(MAPD5.provs);
+    for(const a of ids){
+      const A=MAPD5.provs[a]; let best=Infinity;
+      for(const b of ids){ if(a===b)continue; const B=MAPD5.provs[b];
+        const d=Math.hypot(A.cx-B.cx,A.cy-B.cy); if(d<best)best=d; }
+      CITYGAP[a]=best;
+    }
+  }
+  return CITYGAP[pid]===undefined?Infinity:CITYGAP[pid];
+}
 
 function cellOwnerOf(cid){return (G.cellOwner&&G.cellOwner[cid])||'neutral';}
 
@@ -7889,7 +7909,10 @@ function tickAI(){
   G._aiAt=G._aiAt||{};
   const keys=Object.keys(G.emp);
   keys.forEach((k,i)=>{
-    if(!G.emp[k].alive||k===G.player)return;
+    // v10.6 (restored in v10.9): the gate is the crown's own `ai` flag, never G.player. On the
+    // server G.player is whoever MADE the world, so gating on it ran every joined crown by AI too.
+    // In single player newGame sets ai=false for the player and true for the rest, so nothing moves.
+    if(!G.emp[k].alive||!G.emp[k].ai)return;
     if(G._aiAt[k]===undefined)G._aiAt[k]=i*(AI_THINK_H/Math.max(1,keys.length));
     while(G._aiAt[k]<=gameHours()&&!G.over){
       G._aiAt[k]+=AI_THINK_H;
@@ -9251,6 +9274,8 @@ function paintRoads(force){
   if(thread)rh+='<path class="meshlink" d="'+thread+'" fill="none"/>';
   if(casing)rh+='<path class="roadcase" d="'+casing+'" fill="none"/>';
   if(paved) rh+='<path class="road" d="'+paved+'" fill="none"/>';
+  // v10.5: a broken centre line, which is what stops a wide pale stroke reading as a river.
+  if(paved) rh+='<path class="roadline" d="'+paved+'" fill="none"/>';
   // a junction at every place a track can stop: the city is the hub, the country cells are stops
   for(const cid in MAPD5.cells){
     const c=MAPD5.cells[cid];
@@ -9517,6 +9542,73 @@ function setLayer(el,key,html){
 }
 function dropLayers(){ for(const k in _lay)delete _lay[k]; }
 
+// ==================== v10.5 (restored in v10.9): CITIES SIZED BY THE ROOM THEY HAVE ====================
+// His ask from the v10.1 play test: bigger cities, easy to tap. The measurement said a uniform
+// bigger hex would make it worse: the tap target was 30 screen px at every zoom (under this
+// project's own 40px floor), but at his zoom the tightest pair of cities is 6px apart. So the
+// marker, the invisible tap target and the garrison figure all come from cityGap, the distance to
+// the nearest other city. THE TARGET IS NOT THE PICTURE: the target may be twice the marker.
+// All sizes are SCREEN px; multiply by s (map units per screen px) to draw.
+function cityGapPx(pid,s){return cityGap(pid)/s;}
+function cityHexR(pid,s){
+  const pv=provOf(pid);
+  let r=Math.max(6.5,Math.min(12,cityGapPx(pid,s)*0.30));
+  if(pv&&pv.cap)r=Math.min(12,Math.max(r,8.4));          // a capital is never smaller than it was
+  return r*s;
+}
+function cityTapR(pid,s){return Math.max(11,Math.min(24,cityGapPx(pid,s)*0.5))*s;}
+// A garrison figure is a man plus a count chip, about 52px wide, drawn up and right of the hex.
+// In the picture he sent, six of them stacked over Mesopotamia were what buried "Mosul" and
+// "Kufa", not the names. Draw one only where the city has room; where it has not, the count goes
+// into the name, which is what the map already did when zoomed out.
+const GAR_ROOM_PX=44;
+function garRoom(pid,s){return cityGapPx(pid,s)>=GAR_ROOM_PX;}
+// Every city whose tap target covers this map point, nearest first.
+function citiesAt(mx,my,s){
+  const out=[];
+  for(const pid in MAPD5.provs){
+    const pv=provOf(pid), d=Math.hypot(pv.cx-mx,pv.cy-my);
+    if(d<=cityTapR(pid,s))out.push({pid,d});
+  }
+  return out.sort((a,b)=>a.d-b.d);
+}
+// AN AMBIGUOUS TAP ASKS. There is no zoom at which Samarra and Tikrit are separately thumb-able,
+// and the old behaviour (whichever marker drew last won) opened the wrong city without saying so.
+function resolveCityTap(clientX,clientY,domPid){
+  const svg=$('map'); const r=svg&&svg.getBoundingClientRect();
+  if(!r||!r.width){cityClick(domPid);return;}
+  const s=VB.w/r.width;
+  const mx=VB.x+((clientX-r.left)/r.width)*VB.w, my=VB.y+((clientY-r.top)/r.height)*VB.h;
+  const hits=citiesAt(mx,my,s);
+  if(!hits.length){cityClick(domPid);return;}          // a tap on a name, below the target
+  const close=hits.filter(h=>h.d-hits[0].d<8*s);       // genuinely a close call, in screen px
+  if(close.length<2){cityClick(hits[0].pid);return;}
+  pickCity(close.map(h=>h.pid));
+}
+function pickCity(pids){
+  let h='<div class="meta">Those cities sit almost on top of each other. Which did you mean?</div>';
+  pids.forEach(pid=>{
+    const pv=provOf(pid), own=ownerOf(pid);
+    h+='<div class="buildrow"><span><span class="crest" style="background:'+empColor(own)+'"></span> <b>'+pv.city+'</b>'+
+       '<br><span style="color:var(--muted);font-size:11.5px">'+empName(own)+'</span></span>'+
+       '<button class="primary" onclick="closeModal();cityClick(\''+pid+'\')">Open</button></div>';
+  });
+  showModal('Which city?',h,[['Cancel',closeModal,'']]);
+}
+// THE single source of where a city's name goes. The first declutter pass guessed a fixed offset
+// and was testing boxes nowhere near the text it was deciding about.
+function cityLabelY(L,where,s,LF){
+  if(where==='below')return L.pv.cy+L.hr+(L.pinRows?16*s:2*s)+LF*0.8;
+  const top=L.pv.cy-L.hr-(L.pv.cap?LF*0.95:0)-(L.work?16*s:0)-2*s;
+  return top-LF*0.22;
+}
+// The widest label runs 0.614 of the font size per character in this build's bold face, measured
+// with getBBox (the v10.5 notes said 0.563; that was a different measurement and let names
+// overlap). The glyphs rise 0.92 of the size above the baseline. Count the garrison tag too:
+// "Baghdad" is 7 characters and "Baghdad (10)" is 12.
+function labelBox(x,y,chars,LF){const w=chars*LF*0.62;return [x-w/2,y-LF*0.95,x+w/2,y+LF*0.25];}
+function boxHit(b,list){for(const p of list)if(b[0]<p[2]&&b[2]>p[0]&&b[1]<p[3]&&b[3]>p[1])return true;return false;}
+
 function updateMap(){
   const svg=$('map');
   const D=drawBox();
@@ -9584,8 +9676,10 @@ function updateMap(){
     }
     setLayer(gWarL,'war',wh);
   }
-  const R=4.6*s, RC=5.8*s, LF=13*s, CF=12*s, SW=1.3*s, LSW=3.4*s;
+  const LF=13*s, CF=12*s, SW=1.3*s, LSW=3.4*s;
   let ph='';
+  const GAR_SHOW=VB.w<=760;          // v10.5: decided here now, because the labels need to know it
+  const labels=[], obst=[];          // v10.5: names are placed after every hex and figure is known
   for(const pid in MAPD5.provs){
     const pv=provOf(pid);
     // v10.3. The city's own furniture reaches well past the province outline: the hex, the work
@@ -9597,14 +9691,14 @@ function updateMap(){
     const selc=G.selCity===pid;
     const showLbl=showAll||pv.cap||pv.home;
     ph+='<g class="pin" data-p="'+pid+'">';
-    ph+='<circle cx="'+pv.cx+'" cy="'+pv.cy+'" r="'+(15*s)+'" fill="transparent"/>';
+    const hr=cityHexR(pid,s);                               // v10.5: sized by the room it has
+    ph+='<circle cx="'+pv.cx+'" cy="'+pv.cy+'" r="'+cityTapR(pid,s)+'" fill="transparent" style="stroke:none"/>';   // the target is invisible (CSS .pin circle would stroke it)
     if(selc){
-      const rr=17*s;
+      const rr=hr+9*s;
       ph+='<path d="'+hexPath(pv.cx,pv.cy,rr)+'" fill="#c9a227" opacity="0.15"/>';
       ph+='<path d="'+hexPath(pv.cx,pv.cy,rr)+'" fill="none" stroke="#fffbe8" stroke-width="'+(2*s)+'" stroke-dasharray="'+(5*s)+' '+(4*s)+'"/>';
     }
     // hexagonal city marker (CoN style): dark casing, empire fill, inner ring, capitals larger with a star
-    const hr=(pv.cap?RC:R)*1.45;
     ph+='<path d="'+hexPath(pv.cx,pv.cy,hr+SW*1.1)+'" fill="#241d17" opacity="0.85"/>';
     ph+='<path d="'+hexPath(pv.cx,pv.cy,hr)+'" fill="'+empColor(own)+'" stroke="#1d1712" stroke-width="'+(SW*0.7)+'"/>';
     ph+='<path d="'+hexPath(pv.cx,pv.cy,hr*0.56)+'" fill="none" stroke="#fdf6e3" stroke-width="'+(SW*0.75)+'" opacity="0.55"/>';
@@ -9626,8 +9720,10 @@ function updateMap(){
     // YOUR cities only. What an enemy is building is exactly the sort of thing the fog rule has
     // covered since v7.7, and a progress ring over a city you have never scouted would be the
     // first place in the game that leaked it.
+    let work=false;
     if(VB.w<=PIN_TH&&own===G.player){
       const q=(G.buildQ||{})[pid];
+      work=!!q;
       const tr=(G.train&&G.train[pid])||[];
       if(q){
         // how far along, as a ring round the hex. `left` is in days and counts down, so the
@@ -9698,22 +9794,50 @@ function updateMap(){
         pinRows=1;
       }
     }
-    if(showLbl){
-      let tag='';
-      // Once the garrison is drawn beside the city its badge carries the number, so the label
-      // stops repeating it - in the CoN references the number beside a city is its LEVEL, never
-      // its troop count. Zoomed out, where no garrison is drawn, the label is the only signal
-      // and keeps the count.
-      if(gar&&!(VB.w<=760)){
-        if(own===G.player)tag=' ('+cnt(gar.u)+')';                 // your own cities show exact numbers
-        else{const b=garrisonBand(cnt(gar.u));tag=' <tspan fill="'+b.cls+'">'+bandGlyph(cnt(gar.u))+'</tspan>';}
-      }
-      // v9.7: the pins sit between the hex and the name, so the name steps down when there are
-      // any. Drawing them on top of each other was the first version and Baghdad read as a smudge.
-      const lblDrop=pinRows?16*s:0;
-      ph+='<text x="'+pv.cx+'" y="'+(pv.cy+16*s+lblDrop)+'" font-size="'+LF+'" font-weight="bold" fill="#241a10" text-anchor="middle" style="paint-order:stroke;stroke:#f3ecd8;stroke-width:'+LSW+'px">'+pv.city+tag+'</text>';
+    // v10.5: obstacles for the names. The hex, and the garrison figure where one will be drawn.
+    obst.push([pv.cx-hr,pv.cy-hr,pv.cx+hr,pv.cy+hr]);
+    const figHere=!!(gar&&GAR_SHOW&&garRoom(pid,s));
+    if(figHere)obst.push([pv.cx+5*s,pv.cy-34*s,pv.cx+40*s,pv.cy+2*s]);
+    // Where the figure is drawn its badge carries the number, so the name stops repeating it (in
+    // the CoN references the number beside a city is its LEVEL). Where it is not, the name does.
+    let tag='', tagChars=0;
+    if(gar&&!figHere){
+      // v10.6 (restored in v10.9): key on whose TROOPS they are, not who owns the province. At peace
+      // you may stand an army in another crown's city, and this fogged your own men behind a band.
+      if(gar.e===G.player){tag=' ('+cnt(gar.u)+')';tagChars=tag.length;}   // your own troops show exact numbers
+      else{const b=garrisonBand(cnt(gar.u));const g=bandGlyph(cnt(gar.u));tag=' <tspan fill="'+b.cls+'">'+g+'</tspan>';tagChars=g.length+1;}
     }
+    labels.push({pid,pv,hr,pinRows,work,selc,own,gar,figHere,show:showLbl,tag,
+                 chars:pv.city.length+tagChars,
+                 prio:selc?0:pv.cap?1:own===G.player?2:3});
     ph+='</g>';
+  }
+  // ==== v10.5: PLACE THE NAMES ====
+  // Selected, then capitals, then yours, then the rest. Below the hex first and ABOVE it as a
+  // fallback: without the fallback a north-south chain like Mosul, Tikrit, Baghdad, Kufa loses
+  // three names out of four. A name that fits nowhere is left out, and a city that then has
+  // neither a figure nor a name gets a count badge on its hex, because information is never lost.
+  const placed=[];
+  labels.sort((a,b)=>a.prio-b.prio||(a.pid<b.pid?-1:1));
+  for(const L of labels){
+    let y=null;
+    if(L.show){
+      const others=obst.filter(o=>!(o[0]===L.pv.cx-L.hr&&o[1]===L.pv.cy-L.hr));   // not its own hex
+      for(const where of ['below','above']){
+        const yy=cityLabelY(L,where,s,LF), b=labelBox(L.pv.cx,yy,L.chars,LF);
+        // the selected city always gets its name; a capital may sit over a neighbour's hex
+        if(L.selc||(!boxHit(b,placed)&&(L.pv.cap||!boxHit(b,others)))){y=yy;placed.push(b);break;}
+      }
+    }
+    if(y!==null){
+      ph+='<g class="pin clbl" data-p="'+L.pid+'"><text x="'+L.pv.cx+'" y="'+y+'" font-size="'+LF+'" font-weight="bold" fill="#241a10" text-anchor="middle" style="paint-order:stroke;stroke:#f3ecd8;stroke-width:'+LSW+'px">'+L.pv.city+L.tag+'</text></g>';
+    }else if(L.gar&&!L.figHere&&GAR_SHOW){
+      const n=cnt(L.gar.u), mine=L.gar.e===G.player;
+      const txt=mine?String(n):bandGlyph(n), fill=mine?'#f3ecd8':garrisonBand(n).cls;
+      const bw=Math.max(12,txt.length*6.4+5)*s, bh=11*s, bx=L.pv.cx+L.hr*0.35, by=L.pv.cy+L.hr*0.15;
+      ph+='<g class="pin cgar" data-p="'+L.pid+'"><rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+bh+'" rx="'+(2.5*s)+'" fill="#241d17" opacity="0.92" stroke="'+empColor(L.gar.e)+'" stroke-width="'+(1.1*s)+'"/>'+
+          '<text x="'+(bx+bw/2)+'" y="'+(by+bh*0.8)+'" font-size="'+(9*s)+'" font-weight="bold" text-anchor="middle" fill="'+fill+'">'+txt+'</text></g>';
+    }
   }
   // v8.8: and the name of every stretch of open country. Only close in, because at 900 map units
   // across, 287 more labels is not a map, it is a wall of text. They are deliberately quieter than
@@ -9728,6 +9852,9 @@ function updateMap(){
       if(!inDraw(cellBox(cid),D))continue;           // v10.3: 287 of these, mostly off screen
       const nm=landName(cid);
       if(!nm)continue;
+      // v10.5: country names are placed last and give way. A city is a thing you act on; a
+      // stretch of steppe is a thing you refer to.
+      if(boxHit(labelBox(c.x,c.y+4.4*s,nm.length,NF),placed))continue;
       const own=cellOwnerOf(cid);
       ph+='<text x="'+c.x+'" y="'+(c.y+4.4*s)+'" font-size="'+NF+'" text-anchor="middle" '+
           'fill="'+(own===G.player?'#2a1f12':'#4a3b28')+'" opacity="'+(own==='neutral'?0.72:0.92)+'" '+
@@ -9744,7 +9871,6 @@ function updateMap(){
   // switch. A garrison is just an army standing in a city, so it now obeys the same rule instead
   // of being hidden. GAR_SHOW only decides when a garrison is worth drawing at all; past it the
   // city label carries the city on its own.
-  const GAR_SHOW=VB.w<=760;
   let ah='', ch='';
   // v7: two kinds of force are drawn the same way. G.armies is what is standing still, G.col is
   // what is on the road, and a column is painted between the two provinces it is crossing.
@@ -9777,6 +9903,7 @@ function updateMap(){
     // its label, so the city and the troops holding it read as two separate things.
     const inCity=!!cc.city&&!it.isCol;
     if(inCity&&!GAR_SHOW)continue;              // zoomed out: the city label's count carries it
+    if(inCity&&!garRoom(cc.p,s))continue;       // v10.5: no room here; the name or a badge carries it
     let c=it.isCol?it.xy:(unitXY(cid,a)||cc);
     if(inCity){const pvc=provOf(cc.p); if(pvc)c={x:pvc.cx+GAR_DX*s, y:pvc.cy+GAR_DY*s};}
     const tot=cnt(a.u);
@@ -11090,7 +11217,7 @@ function openCityPanel(pid){
     const inc=mine?Math.round(cityIncome(pid,own)):null;
     h+='<div class="meta">'+empName(own)+(mine?' &middot; '+inc+' gold/day'+(occupTurnsLeft(pid)?' <span style="color:var(--danger)">(unrest &minus;50%, '+etaLabel(occupTurnsLeft(pid)*DAY_H)+' left)</span>':''):'')+' &middot; '+pv.cells.length+' lands'+(pv.cap?' &middot; capital':'')+'</div>';
     if(gar){
-      if(mine)h+='<div class="meta">Garrison: '+cnt(gar.u)+' troops</div>';
+      if(gar.e===G.player)h+='<div class="meta">Garrison: '+cnt(gar.u)+' troops'+(mine?'':' (yours)')+'</div>';   // v10.6: whose troops, not whose city
       else if(scoutSeesCell(pv.citycell,G.player))
         h+='<div class="meta">Garrison ('+empName(gar.e)+'):</div>'+scoutReport(gar.u,'the city');
       else h+='<div class="meta">Garrison ('+empName(gar.e)+'):</div>'+bandReport(cnt(gar.u),'',pv.citycell);
@@ -12359,7 +12486,7 @@ function initInput(){
           else if(t.hasAttribute('data-a'))
             armyClick(t.getAttribute('data-a'),
                       t.hasAttribute('data-fight')?'fight':(t.hasAttribute('data-col')?'col':''));
-          else if(t.hasAttribute('data-p'))cityClick(t.getAttribute('data-p'));
+          else if(t.hasAttribute('data-p'))resolveCityTap(lastX,lastY,t.getAttribute('data-p'));   // v10.5
           else if(t.hasAttribute('data-c'))cellClick(t.getAttribute('data-c'));
           else seaClick(t.getAttribute('data-s'));
         }else if(G&&G.seaTargeting&&G.selSea){
@@ -12781,9 +12908,13 @@ function netBase(){ return (localStorage.getItem('aocServer') || SERVER_URL || '
 async function netCall(path, body){
   const base = netBase();
   if(!base) throw new Error('No server address is set for this build.');
+  // v10.6 (restored in v10.9): every request carries the seat token, the 3s poll included, so the
+  // server knows who is actually at the table. A crown nobody has been seen on for a while goes
+  // back to the AI and comes straight back when its player does.
+  const hd = NET.token ? {'x-aoc-token': NET.token} : {};
   const res = await fetch(base + path, body ? {
-    method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)
-  } : {});
+    method: 'POST', headers: {'content-type': 'application/json', ...hd}, body: JSON.stringify(body)
+  } : {headers: hd});
   let data = null;
   try{ data = await res.json(); }catch(e){ throw new Error('The server said something I could not read.'); }
   if(!res.ok) throw new Error((data && data.error) || ('The server refused that (' + res.status + ').'));
