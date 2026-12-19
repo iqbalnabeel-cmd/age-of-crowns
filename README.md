@@ -28,7 +28,7 @@ country, projected from actual coordinates. Hold 30 cities to win.
 | `index.html` | **The game.** This is the one that is live at the link above. Uploading over it ships a new build to everyone, including anyone who has it on their home screen. |
 | `worker.js` | The multiplayer server. Cloudflare deploys it from this repo automatically. |
 | `aoc-source-v*.zip` | The full source tree for each build, plus the built file. This is the project's backup. |
-| `aoc-v*.html` | Older builds, kept so an old link still works. Not needed to play. |
+| `aoc-v*.html` | Old addresses. Each one now sends you straight to the current game (an app installed from an old address used to keep opening that old build). The old builds themselves are inside the `aoc-source-v*.zip` files. |
 
 The game is built from a source tree of separate files and concatenated into the single
 `index.html`. `node build.mjs --verify` proves the tree rebuilds the shipped file byte for byte,
