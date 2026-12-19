@@ -133,7 +133,7 @@ h1,h2,h3{font-weight:normal}
 #mapwrap{flex:1;min-width:0;position:relative;overflow:hidden;background:var(--sea)}
 #tiltbox{width:100%;height:100%;transition:transform .4s}
 #mapwrap.tilted #tiltbox{transform:scaleY(0.94) scale(1.03);transform-origin:50% 46%}
-#map{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#map{width:100%;height:100%;display:block;cursor:grab;touch-action:none;will-change:transform}
 #map.dragging{cursor:grabbing}
 #zoomctl{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:5}
 #zoomctl button{width:36px;height:36px;font-size:19px;padding:0}
@@ -207,8 +207,6 @@ h1,h2,h3{font-weight:normal}
 /* v5.6e: 793 stroked sea cells re-rasterise on every viewBox change, and non-scaling-stroke makes
    each one recompute its stroke geometry. On a 1440-wide phone that is what made panning crawl.
    Drop the sea linework for the duration of a drag — nobody reads the grid while the map is moving. */
-#map.dragging .seacell{stroke:none}
-#map.dragging{shape-rendering:optimizeSpeed}
 .seacell.stgt{fill:#bcd0c2;stroke:var(--gold);stroke-width:1.6;stroke-opacity:1}
 .seacell.ssel{stroke:#fffbe8;stroke-width:2;stroke-opacity:1}
 .meshlink{stroke:#5f5647;stroke-width:1.1;stroke-linecap:round;opacity:0.48;stroke-dasharray:4 4.5;vector-effect:non-scaling-stroke;pointer-events:none}
@@ -2199,7 +2197,7 @@ const CHIPTH=280;
 const HELP_HTML='<b>Playing with someone else</b><ul><li>Choose <b>Play online</b> on the first screen, then <b>Create a world</b>. You get a six-letter code and a <b>link that carries it</b>. Send the link and whoever opens it lands straight on the join screen.</li><li>A new world <b>waits in the lobby</b> and its clock stands still until somebody presses <b>Begin the war</b>. So a friend who joins twenty minutes late is not twenty minutes behind.</li><li>Whoever made the world begins it. If they wander off, anyone in it may begin it after an hour.</li><li>Once it has begun, the world runs on a server on its own clock, <b>whether anyone is watching or not</b>. Close the game, come back tomorrow, and the war has moved on without you.</li><li>Every crown nobody has taken is played by the game.</li><li><b>Worlds you are in</b> are listed on the online screen. Your crown is proved by something kept on that device, so rejoin from the same browser and it is still yours.</li></ul><b>The goal</b><ul><li>Hold <b>30 of the 80 cities</b> to win. The game tells you the number at the top of the Standings screen, because a world can be set to a different one.</li><li>Thirty sounds modest and is not. Every crown starts with six, and the grey cities fight for their own ground now, so thirty means you are four or five times the size of anyone left standing. It was measured again after v9.8: thirty is the bar at which a determined crown wins in about <b>five weeks</b> whether there are two of you on the map or eight. Every crown in every world reaches it, so the bar is a finish line and not a wall.</li><li><b>You choose how long a war is before you begin.</b> On the start screen: <b>Short</b> is 20 cities and about a fortnight, <b>Normal</b> is 30, and <b>Long</b> is 42 and means breaking somebody properly. In a shared world the host chooses and everyone plays to it.</li><li><b>Capitals decide it.</b> Take a crown&rsquo;s capital and their empire comes apart: every day, the provinces furthest from their fallen capital throw off the crown and swear to whoever stands nearest. Retaking the capital stops it, so a collapse can still be fought.</li><li>Which means yours is the most important place on the map. Garrison it.</li><li>Every stretch of open country between the cities is ground you can take and hold too. A city pays 8 gold a day, a stretch of country 1.6.</li></ul><b>The clock</b><ul><li>There are no turns. The world runs on a clock and everything happens in hours.</li><li>The button at the top right sets the <b>speed of the world</b>. Tap it and pick: paused, real time, or one of three fast rates. Each says what it does to a day.</li><li>Leave the game and come back and the hours you were away are played out for you.</li></ul><b>Moving armies</b><ul><li>Tap your army, press <b>Move</b>, then tap where. Only the places you can reach light up.</li><li><b>Every army on the march has a name</b>, taken from its arm and the city that raised it: the <b>2nd Spearmen of Baghdad</b>, the <b>1st Knights of Aachen</b>. The short form sits under them on the map and the Chronicle uses it, so you can follow one force through a war.</li><li>The number never comes round again. Lose the 1st Spearmen and the next you raise are the 3rd, not the 1st.</li><li>Foot cross an average stretch of country in about <b>an hour and a half</b>, and <b>55 minutes</b> on a road. Horse do it in half that: <b>45 minutes</b>, or <b>27</b> on a road. Siege engines take <b>two and a half hours</b>.</li><li>Stretches are not all the same size, and since v8.5 the time <b>follows the distance</b>. A wide plain takes longer than two short steps through a valley, and the game now picks the route that is genuinely quickest rather than the one with fewest steps on it.</li><li>A <b>road</b> is the difference between arriving and arriving first. You start with roads between your own homeland cities, so you move faster at home than an invader does.</li><li>Tap somewhere far away and they set off and keep going until they arrive. You do not have to nurse them along.</li><li><b>Halt</b> stops them where they are. Past halfway across a stretch they finish it; short of halfway they turn round and come back. Either way the walk after you press it is shorter than the walk they had already done.</li><li><b>Route</b> is for when the short way is the wrong way. Press <b>Move</b> and the bar at the top offers <b>+ Stops</b>; it is also under <b>More</b>. Press it, then tap each place you want them to pass through, in order. The numbered stops appear on the map and the bar says how long the whole march takes. Press <b>March</b> and they go. Tap the last stop again to take it back.</li><li>Use it to go round a mountain, keep off a border, or arrive from a direction nobody is watching. The game still picks the way between one stop and the next, so a route costs you a few taps, not the convenience.</li><li><b>Split</b> divides the stack so only part of it goes. Until you split, the whole stack marches, including anyone who finishes training while you are looking at it.</li></ul><b>Archers</b><ul><li>An army with archers in it can <b>Loose</b>: shoot at an enemy army within range <b>without moving</b>. Press Loose, and what your archers can reach glows red.</li><li>Range is counted in stretches of country. Everyone starts at <b>1</b>, the next stretch. <b>Longbows reach 2</b> once you research Fletching level 3, Master Bowyers. Crossbows always reach 1, but they pierce armour.</li><li>Only the archers shoot. Nobody moves and no ground changes hands, even if the enemy is wiped out.</li><li>If the enemy has archers that can reach you, they <b>shoot back</b> at the same moment.</li><li>Walls soak up arrows: each ring stops some of them.</li><li>After a volley the archers need <b>3 hours</b> to gather arrows.</li><li>In a fight, <b>the line protects the archers</b>. While any spearmen, swordsmen or horse stand in front, archers take only half their share of the losses. A stack of nothing but archers has no such shelter.</li></ul><b>How big an army should be</b><ul><li>An army works best at <b>10 men or fewer</b>. A garrison inside its own city works best at <b>20 or fewer</b>.</li><li>You can go over. Every man past the limit fights at <b>three quarters strength</b>, and the whole army marches <b>2% slower</b> for each one, up to 20% slower.</li><li>So thirty men fight like twenty-five, not thirty. Two or three armies side by side beat one huge one.</li><li>The army card shows your troops against the limit, like <b>12 / 10</b>, and turns red when you are over.</li><li>Fleets work the same way: <b>5 warships</b>, then each extra ship fights at three quarters and the fleet sails 5% slower per ship, up to 20%. Troops crossing the sea are not affected.</li></ul><b>Columns on the road</b><ul><li>An army between two places is a <b>column</b>: strung out on the march, not formed for battle.</li><li>Anything of yours beside <b>either end</b> of that road may strike it. Those places glow <b>red</b>.</li><li>A column fights at &minus;40% and never fights to the last man. It breaks off and falls back to the ground it left, losing the march.</li></ul><b>Fighting</b><ul><li>A battle is not instant. It runs for <b>6 to 12 hours</b> and you can watch it. Tap the crossed swords on the map to see how it is going.</li><li>Any column of yours that reaches the province <b>before the fighting ends</b> joins in. Relief is real, so send it.</li><li>Attacking a defended city offers <b>Assault</b> (fight now) or <b>Lay siege</b> (starve it out). A <b>dashed ring</b> means a city is under siege.</li><li><b>A siege takes weeks, not hours.</b> The garrison starves a little each day, walls slow it down, and a big garrison behind three rings can hold for a month. Storming costs lives and settles it today; a siege costs time and settles it eventually.</li><li>Storming a defended city takes roughly <b>twice the numbers</b>. Forty-five men behind walls will throw back sixty, and need about ninety to break.</li><li>Units have hit points and armour. Wounds heal by the hour, fastest inside your own cities.</li><li><b>Marching costs your men nothing.</b> No wounds, no tiring, no waiting to recover, and an army that has just won a battle can attack again the same hour. The only thing that ever takes a man down is a fight.</li></ul><b>Scouting, and what the bands mean</b><ul><li>You cannot see what an enemy force is made of. You get one word for its size: <b>undefended</b>, <b>weak</b> (1 to 4), <b>moderate</b> (5 to 9), <b>strong</b> (10 to 15), <b>formidable</b> (16 or more).</li><li>Tap any strength band in the game to see that scale again.</li><li><b>Outriders</b> are how you see past it. 15 gold, a day to raise, and close to useless in a line. March them with an army and every enemy in that province and the ones beside it is reported <b>by name and number</b>.</li><li>Riders <b>take no ground</b>. A force of nothing but Outriders can walk anywhere and hold nothing, so they buy you sight and never land. Mix one real soldier in and the force takes ground as normal.</li><li>Lose the riders and the report goes cold. Sight is something you have to keep paying for.</li></ul><b>The map</b><ul><li><b>Every stretch of country has a name</b>, not just the cities. Zoom in and they appear. They are real places from that part of the world, so the map is somewhere you can talk about: you march to <b>Karkh</b>, not to the cell south of Baghdad.</li><li><b>Tap any stretch of country</b> and it tells you whose it is, what the ground does to a march and to a fight, whether a river runs along its edges, what it pays, what is standing on it, and what it borders.</li></ul><b>The ground</b><ul><li>Every stretch of country is a kind of ground. <b>Hills</b> and <b>mountains</b> are slow to cross and hard to take from anyone dug in. <b>Snow</b> is slow and gives no shelter. <b>Forest</b> and <b>marshland</b> are slow and they hide what is in them. <b>Desert</b> is slow and open. <b>Steppe</b> is faster than open country. The <b>suburbs</b> around a city are quick to move through and awkward to clear.</li><li>Press <b>Ground</b> on the left to colour the whole map by the country instead of by who owns it. The province outlines still say whose it is. Press it again to go back.</li><li>Tap the <b>Ground</b> line on any army or city to see the whole table.</li><li><b>The blue lines are rivers and they are real.</b> Crossing one adds half again to that stretch of the march, and attacking across one costs you a fifth of your strength in the fight.</li><li>A <b>road is a bridge</b>. Build one and the river costs you nothing, and rough ground costs you half what it did. That is most of the reason to build roads.</li><li><b>The tracks on the map are the ways you can march.</b> Thin dashed lines are cart tracks, branching out from each city into the country around it. A thick line is a <b>paved road</b>, laid on top of the very same track.</li><li>From a city’s <b>Buildings</b> tab you can pave the road to a neighbouring city, or <b>pave the tracks around this city</b>, which covers every stretch of country in the province. Your homeland came with its tracks paved. Land you conquer did not.</li><li>No track is ever drawn across open water. If you cannot see a line, you cannot march it, and you will need ships.</li><li>Inside a city only half the ground counts, so walls and mountains never stack into something nobody can take.</li><li>A force standing in forest or marsh reports <b>one band weaker</b> than it really is. Outriders close enough to see cut through that.</li></ul><b>The city queue</b><ul><li>Every city has <b>one queue</b>, and buildings and troops share it. The <b>Queue</b> tab shows what is under way and what is waiting, in the order it will be paid for.</li><li>Press <b>+Q</b> beside anything on the Recruit or Build tab to line it up, <b>even when you cannot afford it</b>. Nothing is charged until it starts.</li><li>The moment the gold is there, the thing at the top of the waiting list takes it and starts on its own. You do not have to come back and press anything.</li><li>The <b>arrows move an item up or down</b>, and that is the whole point of the queue: the order is how you tell the city what the next gold is for.</li><li>Something that cannot start because the <b>yard is busy</b> or the <b>day&rsquo;s muster is full</b> is stepped over, so one queued building never freezes your recruiting. Something that cannot start because the <b>treasury is short</b> holds everything behind it.</li><li>Dropping a waiting item costs nothing. Cancelling something already in training still refunds half, as it always did.</li></ul><b>Cities</b><ul><li>Tier 1 troops can be raised anywhere you rule. Tier 2 and 3 need <b>buildings</b>: Barracks, Archery Range, Stables, and a Siege Workshop for any siege engine.</li><li>Buildings may only be raised in your <b>homeland</b>, or in a conquered city once you <b>annex</b> it.</li><li>A freshly conquered city pays half tribute while the unrest settles.</li><li>Walls toughen the garrison and slow a siege.</li></ul><b>The sea</b><ul><li>Crossing water is <b>one order</b>. Tap a place across the water and the game offers to send them: they march into the water, sail, come ashore and march on.</li><li>Troops at sea <b>cannot fight</b>. Any warship that catches them will cut them to pieces, so escort them or pick a quiet crossing.</li><li>An enemy fleet sitting on your harbour blockades it and stops you building ships there.</li></ul><b>Three ships</b><ul><li><b>War Galley.</b> 30 gold, 16 hours, needs only a harbour. Carries three soldiers and is the cheapest strength on the water. <b>Losses always take the cheapest hulls first</b>, so a few galleys in front of better ships are a shield you can afford.</li><li><b>Archer Galley.</b> 55 gold, needs a <b>Naval Dock</b>. It <b>looses a volley before the fleets close</b>, and the enemy cannot answer it. Two archers beat two more galleys for the same number of hulls.</li><li><b>Fire Galley.</b> 85 gold, needs a <b>Naval Dock L2</b>. Carries nobody at all. It hits far harder when it is the one attacking, it <b>burns a troop crossing outright</b> with no survivors, and it is the only ship heavy enough to break a harbour.</li><li>The <b>Naval Dock</b> is a building like any other, in a port city, from the Buildings tab. L1 opens the archers, L2 opens the fire ships, and either one lays down every ship <b>a quarter faster</b>.</li><li>A ship you cannot build yet is still listed, greyed out, saying what it needs.</li></ul><b>Bombarding a harbour</b><ul><li>Bring a fleet alongside an enemy port and the fleet card offers to <b>bombard</b> it. Once a day.</li><li>It <b>kills part of the garrison</b> and, if you have brought enough Fire Galleys, <b>brings a wall down</b>. A walled harbour fires back and sinks some of your ships.</li><li><b>It never captures anything.</b> Ships cannot hold ground. What a bombardment does is make the landing that follows survivable, which is the whole point: shell the walls flat over two days, then put your men ashore.</li><li>A couple of War Galleys will scratch a garrison and nothing more. Breaking stone takes fire.</li></ul><b>Diplomacy</b><ul><li>You begin <b>at peace</b> with every crown, and their borders are sealed to you.</li><li><b>No crown will ever declare war on you first.</b> You are at war when you say so. They will fight each other the whole time, and they will fight back hard the moment you open it, but the first move is always yours.</li><li>Once you have drawn a sword on a crown they remember it, truce or no truce, and may declare on you from then on.</li><li>Tap one of their armies or one of their cities and the game offers you the declaration there and then. You can also open the <b>Diplomacy</b> panel.</li><li><b>Free lords</b>, the grey cities, may be attacked at any time and never declare on you.</li><li>But they are <b>not empty</b>. Every grey city has <b>walls from the first morning</b> and a garrison sized to what the city is worth, so you fight your way in rather than walk in.</li><li>The <b>country between them is open</b>. A free lord holds his city and nothing else, so you can march the whole length of the map without being stopped every mile. What you cannot do is stroll into the city at the end of it.</li><li>They are poor troops: <b>militia and levies only</b>, no horse, no siege. A free lord cannot march on you and cannot take anything of yours. He can only make taking his land cost you a real army and real days.</li><li>A <b>rich city</b> is a harder prize than a market town, and both grow stronger the longer you leave them. Take the ones you want early.</li><li>War costs no gold, but every other crown notes your appetite for conquest.</li></ul><b>The five things worth owning</b><ul><li>Gold is not the only thing you spend. <b>Every city makes one material</b> as well, and which one depends on the city: Toledo and Uppsala make iron, Jerusalem and Great Zimbabwe make stone, Mecca and Buda make horses, Cairo and Angkor make grain.</li><li><b>Grain</b> feeds your army, every single day. <b>Timber</b> makes bows, crossbows, siege engines and ships. <b>Iron</b> makes spears, swords and armour. <b>Stone</b> makes walls and roads. <b>Horses</b> make every kind of cavalry.</li><li>You also need <b>men</b>. One for a tier-1 soldier, two for tier 2, three for tier 3. They come in from your cities and the country around them, and no amount of gold hurries them.</li><li>The strip under the header is what you have, with what you gain each day underneath. <b>A number turns red when you are running out.</b></li><li><b>Tap any of them.</b> You get what is in store, what you make a day and where it comes from city by city, what it is spent on, and <b>what is sitting in a queue waiting for it</b>. There is a button straight to the Market from there too.</li><li><b>Your six home cities make all five between them</b>, and one of them doubles whatever your region is famous for. So you can always build something, and you will always want more of one thing than you have.</li><li>This is the real reason to take a particular city. A grey city is no longer eight gold a day; it is the timber you need for a siege train.</li></ul><b>Making more of what you have</b><ul><li>A city that makes a material can build the works for it, and <b>only for it</b>: a <b>Sawmill</b> where there is timber, a <b>Mine</b> for iron or stone, a <b>Stud Farm</b> for horses, a <b>Watermill</b> for grain.</li><li>Level 1 is <b>half as much again</b>, level 2 is <b>double</b>.</li><li>You cannot build a sawmill in a city with no timber, which is the point: these deepen what a place already is rather than letting every city make everything. Taking a particular city is still the way to get a particular thing.</li></ul><b>One conquest at a time</b><ul><li>You may only <b>annex one city at a time</b>. Start a second and the game tells you which one is holding it up.</li><li><b>Press +Q and it waits its turn</b>, beginning the moment the first finishes. So it is a queue, not a wall.</li><li>Every crown obeys it, including the ones the game plays. It is there so a crown that gets ahead does not digest what it swallows any faster than anyone else.</li><li>Annexation is quicker than it was to make up for it: <b>14 hours</b> for an ordinary city, <b>20</b> for a great one.</li></ul><b>Feeding an army</b><ul><li>Every soldier eats grain every day. <b>Half as much</b> standing in your own land as out in somebody else&rsquo;s.</li><li>Run short and nobody disappears. Your men stop healing and their condition slides, so a starving army is beaten before it is fought.</li><li>A city or two of grain feeds a hundred men in the field without you noticing. It only bites when your army has outgrown your land.</li></ul><b>The marketplace</b><ul><li>Press <b>Market</b> on the left. There is <b>nothing to build first</b> and no trading post to unlock. It is open from the first morning.</li><li><b>Every crown on the map trades there</b>, all eight of them, and they are genuinely buying and selling: they put up what they have too much of and they go looking for what they are short of, whether you are watching or not.</li><li>One tab per material. Each page shows what others are <b>selling</b> to you at the top, what they are <b>buying</b> from you underneath, and your own standing offers below that.</li><li>Press <b>Buy</b> and you take as much of that lot as your gold will cover. Press <b>Sell</b> and you fill as much of their order as you can. No numbers to type for the common case.</li><li>To set your own price, use <b>Make an offer</b>. The goods leave your store, or the gold leaves your treasury, <b>the moment you offer</b>, and comes straight back if you cancel. Nothing is ever lost in the middle.</li><li>You may hold <b>five offers</b> at a time, so an offer is a decision, not a fishing line.</li><li>Prices float. Anything in glut goes cheap and anything scarce is dear, and the band is roughly half to three times what the thing is normally worth.</li><li><b>An empire you are at war with will not deal with you.</b> Its offers vanish from the book the day you declare, and come back when the war ends. Starting a war with the only crown selling horses is a real cost.</li><li>This is the answer to a bad hand. If your corner of the world has no iron, you do not have to conquer iron. You can buy it, for as long as you can keep the peace with somebody who has it.</li></ul><b>How long things take</b><ul><li>Troops are raised in <b>6, 12 or 20 hours</b> depending on their tier. Buildings go up in <b>8 hours</b> for a first level and <b>16</b> for a second; a third ring of walls takes <b>24</b>. A road takes <b>12</b>, and annexing a conquered city <b>14 hours</b>, or 20 for a great one.</li><li>All of that was three times slower until v9.2, when it was priced in whole days instead of hours.</li></ul><b>Finding things on a phone</b><ul><li>The bar across the bottom is the whole menu: <b>Cities</b>, <b>Armies</b>, <b>Chronicle</b>, <b>Standings</b> and <b>More</b>. Everything else, including the Marketplace, Diplomacy, Research and the save code, is under More.</li><li><b>Armies</b> is new and it is the one to know. It lists every force you have, in the field and on the road, with what each one is doing. <b>Anything standing idle is listed first</b> and the tab wears a red count of them, because an idle army is one you have forgotten about.</li><li>Press <b>Go</b> on any row and the map flies to that force and opens its card.</li><li>The <b>Chronicle</b> tab also carries a count of what happened while you were not looking.</li><li>On a laptop the old icon rail down the left stays exactly as it was. The bottom bar is for phones, where width is scarce and your thumb is already at the bottom.</li></ul><b>Reading a city from the map</b><ul><li>Zoom in and small marks appear under each city, one for each thing built there: <b>walls</b> (with the number of rings), <b>barracks</b>, <b>archery range</b>, <b>stables</b>, <b>siege workshop</b>, <b>naval dock</b>, <b>market</b> and the works for whatever it makes.</li><li>They are always in the same order, so the shape of a city&rsquo;s row is something you learn rather than read. You can see which of your ports has the dock, and whether the city you are about to storm has one ring of wall or three, without opening anything.</li><li><b>Your own cities also show what they are doing right now.</b> A gold ring round the city fills as the work goes on, a chip above it says what is being built, and a small number beside it is how many troops are in the yard.</li><li>You see that for <b>your cities only</b>. What somebody else is building is theirs to know, the same as the size of their armies.</li></ul><b>Putting it on your phone</b><ul><li>Open the game in your browser, then choose <b>Install app</b> or <b>Add to Home Screen</b> from the browser menu. On iPhone it is the share button, then <b>Add to Home Screen</b>.</li><li>You get a crown icon on your home screen, and tapping it opens the game <b>full screen</b>, with no address bar across the top of the map.</li><li>It is the same game and the same save. Nothing is downloaded and there is no app store involved.</li></ul><b>Research</b><ul><li>Each level adds 10% damage to its track.</li></ul>';
 // v5.6j: there was no version marker anywhere in the game, so "is the deployed file the current
 // one" could only ever be answered by diffing bytes. It is now on screen, at the foot of Help.
-const GAME_VERSION='v10.9';
+const GAME_VERSION='v11.0';
 // garrison strength band for cities you do not own (no exact numbers — Nabeel's fog rule)
 // jump straight to one of your cities
 let _toastT=null;
@@ -8771,6 +8769,13 @@ function cancelTrain(pid,i){                            // refund half when you 
 
 function fitView(){VB={x:0,y:0,w:MAPD5.W,h:MAPD5.H};applyVB();fitAspect(true);}
 
+// v11.0: the clamp every zoom obeys, as a pure function of a view box, so a live gesture can work
+// on its own copy of the view without touching the real one until the fingers lift.
+function clampZoomW(w,want){
+  const minW=want>=1?ZOOM_MIN_SHORT*want:ZOOM_MIN_SHORT;
+  const maxW=Math.max(MAPD5.W,MAPD5.H*want)*ZOOM_OUT_MARGIN;
+  return Math.max(minW,Math.min(maxW,w));
+}
 function zoomBy(f){
   const r=$('map').getBoundingClientRect();
   const want=(r.width&&r.height)?r.width/r.height:MAPD5.W/MAPD5.H;
@@ -12414,10 +12419,72 @@ function nearestReachableSea(clientX,clientY){
   }
   return (best&&bestD<=tol)?best:null;
 }
+// ==================== v11.0: SMOOTH PINCH ====================
+// His report: "it is very sluggish sometimes when I am trying to zoom in and zoom out". Measured
+// with Chrome slowed 6x to phone speed: a pinch ran at 161ms a frame on average, 0 of 80 frames
+// at full speed. Every finger movement changed the SVG viewBox, and a viewBox change makes the
+// browser re-rasterise all 367 land cells, 793 sea cells, the roads, rivers, names and armies,
+// with non-scaling strokes recomputed on every one of them. The v10.3 culling made the REDRAW
+// cheap; it did nothing for the RASTER, which was the real cost of a pinch.
+//
+// So while fingers are on the glass the map is not redrawn at all. The picture already on screen
+// is moved and stretched with a CSS transform, which the phone's GPU does for nearly nothing, the
+// way Google Maps does it. The moment the gesture ends the real view box is set once and the map
+// is drawn crisp at the new zoom. Zooming in looks soft for the length of the pinch; that is the
+// trade, and it is the same one every map app makes.
+//
+// GS holds the gesture: the view box and screen rect at the start, and the view box the fingers
+// have asked for so far. Nothing else in the game sees VB change until gestureEnd.
+let GS=null;
+function gestureBegin(){
+  if(GS)return GS;
+  const svg=$('map');
+  GS={vb0:{x:VB.x,y:VB.y,w:VB.w,h:VB.h},vb:{x:VB.x,y:VB.y,w:VB.w,h:VB.h},r0:svg.getBoundingClientRect()};
+  if(_vbTail){clearTimeout(_vbTail);_vbTail=null;}
+  return GS;
+}
+// Screen point to map point, measured against the view at the START of the gesture, because that
+// is the picture the GPU is stretching.
+function gestureMapPt(clientX,clientY,vb){
+  const r=GS.r0;
+  return {x:vb.x+(clientX-r.left)/r.width*vb.w, y:vb.y+(clientY-r.top)/r.height*vb.h};
+}
+function gesturePreview(){
+  const a=GS.vb0,b=GS.vb,r=GS.r0;
+  const k=a.w/b.w;
+  const tx=-((b.x-a.x)/a.w*r.width)*k, ty=-((b.y-a.y)/a.h*r.height)*k;
+  const svg=$('map');
+  svg.style.transformOrigin='0 0';
+  svg.style.transform='translate('+tx.toFixed(2)+'px,'+ty.toFixed(2)+'px) scale('+k.toFixed(5)+')';
+}
+// Zoom the gesture's view by f about a map point, keeping that point still on screen.
+function gestureZoom(f,mx,my){
+  const r=GS.r0, want=(r.width&&r.height)?r.width/r.height:MAPD5.W/MAPD5.H;
+  const v=GS.vb, w2=clampZoomW(v.w*f,want), k=w2/v.w;
+  v.x=mx-(mx-v.x)*k; v.y=my-(my-v.y)*k; v.w=w2; v.h=w2/want;
+}
+function gesturePan(dxPx,dyPx){
+  const v=GS.vb, r=GS.r0;
+  v.x-=dxPx*v.w/r.width; v.y-=dyPx*v.h/r.height;
+}
+function gestureEnd(){
+  if(!GS)return;
+  const v=GS.vb, moved=(v.x!==GS.vb0.x||v.y!==GS.vb0.y||v.w!==GS.vb0.w);
+  GS=null;
+  const svg=$('map');
+  // Same frame: drop the stretch and set the real view, so nothing jumps between the two.
+  svg.style.transform='';
+  if(!moved)return;
+  VB.x=v.x;VB.y=v.y;VB.w=v.w;VB.h=v.h;
+  applyVB();
+  // applyVB may have left a 90ms settle timer for a small change; the gesture is over, so settle now.
+  if(_vbTail){clearTimeout(_vbTail);_vbTail=null;_vbBand=zoomBand(VB.w);lastW=VB.w;updateMap();}
+}
+
 function initInput(){
   const svg=$('map');
   const ptrs=new Map();
-  let dragging=false,moved=0,lastX=0,lastY=0,pinchD=0,downT=null;
+  let dragging=false,moved=0,lastX=0,lastY=0,pinchD=0,downT=null,midX=0,midY=0;
   svg.addEventListener('pointerdown',e=>{
     downT=e.target;
     ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -12425,8 +12492,10 @@ function initInput(){
     else if(ptrs.size===2){
       const a=[...ptrs.values()];
       pinchD=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+      midX=(a[0].x+a[1].x)/2;midY=(a[0].y+a[1].y)/2;
+      gestureBegin();
     }
-    svg.setPointerCapture(e.pointerId);
+    try{svg.setPointerCapture(e.pointerId);}catch(err){}
   });
   svg.addEventListener('pointermove',e=>{
     if(!ptrs.has(e.pointerId))return;
@@ -12434,7 +12503,14 @@ function initInput(){
     if(ptrs.size===2){
       const a=[...ptrs.values()];
       const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
-      if(pinchD>0&&Math.abs(d-pinchD)>2){zoomBy(pinchD/d);pinchD=d;}
+      const mx2=(a[0].x+a[1].x)/2, my2=(a[0].y+a[1].y)/2;
+      // v11.0: zoom about the point between the fingers, and let the pair pan as it moves, rather
+      // than zooming about the middle of the screen. The map stays under the fingers.
+      gestureBegin();
+      gesturePan(mx2-midX,my2-midY);
+      if(pinchD>0&&d>0){const c=gestureMapPt(mx2,my2,GS.vb);gestureZoom(pinchD/d,c.x,c.y);}
+      pinchD=d;midX=mx2;midY=my2;
+      gesturePreview();
       moved=99;
       // keep the pan anchor under the fingers. Without this, lifting one finger left lastX/lastY
       // stranded wherever the pinch began, and the very next move applied that whole stale delta
@@ -12447,16 +12523,16 @@ function initInput(){
     moved+=Math.abs(dx)+Math.abs(dy);
     if(moved>6){
       svg.classList.add('dragging');
-      const r=svg.getBoundingClientRect();
-      const sc=VB.w/r.width;
-      VB.x-=dx*sc;VB.y-=dy*sc;
-      applyVB();
+      gestureBegin();                          // v11.0: a drag stretches the picture too
+      gesturePan(dx,dy);
+      gesturePreview();
     }
     lastX=e.clientX;lastY=e.clientY;
   });
   const up=e=>{
     ptrs.delete(e.pointerId);
     svg.classList.remove('dragging');
+    if(ptrs.size===0)gestureEnd();            // v11.0: the one real redraw of the gesture
     if(ptrs.size===1){
       // second finger lifted mid-pinch: re-anchor the pan on the finger still down and forget the
       // pinch distance, otherwise the next move jumps by the gap between the two fingers.
@@ -12510,22 +12586,18 @@ function initInput(){
       el.classList.toggle('pathhl',hl.includes(el.getAttribute('data-c')));
     });
   });
+  // v11.0: a burst of wheel ticks (or a laptop trackpad pinch, which arrives as wheel events) is one
+  // gesture: stretch the picture while it lasts and draw once when it has been quiet for 140ms.
+  let wheelEnd=null;
   svg.addEventListener('wheel',e=>{
     e.preventDefault();
-    const r=svg.getBoundingClientRect();
-    const mx=VB.x+(e.clientX-r.left)/r.width*VB.w;
-    const my=VB.y+(e.clientY-r.top)/r.height*VB.h;
+    gestureBegin();
+    const c=gestureMapPt(e.clientX,e.clientY,GS.vb);
     const f=e.deltaY>0?1.1:1/1.1;                 // finer, CoN-like zoom steps, centred on the cursor
-    // v8.5: the wheel had its own hard-coded stops, 180 in and 1.3x the world out, so the mouse and
-    // the buttons disagreed about how far the map went in both directions. One pair of limits.
-    const want=(r.width&&r.height)?r.width/r.height:MAPD5.W/MAPD5.H;
-    const wMin=want>=1?ZOOM_MIN_SHORT*want:ZOOM_MIN_SHORT;
-    const wMax=Math.max(MAPD5.W,MAPD5.H*want)*ZOOM_OUT_MARGIN;
-    const w2=Math.max(wMin,Math.min(wMax,VB.w*f));
-    const k=w2/VB.w;
-    VB.x=mx-(mx-VB.x)*k;VB.y=my-(my-VB.y)*k;
-    VB.w=w2;VB.h=VB.h*k;
-    applyVB();
+    gestureZoom(f,c.x,c.y);                       // one pair of limits for wheel, buttons and pinch (v8.5)
+    gesturePreview();
+    if(wheelEnd)clearTimeout(wheelEnd);
+    wheelEnd=setTimeout(()=>{wheelEnd=null;if(!ptrs.size)gestureEnd();},140);
   },{passive:false});
   $('zin').onclick=()=>zoomBy(1/1.18);
   $('zout').onclick=()=>zoomBy(1.18);

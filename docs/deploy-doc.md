@@ -74,6 +74,36 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v11.0** — SMOOTH PINCH. Play: **https://iqbalnabeel-cmd.github.io/age-of-crowns/**
+
+His report: sluggish when zooming in and out, and would an APK help. **An APK would not**: it runs
+the same code in the same Chrome engine. The cost was the SVG RASTER, not the redraw: every pinch
+frame changed the viewBox and the browser re-rasterised the whole map. Measured with Chrome's CPU
+throttle at 6x (`tools/v110-pinch.js`): **161ms a frame, 0 of 80 frames smooth** in v10.9, against
+**16.7ms, 80 of 80** in v11.0.
+
+- **While fingers are down nothing is redrawn.** `gestureBegin/gesturePan/gestureZoom/
+  gesturePreview/gestureEnd` in ui.js work on a COPY of the view (`GS.vb`) and show it as a CSS
+  transform on `#map` (GPU, `will-change:transform`). On release the real `VB` is set once and the
+  map is drawn crisp. Measured: **0.0px jump** for a city between the last stretched frame and the
+  real draw, after a pinch and after a drag. Settling costs one redraw, about 110 to 250ms at 6x.
+- **Pinch now zooms about the point between the fingers**, and the pair pans as it moves. It used
+  to zoom about the middle of the screen.
+- **Wheel and trackpad bursts are one gesture**, ended after 140ms of quiet.
+- **Removed `#map.dragging{shape-rendering:optimizeSpeed}` and `.seacell{stroke:none}`.** They
+  forced a full re-raster at the START of every drag, which is exactly the cost being removed.
+- **The zoom buttons still go straight through `applyVB`**, unchanged. `clampZoomW` is the one
+  clamp both paths use.
+- **`setPointerCapture` is wrapped in try**: it throws for synthetic pointers and was logging page
+  errors in every harness that dispatches pointer events.
+- **Not done, and not needed yet:** hiding detail mid-gesture (nothing is drawn mid-gesture now),
+  and a canvas renderer (only if the settle redraw is ever the complaint).
+- **v110-pinch's 90% smooth bar wobbles if the machine is busy** (71 of 80 when four browser suites
+  ran at once). Run it alone.
+
+Also in this PR: every old `aoc-v*.html` is a redirect to the current game, because an app
+installed from an old address opens that exact file for ever (he saw v9.8 after v10.9 went live).
+
 **v10.9** — v10.5 and v10.6 restored on top of v10.8. Play: **https://iqbalnabeel-cmd.github.io/age-of-crowns/**
 
 **READ THIS FIRST. v10.5 AND v10.6 WERE NEVER UPLOADED.** On 18 Dec 2026 GitHub held only v10.4:
@@ -177,6 +207,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v11.0 | **Smooth pinch.** The picture is stretched on the GPU while fingers move and drawn once on release: 161ms a frame to 16.7ms at phone speed. Pinch zooms about the fingers. Old addresses redirect to the current game | His report |
 | v10.9 | **The two lost builds, restored.** v10.5 and v10.6 were never uploaded and no copy survived; v10.7 and v10.8 had been built on v10.4. Both rebuilt from this doc on top of v10.8, with their tests, and the whole suite green | Audit, 18 Dec |
 | v10.8 | **Archer range.** Loose order at a neighbouring cell, return fire, walls soak, 3h between volleys | His design |
 | v10.7 | **Stacking limits.** 10 a land stack (20 a home garrison), 5 a fleet, softer penalties past it | His design |
