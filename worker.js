@@ -8057,6 +8057,9 @@ export class World {
     const m = this.loaded.meta;
     const who = Object.keys(m.seats).find(k => m.seats[k].token === body.token);
     if(!who) return json({error:'You do not hold a crown in this world.'}, 403);
+    // A player giving orders is plainly present, header or not. This also covers a phone still
+    // running a cached older build for a few minutes after an upload, which sends no header.
+    this.markSeen(body.token);
     // Nothing happens in the lobby. Without this a host could spend an hour recruiting while
     // everyone else watched a waiting room.
     if(!m.started)
