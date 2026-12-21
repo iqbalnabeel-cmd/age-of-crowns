@@ -74,6 +74,27 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v11.1** — PLAY TEST 1 FIXES. Play: **https://iqbalnabeel-cmd.github.io/age-of-crowns/**
+
+His notes on the Notion page `Play test 1 (v10.9)`, three items. Test: `tools/v111-playtest1.js`.
+
+1. **A real starting store for every crown.** It was one city's day of each (10 timber, 10 iron,
+   10 stone, 5 horses), less than one Sawmill costs. Now `START_RES` in data.js:
+   **100 grain, 60 timber, 60 iron, 60 stone, 30 horses**, the same for all eight crowns, human or
+   AI, local or shared world. `newGame` copies it. Gold and men are unchanged.
+2. **"The waiting list error is back again."** Not the v10.0 bug: the queue was right to wait.
+   The WORDS were wrong. `queuePanelHtml` handled three of `queueBlocked`'s five answers, so
+   `'res'` and `'men'` fell through to **"starting now"**. Two Sawmills in Basra with 0 iron sat
+   reading "starting now" under "Nothing is being built". Same v9.4 pattern as v10.0: one more
+   place that only knew about gold. Each row now says what it waits for ("needs 10 iron, you have
+   0"), and the list FORECASTS: what a row above takes comes out of gold, materials, men and the
+   yard before the next row is judged, so the second of two buildings says "the yard is busy".
+   New rules helper `queueRes(pid,it)`; `resWaiting` uses it and now counts annexations too.
+3. **"Why is it showing the units are tired?"** The WEARY badge was removed in v9.2 and last
+   shipped in **v9.1**. His screenshot has no resource strip (added v9.4), so it was an old build
+   still open on the phone, not the live game. v11.0 already made every old address redirect.
+   `v111-playtest1` asserts no WEARY anywhere after 50 hours. **Nothing to change in code.**
+
 **v11.0** — SMOOTH PINCH. Play: **https://iqbalnabeel-cmd.github.io/age-of-crowns/**
 
 His report: sluggish when zooming in and out, and would an APK help. **An APK would not**: it runs
@@ -207,6 +228,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v11.1 | **Play test 1 fixes.** Every crown starts with 100 grain and 60 of timber, iron and stone, 30 horses (was one city's day). The Queue tab said "starting now" for anything short of a material or men; it now says what each row waits for and forecasts the yard. The WEARY badge he saw was an old v9.1 page | Play test 1 (v10.9) |
 | v11.0 | **Smooth pinch.** The picture is stretched on the GPU while fingers move and drawn once on release: 161ms a frame to 16.7ms at phone speed. Pinch zooms about the fingers. Old addresses redirect to the current game | His report |
 | v10.9 | **The two lost builds, restored.** v10.5 and v10.6 were never uploaded and no copy survived; v10.7 and v10.8 had been built on v10.4. Both rebuilt from this doc on top of v10.8, with their tests, and the whole suite green | Audit, 18 Dec |
 | v10.8 | **Archer range.** Loose order at a neighbouring cell, return fire, walls soak, 3h between volleys | His design |
@@ -1222,6 +1244,7 @@ node tools/v98-last-ui.js                   # the length picker, the Industry se
 node tools/v100-playtest.mjs                # the queue keeps what it cannot afford yet
 node tools/v101-ui.js                       # the resource panels, and the city work display
 node tools/v102-siege.mjs                   # a siege takes DAYS, and the same time at any step size
+node tools/v111-playtest1.js                # play test 1: starting store, the Queue tab's words, no WEARY
 node art/bench.js                           # what the shaded art costs to draw
 ```
 **Prefer node harnesses over Playwright where the question is about rules.** `server/rules.mjs` runs the same code the server runs and 10 worlds take 12 seconds against several minutes in a browser. **A full-game sweep needs a long timeout** and exceeds the 2-minute foreground limit: run it with `nohup ... &` and poll the log.
