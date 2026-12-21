@@ -74,6 +74,22 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v11.2** — THE ANSWERING VOLLEY. Two archer bugs from the 21 Dec review of v10.8, both shown by a
+harness before they were fixed (`tools/v112-answer.mjs`, which fails 6 checks without the fix).
+
+- **Walls now soak the answer as well as the volley.** `looseWallMult` was applied to arrows going
+  INTO a walled city but not to the answer coming back at archers shooting OUT of their own city.
+  Behind L3 walls the incoming volley fell from 1.6 to 0.9 men's worth while the answer stayed at
+  1.6. Both `loose()` and `looseEstimate()` now soak the answer with the shooter's own walls.
+- **Archers still gathering arrows cannot answer.** `looseAnswer()` returns nothing while the
+  target's `lc>0`. Before, they answered with a full volley every time, so "answering costs them
+  their next volley" cost nothing. Their own wait is left as it was. The confirm card says
+  "Their archers are still gathering arrows, so they cannot answer" (`est.reloading`).
+- The AI's loose decision uses `looseEstimate`, so it picks the fixes up without a change.
+- Built on v11.1 (play test 1 fixes). No other rule changed. Rules suite all green, v98-last
+  included. Browser harnesses were not run this time: the sandbox had no Chromium. The only
+  interface change is one sentence on the confirm card.
+
 **v11.1** — PLAY TEST 1 FIXES. Play: **https://iqbalnabeel-cmd.github.io/age-of-crowns/**
 
 His notes on the Notion page `Play test 1 (v10.9)`, three items. Test: `tools/v111-playtest1.js`.
@@ -228,6 +244,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v11.2 | **The answering volley.** Walls soak the answer onto archers shooting out of their own city, and archers still gathering arrows cannot answer. Found in the 21 Dec review; `tools/v112-answer.mjs` | Review, 21 Dec |
 | v11.1 | **Play test 1 fixes.** Every crown starts with 100 grain and 60 of timber, iron and stone, 30 horses (was one city's day). The Queue tab said "starting now" for anything short of a material or men; it now says what each row waits for and forecasts the yard. The WEARY badge he saw was an old v9.1 page | Play test 1 (v10.9) |
 | v11.0 | **Smooth pinch.** The picture is stretched on the GPU while fingers move and drawn once on release: 161ms a frame to 16.7ms at phone speed. Pinch zooms about the fingers. Old addresses redirect to the current game | His report |
 | v10.9 | **The two lost builds, restored.** v10.5 and v10.6 were never uploaded and no copy survived; v10.7 and v10.8 had been built on v10.4. Both rebuilt from this doc on top of v10.8, with their tests, and the whole suite green | Audit, 18 Dec |
@@ -1277,6 +1294,12 @@ node art/bench.js                           # what the shaded art costs to draw
 - **A tap, never a drag.** The map already pans and pinches.
 
 ## Still open
+- **From the 21 Dec review, not fixed yet (his call):** (1) during a pinch-out or a long drag the
+  stretched picture leaves plain sea at the edges until release, because only what was drawn
+  is moved (read from the code, not seen on a phone); a mid-gesture redraw past a threshold
+  would fix it. (2) `SEAT_IDLE_H` is 72 GAME hours: about 7 real minutes at 600x and 72 seconds
+  at 3600x, and a locked phone stops the 3s poll, so the AI takes a seat fast on quick worlds.
+  A real-time floor would help. On Hard an AI-run human crown also gets the AI's +15% income.
 - **THE MAP-IS-NOT-FAIR FINDING IS WITHDRAWN. It was the siege bug.** The old entry here read:
   24 campaigns, Song won 12, England and the Abbasids 0. After the v10.2 fix, across 12 worlds:
   Abbasids 4, Song 3, Mali 3, England 1, HRE 1. **Five crowns win, including both that never had.**
