@@ -74,6 +74,31 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v11.5** — THE WIN CHANCE TELLS THE TRUTH. Nabeel picked this ahead of alliances, 22 Dec 2026.
+
+- **What was wrong.** The chance in the attack box was a formula comparing how hard each side hits. A
+  battle here is won only if every defender is DEAD when the time runs out (about three exchanges' worth);
+  if both sides stand, the attacker goes home. The formula never asked that. 14 swords against 10 said 77%
+  and took the ground in 0 of 300. Over 28 line-ups it was out by 30 points on average, 84 at worst.
+- **Now `battleForecast` fights the battle 600 times on copies and counts** (16 ms). The real battle and the
+  forecast share one copy of the arithmetic, `fightVolley` and `fightExchange`, so they cannot drift again.
+  Same 28 line-ups: 0.2 points out on average, 3 at worst.
+- It also counts wounds the attackers carry, the river on the LAST stretch of the road (it used to look at the
+  first), and men sent into a battle of ours already running.
+- The box adds the likeliest outcome when it is not a win, and how many men you should expect to lose.
+- Striking a column works the same way (`strikeColumn`, `oddsOfIntercept`): the number is the chance it breaks.
+- **Battles are unchanged and so is the AI.** Three seeded 25 day worlds are identical to v11.4, hash for hash.
+- **The AI keeps the old formula, now `aiOdds`**, because its bars were tuned against it. Giving it the true
+  number was tried on 24 worlds: median 25.5 days both ways, 83% of assaults won both ways, about 4 times
+  the work. Not worth it.
+- **An attack in open country needs about 1.8 times the men** (18 mixed against 10 is 77%, 16 is 3%). That was
+  always so; nobody could see it.
+- **Two battle rules found broken, NOT changed, his call:** (1) `w`, the "arrived on the march" 20% penalty
+  he had removed in v9.2, still weakens defenders in `fightRound`, and for a human's army it never wears
+  off. (2) The Forced button under More does nothing: the order never carries it. The attack box used to
+  claim a 20% penalty for it; that line is gone.
+- Test: `tools/v115-odds.mjs` (quotes the number, fights the battle, compares), `tools/v115-odds-ui.js` (phone).
+
 **v11.4** — ARCHERS HELP A NEARBY BATTLE. Seven rulings by Nabeel, 22 Dec 2026.
 
 - Archers within range of a battle can Loose into it. The arrows hit only the enemy, at 75% of a normal
@@ -290,6 +315,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v11.5 | **The win chance tells the truth.** The number before an attack is now counted from 600 trial battles | v11.4's testing: 77% shown, 0 of 300 won |
 | v11.4 | **Archers help a nearby battle.** Loose into a battle in range at 75%, hitting only the enemy. Archers fight at 50% up close | Nabeel's seven answers, 22 Dec |
 | v11.3 | **The AI splits its big armies.** Over 10 men it shares them out over several cities, and a siege keeps only the ring it needs. Beat the old AI in 70 of 96 games; median game 37 days to 26 | Backlog, 22 Dec |
 | v11.2 | **The answering volley.** Walls soak the answer onto archers shooting out of their own city, and archers still gathering arrows cannot answer. Found in the 21 Dec review; `tools/v112-answer.mjs` | Review, 21 Dec |
