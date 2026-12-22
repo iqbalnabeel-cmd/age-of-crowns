@@ -74,6 +74,29 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v11.4** — ARCHERS HELP A NEARBY BATTLE. Seven rulings by Nabeel, 22 Dec 2026.
+
+- Archers within range of a battle can Loose into it. The arrows hit only the enemy, at 75% of a normal
+  volley (`LOOSE_FIGHT_MULT`). Nobody in the battle answers; the enemy's other archers in reach may.
+  No limit on how many armies help; each still waits 3 hours.
+- Archers fight at 50% once the lines close (`ARCHER_CLOSE`, was 65%), in all three kinds of fight.
+- Stack limit stays 10, or 20 in their own city. Loose used to count 10 in a city too; now it does not.
+- **Allies: the rule is written, but the game has no alliances**, only war and peace. `allied()` in
+  rules.js is the one place that asks. Nothing sets `state:'ally'` yet, and `packSave` stores only
+  war or not war, so the alliances build must widen that. Nabeel chose to ship without and do them next.
+- `strength()` now counts archers at what a battle gives them, so quoted odds follow the 50%.
+- **Does surrounding a battle win it?** (`tools/v114-surround.mjs`, 200 battles a line, open ground,
+  spears and swords in the battle, helping armies of 10.) Even fight, helping the attacker: crossbows win it from 2
+  armies, longbows about half the time from 4 and always from 6. Outnumbered 2 to 1: crossbows from 2 or 3,
+  longbows from 6 (defending) or 8 (attacking, needs Fletching 3). Outnumbered 4 to 1: only 6 crossbow
+  armies, and only reliably when defending.
+- **The AI hardly uses it:** 8 volleys in 5,921 battles (`tools/v114-games.mjs`, 48 games), so this is
+  mostly a player's tool. Game length is about the same: median 26.5 days to 28 over 28 worlds.
+- Not changed, worth a look: the opening volley of a live battle is 0.25 while `LOOSE_SHARE` is 0.35 and
+  its comment says they match. And quoted odds run high even without archers: 14 swords against 10
+  quotes 77% and took the ground in 0 of 300 battles.
+- Tests: `tools/v114-help.mjs` (one section per ruling), `tools/v114-help-ui.js` (on a phone screen).
+
 **v11.3** — THE AI SPLITS ITS BIG ARMIES. The stacking limits of v10.7 bound the AI but nobody had
 told it. Measured on v11.2: 46 to 53% of its men stood in stacks past the limit.
 
@@ -267,6 +290,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v11.4 | **Archers help a nearby battle.** Loose into a battle in range at 75%, hitting only the enemy. Archers fight at 50% up close | Nabeel's seven answers, 22 Dec |
 | v11.3 | **The AI splits its big armies.** Over 10 men it shares them out over several cities, and a siege keeps only the ring it needs. Beat the old AI in 70 of 96 games; median game 37 days to 26 | Backlog, 22 Dec |
 | v11.2 | **The answering volley.** Walls soak the answer onto archers shooting out of their own city, and archers still gathering arrows cannot answer. Found in the 21 Dec review; `tools/v112-answer.mjs` | Review, 21 Dec |
 | v11.1 | **Play test 1 fixes.** Every crown starts with 100 grain and 60 of timber, iron and stone, 30 horses (was one city's day). The Queue tab said "starting now" for anything short of a material or men; it now says what each row waits for and forecasts the yard. The WEARY badge he saw was an old v9.1 page | Play test 1 (v10.9) |
