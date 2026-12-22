@@ -74,6 +74,29 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v11.3** — THE AI SPLITS ITS BIG ARMIES. The stacking limits of v10.7 bound the AI but nobody had
+told it. Measured on v11.2: 46 to 53% of its men stood in stacks past the limit.
+
+- **Splitting toward ONE city gains nothing in the battle.** Columns that meet in a fight are added
+  together (`joinFight`) and count as one stack again. So the AI splits over SEVERAL cities.
+- `aiSplitPlan` (rules.js): an army over 10 sends the fewest men that storm the nearest city at 75%
+  odds (`AI_SPLIT_ODDS`, never under a full stack of 10 if it is defended), then does the same for
+  the next city, up to four groups (`AI_SPLIT_MAX`), none more than 8 cells past the first
+  (`AI_SPLIT_REACH`). If a city needs the whole army, the whole army still goes.
+- **The big stacks were mostly sieges.** `if(army.siege)return` froze every besieger, and every
+  column that reached the same gates, until the city fell: rings averaging 33 men. `aiSiegeSpare`
+  keeps a ring as big as the garrison (never under 10) and sends the rest to other cities.
+- **Tougher, measured** (`tools/v113-ab.mjs`: half the crowns split, half do not, sides swapped,
+  48 worlds, 96 games): a splitting crown won 70, an old one 26. Cities held at the end 4,214 to 3,185.
+- **Games end sooner.** v98-last, 16 worlds: median day 37 to 26, all 16 finish in both.
+- **Who won, 32 worlds each:** v11.2 Song 7, Byzantium 6, England 5, Mongols 5, France 4, Mali 3, HRE 1,
+  Abbasids 1. v11.3 Song 12, Mali 8, Byzantium 5, France 3, Mongols 2, HRE 1, Abbasids 1, England 0.
+  Too few games to call unfair, but watch Song and England.
+- About 33 to 41% of its men are still over the limit: rings facing big garrisons, spares under six,
+  and armies with nothing in reach. The many tiny city garrisons (about 80% of armies under six
+  men) are unchanged; that is a separate question.
+- No rule, save format or screen changed. Test: `tools/v113-split.mjs`. Rules and browser suites green.
+
 **v11.2** — THE ANSWERING VOLLEY. Two archer bugs from the 21 Dec review of v10.8, both shown by a
 harness before they were fixed (`tools/v112-answer.mjs`, which fails 6 checks without the fix).
 
@@ -244,6 +267,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v11.3 | **The AI splits its big armies.** Over 10 men it shares them out over several cities, and a siege keeps only the ring it needs. Beat the old AI in 70 of 96 games; median game 37 days to 26 | Backlog, 22 Dec |
 | v11.2 | **The answering volley.** Walls soak the answer onto archers shooting out of their own city, and archers still gathering arrows cannot answer. Found in the 21 Dec review; `tools/v112-answer.mjs` | Review, 21 Dec |
 | v11.1 | **Play test 1 fixes.** Every crown starts with 100 grain and 60 of timber, iron and stone, 30 horses (was one city's day). The Queue tab said "starting now" for anything short of a material or men; it now says what each row waits for and forecasts the yard. The WEARY badge he saw was an old v9.1 page | Play test 1 (v10.9) |
 | v11.0 | **Smooth pinch.** The picture is stretched on the GPU while fingers move and drawn once on release: 161ms a frame to 16.7ms at phone speed. Pinch zooms about the fingers. Old addresses redirect to the current game | His report |
