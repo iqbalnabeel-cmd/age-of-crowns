@@ -1270,6 +1270,13 @@ const LOOSE_FIGHT_MULT=0.75;
 const FIGHT_VOLLEY=0.25;       // the opening volley of a battle, as a share of ranged damage
 const ARCHER_CLOSE=0.5;        // what archers fight at once the lines have closed (0.65 until v11.4)
 const BUILD_DAY=24;            // one old build-or-training turn becomes one real day
+// v11.7 — FORCED MARCH AND HEALTH. Nabeel, 23 Dec 2026: "Forced march can eat up health but when
+// fighting happens it will depend on the stack health." A forced column covers the ground half as
+// fast again and pays for it in health, for every hour it keeps the pace. It never kills: at the
+// floor the men drop back to a walk. What the health is worth in a fight is healthOf, in rules.js.
+const FORCED_SPEED=1.5;
+const FORCED_TOLL=0.02;        // share of full health lost per hour of forced marching
+const FORCED_FLOOR=0.5;        // and below this they cannot be pushed
 const TICK_H=0.25;             // the simulation resolves in quarter hours
 const TRAIN_HOURS=[0,6,12,20]; // v9.2: hours to raise a unit, by tier. Was its tier in whole days.
 const ACT_COOLDOWN=0;          // v9.2: was 6. See the note on readyIn() in rules.js.
@@ -2214,10 +2221,10 @@ const ZOOMTH=780;
 // 280 is about four provinces across, which is what "I am looking at one front" actually means.
 const CHIPTH=280;
 // ---- CoN-style chrome helpers (pass 3c) ----
-const HELP_HTML='<b>Playing with someone else</b><ul><li>Choose <b>Play online</b> on the first screen, then <b>Create a world</b>. You get a six-letter code and a <b>link that carries it</b>. Send the link and whoever opens it lands straight on the join screen.</li><li>A new world <b>waits in the lobby</b> and its clock stands still until somebody presses <b>Begin the war</b>. So a friend who joins twenty minutes late is not twenty minutes behind.</li><li>Whoever made the world begins it. If they wander off, anyone in it may begin it after an hour.</li><li>Once it has begun, the world runs on a server on its own clock, <b>whether anyone is watching or not</b>. Close the game, come back tomorrow, and the war has moved on without you.</li><li>Every crown nobody has taken is played by the game.</li><li><b>Worlds you are in</b> are listed on the online screen. Your crown is proved by something kept on that device, so rejoin from the same browser and it is still yours.</li></ul><b>The goal</b><ul><li>Hold <b>30 of the 80 cities</b> to win. The game tells you the number at the top of the Standings screen, because a world can be set to a different one.</li><li>Thirty sounds modest and is not. Every crown starts with six, and the grey cities fight for their own ground now, so thirty means you are four or five times the size of anyone left standing. It was measured again after v9.8: thirty is the bar at which a determined crown wins in about <b>five weeks</b> whether there are two of you on the map or eight. Every crown in every world reaches it, so the bar is a finish line and not a wall.</li><li><b>You choose how long a war is before you begin.</b> On the start screen: <b>Short</b> is 20 cities and about a fortnight, <b>Normal</b> is 30, and <b>Long</b> is 42 and means breaking somebody properly. In a shared world the host chooses and everyone plays to it.</li><li><b>Capitals decide it.</b> Take a crown&rsquo;s capital and their empire comes apart: every day, the provinces furthest from their fallen capital throw off the crown and swear to whoever stands nearest. Retaking the capital stops it, so a collapse can still be fought.</li><li>Which means yours is the most important place on the map. Garrison it.</li><li>Every stretch of open country between the cities is ground you can take and hold too. A city pays 8 gold a day, a stretch of country 1.6.</li></ul><b>The clock</b><ul><li>There are no turns. The world runs on a clock and everything happens in hours.</li><li>The button at the top right sets the <b>speed of the world</b>. Tap it and pick: paused, real time, or one of three fast rates. Each says what it does to a day.</li><li>Leave the game and come back and the hours you were away are played out for you.</li></ul><b>Moving armies</b><ul><li>Tap your army, press <b>Move</b>, then tap where. Only the places you can reach light up.</li><li><b>Every army on the march has a name</b>, taken from its arm and the city that raised it: the <b>2nd Spearmen of Baghdad</b>, the <b>1st Knights of Aachen</b>. The short form sits under them on the map and the Chronicle uses it, so you can follow one force through a war.</li><li>The number never comes round again. Lose the 1st Spearmen and the next you raise are the 3rd, not the 1st.</li><li>Foot cross an average stretch of country in about <b>an hour and a half</b>, and <b>55 minutes</b> on a road. Horse do it in half that: <b>45 minutes</b>, or <b>27</b> on a road. Siege engines take <b>two and a half hours</b>.</li><li>Stretches are not all the same size, and since v8.5 the time <b>follows the distance</b>. A wide plain takes longer than two short steps through a valley, and the game now picks the route that is genuinely quickest rather than the one with fewest steps on it.</li><li>A <b>road</b> is the difference between arriving and arriving first. You start with roads between your own homeland cities, so you move faster at home than an invader does.</li><li>Tap somewhere far away and they set off and keep going until they arrive. You do not have to nurse them along.</li><li><b>Halt</b> stops them where they are. Past halfway across a stretch they finish it; short of halfway they turn round and come back. Either way the walk after you press it is shorter than the walk they had already done.</li><li><b>Route</b> is for when the short way is the wrong way. Press <b>Move</b> and the bar at the top offers <b>+ Stops</b>; it is also under <b>More</b>. Press it, then tap each place you want them to pass through, in order. The numbered stops appear on the map and the bar says how long the whole march takes. Press <b>March</b> and they go. Tap the last stop again to take it back.</li><li>Use it to go round a mountain, keep off a border, or arrive from a direction nobody is watching. The game still picks the way between one stop and the next, so a route costs you a few taps, not the convenience.</li><li><b>Split</b> divides the stack so only part of it goes. Until you split, the whole stack marches, including anyone who finishes training while you are looking at it.</li></ul><b>Archers</b><ul><li>An army with archers in it can <b>Loose</b>: shoot at an enemy army within range <b>without moving</b>. Press Loose, and what your archers can reach glows red.</li><li>Range is counted in stretches of country. Everyone starts at <b>1</b>, the next stretch. <b>Longbows reach 2</b> once you research Fletching level 3, Master Bowyers. Crossbows always reach 1, but they pierce armour.</li><li>Only the archers shoot. Nobody moves and no ground changes hands, even if the enemy is wiped out.</li><li>If the enemy has archers that can reach you, they <b>shoot back</b> at the same moment.</li><li><b>Archers can help a battle.</b> If your men are fighting within range, press Loose and tap the crossed swords. The arrows hit only the enemy, at <b>three quarters</b> of a normal volley. The enemy in the battle is too busy to shoot back, but their other archers nearby may answer. Any number of your archer armies can help.</li><li>Walls soak up arrows: each ring stops some of them.</li><li>After a volley the archers need <b>3 hours</b> to gather arrows.</li><li>In a fight, <b>the line protects the archers</b>. While any spearmen, swordsmen or horse stand in front, archers take only half their share of the losses. A stack of nothing but archers has no such shelter.</li><li>Once the enemy reaches them, archers fight at <b>half strength</b>. Give them guards, or keep them out of reach.</li></ul><b>How big an army should be</b><ul><li>An army works best at <b>10 men or fewer</b>. A garrison inside its own city works best at <b>20 or fewer</b>.</li><li>You can go over. Every man past the limit fights at <b>three quarters strength</b>, and the whole army marches <b>2% slower</b> for each one, up to 20% slower.</li><li>So thirty men fight like twenty-five, not thirty. Two or three armies side by side beat one huge one.</li><li>The army card shows your troops against the limit, like <b>12 / 10</b>, and turns red when you are over.</li><li>Fleets work the same way: <b>5 warships</b>, then each extra ship fights at three quarters and the fleet sails 5% slower per ship, up to 20%. Troops crossing the sea are not affected.</li></ul><b>Columns on the road</b><ul><li>An army between two places is a <b>column</b>: strung out on the march, not formed for battle.</li><li>Anything of yours beside <b>either end</b> of that road may strike it. Those places glow <b>red</b>.</li><li>A column fights at &minus;40% and never fights to the last man. It breaks off and falls back to the ground it left, losing the march.</li></ul><b>Fighting</b><ul><li>A battle is not instant. It runs for <b>6 to 12 hours</b> and you can watch it. Tap the crossed swords on the map to see how it is going.</li><li>Any column of yours that reaches the province <b>before the fighting ends</b> joins in. Relief is real, so send it.</li><li>Attacking a defended city offers <b>Assault</b> (fight now) or <b>Lay siege</b> (starve it out). A <b>dashed ring</b> means a city is under siege.</li><li><b>A siege takes weeks, not hours.</b> The garrison starves a little each day, walls slow it down, and a big garrison behind three rings can hold for a month. Storming costs lives and settles it today; a siege costs time and settles it eventually.</li><li>Storming a defended city takes roughly <b>twice the numbers</b>. Forty-five men behind walls will throw back sixty, and need about ninety to break.</li><li>Units have hit points and armour. Wounds heal by the hour, fastest inside your own cities.</li><li><b>Marching costs your men nothing.</b> No wounds, no tiring, no waiting to recover, and an army that has just won a battle can attack again the same hour. The only thing that ever takes a man down is a fight.</li></ul><b>Scouting, and what the bands mean</b><ul><li>You cannot see what an enemy force is made of. You get one word for its size: <b>undefended</b>, <b>weak</b> (1 to 4), <b>moderate</b> (5 to 9), <b>strong</b> (10 to 15), <b>formidable</b> (16 or more).</li><li>Tap any strength band in the game to see that scale again.</li><li><b>Outriders</b> are how you see past it. 15 gold, a day to raise, and close to useless in a line. March them with an army and every enemy in that province and the ones beside it is reported <b>by name and number</b>.</li><li>Riders <b>take no ground</b>. A force of nothing but Outriders can walk anywhere and hold nothing, so they buy you sight and never land. Mix one real soldier in and the force takes ground as normal.</li><li>Lose the riders and the report goes cold. Sight is something you have to keep paying for.</li></ul><b>The map</b><ul><li><b>Every stretch of country has a name</b>, not just the cities. Zoom in and they appear. They are real places from that part of the world, so the map is somewhere you can talk about: you march to <b>Karkh</b>, not to the cell south of Baghdad.</li><li><b>Tap any stretch of country</b> and it tells you whose it is, what the ground does to a march and to a fight, whether a river runs along its edges, what it pays, what is standing on it, and what it borders.</li></ul><b>The ground</b><ul><li>Every stretch of country is a kind of ground. <b>Hills</b> and <b>mountains</b> are slow to cross and hard to take from anyone dug in. <b>Snow</b> is slow and gives no shelter. <b>Forest</b> and <b>marshland</b> are slow and they hide what is in them. <b>Desert</b> is slow and open. <b>Steppe</b> is faster than open country. The <b>suburbs</b> around a city are quick to move through and awkward to clear.</li><li>Press <b>Ground</b> on the left to colour the whole map by the country instead of by who owns it. The province outlines still say whose it is. Press it again to go back.</li><li>Tap the <b>Ground</b> line on any army or city to see the whole table.</li><li><b>The blue lines are rivers and they are real.</b> Crossing one adds half again to that stretch of the march, and attacking across one costs you a fifth of your strength in the fight.</li><li>A <b>road is a bridge</b>. Build one and the river costs you nothing, and rough ground costs you half what it did. That is most of the reason to build roads.</li><li><b>The tracks on the map are the ways you can march.</b> Thin dashed lines are cart tracks, branching out from each city into the country around it. A thick line is a <b>paved road</b>, laid on top of the very same track.</li><li>From a city’s <b>Buildings</b> tab you can pave the road to a neighbouring city, or <b>pave the tracks around this city</b>, which covers every stretch of country in the province. Your homeland came with its tracks paved. Land you conquer did not.</li><li>No track is ever drawn across open water. If you cannot see a line, you cannot march it, and you will need ships.</li><li>Inside a city only half the ground counts, so walls and mountains never stack into something nobody can take.</li><li>A force standing in forest or marsh reports <b>one band weaker</b> than it really is. Outriders close enough to see cut through that.</li></ul><b>The city queue</b><ul><li>Every city has <b>one queue</b>, and buildings and troops share it. The <b>Queue</b> tab shows what is under way and what is waiting, in the order it will be paid for.</li><li>Press <b>+Q</b> beside anything on the Recruit or Build tab to line it up, <b>even when you cannot afford it</b>. Nothing is charged until it starts.</li><li>The moment the gold is there, the thing at the top of the waiting list takes it and starts on its own. You do not have to come back and press anything.</li><li>The <b>arrows move an item up or down</b>, and that is the whole point of the queue: the order is how you tell the city what the next gold is for.</li><li>Something that cannot start because the <b>yard is busy</b>, the <b>day&rsquo;s muster is full</b> or it is <b>short of a material or men</b> is stepped over, and the Queue tab says exactly what it is waiting for. One queued building never freezes your recruiting. Something that cannot start because the <b>treasury is short</b> holds everything behind it.</li><li>Dropping a waiting item costs nothing. Cancelling something already in training still refunds half, as it always did.</li></ul><b>Cities</b><ul><li>Tier 1 troops can be raised anywhere you rule. Tier 2 and 3 need <b>buildings</b>: Barracks, Archery Range, Stables, and a Siege Workshop for any siege engine.</li><li>Buildings may only be raised in your <b>homeland</b>, or in a conquered city once you <b>annex</b> it.</li><li>A freshly conquered city pays half tribute while the unrest settles.</li><li>Walls toughen the garrison and slow a siege.</li></ul><b>The sea</b><ul><li>Crossing water is <b>one order</b>. Tap a place across the water and the game offers to send them: they march into the water, sail, come ashore and march on.</li><li>Troops at sea <b>cannot fight</b>. Any warship that catches them will cut them to pieces, so escort them or pick a quiet crossing.</li><li>An enemy fleet sitting on your harbour blockades it and stops you building ships there.</li></ul><b>Three ships</b><ul><li><b>War Galley.</b> 30 gold, 16 hours, needs only a harbour. Carries three soldiers and is the cheapest strength on the water. <b>Losses always take the cheapest hulls first</b>, so a few galleys in front of better ships are a shield you can afford.</li><li><b>Archer Galley.</b> 55 gold, needs a <b>Naval Dock</b>. It <b>looses a volley before the fleets close</b>, and the enemy cannot answer it. Two archers beat two more galleys for the same number of hulls.</li><li><b>Fire Galley.</b> 85 gold, needs a <b>Naval Dock L2</b>. Carries nobody at all. It hits far harder when it is the one attacking, it <b>burns a troop crossing outright</b> with no survivors, and it is the only ship heavy enough to break a harbour.</li><li>The <b>Naval Dock</b> is a building like any other, in a port city, from the Buildings tab. L1 opens the archers, L2 opens the fire ships, and either one lays down every ship <b>a quarter faster</b>.</li><li>A ship you cannot build yet is still listed, greyed out, saying what it needs.</li></ul><b>Bombarding a harbour</b><ul><li>Bring a fleet alongside an enemy port and the fleet card offers to <b>bombard</b> it. Once a day.</li><li>It <b>kills part of the garrison</b> and, if you have brought enough Fire Galleys, <b>brings a wall down</b>. A walled harbour fires back and sinks some of your ships.</li><li><b>It never captures anything.</b> Ships cannot hold ground. What a bombardment does is make the landing that follows survivable, which is the whole point: shell the walls flat over two days, then put your men ashore.</li><li>A couple of War Galleys will scratch a garrison and nothing more. Breaking stone takes fire.</li></ul><b>Diplomacy</b><ul><li>You begin <b>at peace</b> with every crown, and their borders are sealed to you.</li><li><b>No crown will ever declare war on you first.</b> You are at war when you say so. They will fight each other the whole time, and they will fight back hard the moment you open it, but the first move is always yours.</li><li>Once you have drawn a sword on a crown they remember it, truce or no truce, and may declare on you from then on.</li><li>Tap one of their armies or one of their cities and the game offers you the declaration there and then. You can also open the <b>Diplomacy</b> panel.</li><li><b>Free lords</b>, the grey cities, may be attacked at any time and never declare on you.</li><li>But they are <b>not empty</b>. Every grey city has <b>walls from the first morning</b> and a garrison sized to what the city is worth, so you fight your way in rather than walk in.</li><li>The <b>country between them is open</b>. A free lord holds his city and nothing else, so you can march the whole length of the map without being stopped every mile. What you cannot do is stroll into the city at the end of it.</li><li>They are poor troops: <b>militia and levies only</b>, no horse, no siege. A free lord cannot march on you and cannot take anything of yours. He can only make taking his land cost you a real army and real days.</li><li>A <b>rich city</b> is a harder prize than a market town, and both grow stronger the longer you leave them. Take the ones you want early.</li><li>War costs no gold, but every other crown notes your appetite for conquest.</li></ul><b>The five things worth owning</b><ul><li>Gold is not the only thing you spend. <b>Every city makes one material</b> as well, and which one depends on the city: Toledo and Uppsala make iron, Jerusalem and Great Zimbabwe make stone, Mecca and Buda make horses, Cairo and Angkor make grain.</li><li><b>Grain</b> feeds your army, every single day. <b>Timber</b> makes bows, crossbows, siege engines and ships. <b>Iron</b> makes spears, swords and armour. <b>Stone</b> makes walls and roads. <b>Horses</b> make every kind of cavalry.</li><li>You also need <b>men</b>. One for a tier-1 soldier, two for tier 2, three for tier 3. They come in from your cities and the country around them, and no amount of gold hurries them.</li><li>The strip under the header is what you have, with what you gain each day underneath. <b>A number turns red when you are running out.</b></li><li><b>Tap any of them.</b> You get what is in store, what you make a day and where it comes from city by city, what it is spent on, and <b>what is sitting in a queue waiting for it</b>. There is a button straight to the Market from there too.</li><li><b>Every crown starts with a store of all five</b>: 100 grain, 60 timber, 60 iron, 60 stone and 30 horses, enough for a first round of buildings without waiting.</li><li><b>Your six home cities make all five between them</b>, and one of them doubles whatever your region is famous for. So you can always build something, and you will always want more of one thing than you have.</li><li>This is the real reason to take a particular city. A grey city is no longer eight gold a day; it is the timber you need for a siege train.</li></ul><b>Making more of what you have</b><ul><li>A city that makes a material can build the works for it, and <b>only for it</b>: a <b>Sawmill</b> where there is timber, a <b>Mine</b> for iron or stone, a <b>Stud Farm</b> for horses, a <b>Watermill</b> for grain.</li><li>Level 1 is <b>half as much again</b>, level 2 is <b>double</b>.</li><li>You cannot build a sawmill in a city with no timber, which is the point: these deepen what a place already is rather than letting every city make everything. Taking a particular city is still the way to get a particular thing.</li></ul><b>One conquest at a time</b><ul><li>You may only <b>annex one city at a time</b>. Start a second and the game tells you which one is holding it up.</li><li><b>Press +Q and it waits its turn</b>, beginning the moment the first finishes. So it is a queue, not a wall.</li><li>Every crown obeys it, including the ones the game plays. It is there so a crown that gets ahead does not digest what it swallows any faster than anyone else.</li><li>Annexation is quicker than it was to make up for it: <b>14 hours</b> for an ordinary city, <b>20</b> for a great one.</li></ul><b>Feeding an army</b><ul><li>Every soldier eats grain every day. <b>Half as much</b> standing in your own land as out in somebody else&rsquo;s.</li><li>Run short and nobody disappears. Your men stop healing and their condition slides, so a starving army is beaten before it is fought.</li><li>A city or two of grain feeds a hundred men in the field without you noticing. It only bites when your army has outgrown your land.</li></ul><b>The marketplace</b><ul><li>Press <b>Market</b> on the left. There is <b>nothing to build first</b> and no trading post to unlock. It is open from the first morning.</li><li><b>Every crown on the map trades there</b>, all eight of them, and they are genuinely buying and selling: they put up what they have too much of and they go looking for what they are short of, whether you are watching or not.</li><li>One tab per material. Each page shows what others are <b>selling</b> to you at the top, what they are <b>buying</b> from you underneath, and your own standing offers below that.</li><li>Press <b>Buy</b> and you take as much of that lot as your gold will cover. Press <b>Sell</b> and you fill as much of their order as you can. No numbers to type for the common case.</li><li>To set your own price, use <b>Make an offer</b>. The goods leave your store, or the gold leaves your treasury, <b>the moment you offer</b>, and comes straight back if you cancel. Nothing is ever lost in the middle.</li><li>You may hold <b>five offers</b> at a time, so an offer is a decision, not a fishing line.</li><li>Prices float. Anything in glut goes cheap and anything scarce is dear, and the band is roughly half to three times what the thing is normally worth.</li><li><b>An empire you are at war with will not deal with you.</b> Its offers vanish from the book the day you declare, and come back when the war ends. Starting a war with the only crown selling horses is a real cost.</li><li>This is the answer to a bad hand. If your corner of the world has no iron, you do not have to conquer iron. You can buy it, for as long as you can keep the peace with somebody who has it.</li></ul><b>How long things take</b><ul><li>Troops are raised in <b>6, 12 or 20 hours</b> depending on their tier. Buildings go up in <b>8 hours</b> for a first level and <b>16</b> for a second; a third ring of walls takes <b>24</b>. A road takes <b>12</b>, and annexing a conquered city <b>14 hours</b>, or 20 for a great one.</li><li>All of that was three times slower until v9.2, when it was priced in whole days instead of hours.</li></ul><b>Finding things on a phone</b><ul><li>The bar across the bottom is the whole menu: <b>Cities</b>, <b>Armies</b>, <b>Chronicle</b>, <b>Standings</b> and <b>More</b>. Everything else, including the Marketplace, Diplomacy, Research and the save code, is under More.</li><li><b>Armies</b> is new and it is the one to know. It lists every force you have, in the field and on the road, with what each one is doing. <b>Anything standing idle is listed first</b> and the tab wears a red count of them, because an idle army is one you have forgotten about.</li><li>Press <b>Go</b> on any row and the map flies to that force and opens its card.</li><li>The <b>Chronicle</b> tab also carries a count of what happened while you were not looking.</li><li>On a laptop the old icon rail down the left stays exactly as it was. The bottom bar is for phones, where width is scarce and your thumb is already at the bottom.</li></ul><b>Reading a city from the map</b><ul><li>Zoom in and small marks appear under each city, one for each thing built there: <b>walls</b> (with the number of rings), <b>barracks</b>, <b>archery range</b>, <b>stables</b>, <b>siege workshop</b>, <b>naval dock</b>, <b>market</b> and the works for whatever it makes.</li><li>They are always in the same order, so the shape of a city&rsquo;s row is something you learn rather than read. You can see which of your ports has the dock, and whether the city you are about to storm has one ring of wall or three, without opening anything.</li><li><b>Your own cities also show what they are doing right now.</b> A gold ring round the city fills as the work goes on, a chip above it says what is being built, and a small number beside it is how many troops are in the yard.</li><li>You see that for <b>your cities only</b>. What somebody else is building is theirs to know, the same as the size of their armies.</li></ul><b>Putting it on your phone</b><ul><li>Open the game in your browser, then choose <b>Install app</b> or <b>Add to Home Screen</b> from the browser menu. On iPhone it is the share button, then <b>Add to Home Screen</b>.</li><li>You get a crown icon on your home screen, and tapping it opens the game <b>full screen</b>, with no address bar across the top of the map.</li><li>It is the same game and the same save. Nothing is downloaded and there is no app store involved.</li></ul><b>Research</b><ul><li>Each level adds 10% damage to its track.</li></ul>';
+const HELP_HTML='<b>Playing with someone else</b><ul><li>Choose <b>Play online</b> on the first screen, then <b>Create a world</b>. You get a six-letter code and a <b>link that carries it</b>. Send the link and whoever opens it lands straight on the join screen.</li><li>A new world <b>waits in the lobby</b> and its clock stands still until somebody presses <b>Begin the war</b>. So a friend who joins twenty minutes late is not twenty minutes behind.</li><li>Whoever made the world begins it. If they wander off, anyone in it may begin it after an hour.</li><li>Once it has begun, the world runs on a server on its own clock, <b>whether anyone is watching or not</b>. Close the game, come back tomorrow, and the war has moved on without you.</li><li>Every crown nobody has taken is played by the game.</li><li><b>Worlds you are in</b> are listed on the online screen. Your crown is proved by something kept on that device, so rejoin from the same browser and it is still yours.</li></ul><b>The goal</b><ul><li>Hold <b>30 of the 80 cities</b> to win. The game tells you the number at the top of the Standings screen, because a world can be set to a different one.</li><li>Thirty sounds modest and is not. Every crown starts with six, and the grey cities fight for their own ground now, so thirty means you are four or five times the size of anyone left standing. It was measured again after v9.8: thirty is the bar at which a determined crown wins in about <b>five weeks</b> whether there are two of you on the map or eight. Every crown in every world reaches it, so the bar is a finish line and not a wall.</li><li><b>You choose how long a war is before you begin.</b> On the start screen: <b>Short</b> is 20 cities and about a fortnight, <b>Normal</b> is 30, and <b>Long</b> is 42 and means breaking somebody properly. In a shared world the host chooses and everyone plays to it.</li><li><b>Capitals decide it.</b> Take a crown&rsquo;s capital and their empire comes apart: every day, the provinces furthest from their fallen capital throw off the crown and swear to whoever stands nearest. Retaking the capital stops it, so a collapse can still be fought.</li><li>Which means yours is the most important place on the map. Garrison it.</li><li>Every stretch of open country between the cities is ground you can take and hold too. A city pays 8 gold a day, a stretch of country 1.6.</li></ul><b>The clock</b><ul><li>There are no turns. The world runs on a clock and everything happens in hours.</li><li>The button at the top right sets the <b>speed of the world</b>. Tap it and pick: paused, real time, or one of three fast rates. Each says what it does to a day.</li><li>Leave the game and come back and the hours you were away are played out for you.</li></ul><b>Moving armies</b><ul><li>Tap your army, press <b>Move</b>, then tap where. Only the places you can reach light up.</li><li><b>Every army on the march has a name</b>, taken from its arm and the city that raised it: the <b>2nd Spearmen of Baghdad</b>, the <b>1st Knights of Aachen</b>. The short form sits under them on the map and the Chronicle uses it, so you can follow one force through a war.</li><li>The number never comes round again. Lose the 1st Spearmen and the next you raise are the 3rd, not the 1st.</li><li>Foot cross an average stretch of country in about <b>an hour and a half</b>, and <b>55 minutes</b> on a road. Horse do it in half that: <b>45 minutes</b>, or <b>27</b> on a road. Siege engines take <b>two and a half hours</b>.</li><li>Stretches are not all the same size, and since v8.5 the time <b>follows the distance</b>. A wide plain takes longer than two short steps through a valley, and the game now picks the route that is genuinely quickest rather than the one with fewest steps on it.</li><li>A <b>road</b> is the difference between arriving and arriving first. You start with roads between your own homeland cities, so you move faster at home than an invader does.</li><li>Tap somewhere far away and they set off and keep going until they arrive. You do not have to nurse them along.</li><li><b>Halt</b> stops them where they are. Past halfway across a stretch they finish it; short of halfway they turn round and come back. Either way the walk after you press it is shorter than the walk they had already done.</li><li><b>Route</b> is for when the short way is the wrong way. Press <b>Move</b> and the bar at the top offers <b>+ Stops</b>; it is also under <b>More</b>. Press it, then tap each place you want them to pass through, in order. The numbered stops appear on the map and the bar says how long the whole march takes. Press <b>March</b> and they go. Tap the last stop again to take it back.</li><li>Use it to go round a mountain, keep off a border, or arrive from a direction nobody is watching. The game still picks the way between one stop and the next, so a route costs you a few taps, not the convenience.</li><li><b>Split</b> divides the stack so only part of it goes. Until you split, the whole stack marches, including anyone who finishes training while you are looking at it.</li></ul><b>Archers</b><ul><li>An army with archers in it can <b>Loose</b>: shoot at an enemy army within range <b>without moving</b>. Press Loose, and what your archers can reach glows red.</li><li>Range is counted in stretches of country. Everyone starts at <b>1</b>, the next stretch. <b>Longbows reach 2</b> once you research Fletching level 3, Master Bowyers. Crossbows always reach 1, but they pierce armour.</li><li>Only the archers shoot. Nobody moves and no ground changes hands, even if the enemy is wiped out.</li><li>If the enemy has archers that can reach you, they <b>shoot back</b> at the same moment.</li><li><b>Archers can help a battle.</b> If your men are fighting within range, press Loose and tap the crossed swords. The arrows hit only the enemy, at <b>three quarters</b> of a normal volley. The enemy in the battle is too busy to shoot back, but their other archers nearby may answer. Any number of your archer armies can help.</li><li>Walls soak up arrows: each ring stops some of them.</li><li>After a volley the archers need <b>3 hours</b> to gather arrows.</li><li>In a fight, <b>the line protects the archers</b>. While any spearmen, swordsmen or horse stand in front, archers take only half their share of the losses. A stack of nothing but archers has no such shelter.</li><li>Once the enemy reaches them, archers fight at <b>half strength</b>. Give them guards, or keep them out of reach.</li></ul><b>How big an army should be</b><ul><li>An army works best at <b>10 men or fewer</b>. A garrison inside its own city works best at <b>20 or fewer</b>.</li><li>You can go over. Every man past the limit fights at <b>three quarters strength</b>, and the whole army marches <b>2% slower</b> for each one, up to 20% slower.</li><li>So thirty men fight like twenty-five, not thirty. Two or three armies side by side beat one huge one.</li><li>The army card shows your troops against the limit, like <b>12 / 10</b>, and turns red when you are over.</li><li>Fleets work the same way: <b>5 warships</b>, then each extra ship fights at three quarters and the fleet sails 5% slower per ship, up to 20%. Troops crossing the sea are not affected.</li></ul><b>Columns on the road</b><ul><li>An army between two places is a <b>column</b>: strung out on the march, not formed for battle.</li><li>Anything of yours beside <b>either end</b> of that road may strike it. Those places glow <b>red</b>.</li><li>A column fights at &minus;40% and never fights to the last man. It breaks off and falls back to the ground it left, losing the march.</li></ul><b>Fighting</b><ul><li>A battle is not instant. It runs for <b>6 to 12 hours</b> and you can watch it. Tap the crossed swords on the map to see how it is going.</li><li>Any column of yours that reaches the province <b>before the fighting ends</b> joins in. Relief is real, so send it.</li><li>Attacking a defended city offers <b>Assault</b> (fight now) or <b>Lay siege</b> (starve it out). A <b>dashed ring</b> means a city is under siege.</li><li><b>A siege takes weeks, not hours.</b> The garrison starves a little each day, walls slow it down, and a big garrison behind three rings can hold for a month. Storming costs lives and settles it today; a siege costs time and settles it eventually.</li><li>Storming a defended city takes roughly <b>twice the numbers</b>. Forty-five men behind walls will throw back sixty, and need about ninety to break.</li><li>Units have hit points and armour. Wounds heal by the hour, fastest inside your own cities.</li><li><b>Health decides how hard an army hits.</b> The heart on the army card is the health of the whole stack. At 80% health they do 80% of their damage, and they die sooner.</li><li><b>An ordinary march costs your men nothing.</b> No wounds, no tiring, no waiting to recover, and an army that has just won a battle can attack again the same hour. The only thing that ever takes a man down is a fight.</li><li><b>A forced march costs health.</b> Press <b>More</b>, then <b>Forced</b>, before you send them. They go <b>half as fast again</b> and lose <b>2% health an hour</b>. At 50% they are spent and walk the rest. Nobody dies of it, and rest brings them back: ten forced hours take about 10 hours of rest in your own city, 20 on your own land, and two days on somebody else&rsquo;s.</li></ul><b>Scouting, and what the bands mean</b><ul><li>You cannot see what an enemy force is made of. You get one word for its size: <b>undefended</b>, <b>weak</b> (1 to 4), <b>moderate</b> (5 to 9), <b>strong</b> (10 to 15), <b>formidable</b> (16 or more).</li><li>Tap any strength band in the game to see that scale again.</li><li><b>Outriders</b> are how you see past it. 15 gold, a day to raise, and close to useless in a line. March them with an army and every enemy in that province and the ones beside it is reported <b>by name and number</b>.</li><li>Riders <b>take no ground</b>. A force of nothing but Outriders can walk anywhere and hold nothing, so they buy you sight and never land. Mix one real soldier in and the force takes ground as normal.</li><li>Lose the riders and the report goes cold. Sight is something you have to keep paying for.</li></ul><b>The map</b><ul><li><b>Every stretch of country has a name</b>, not just the cities. Zoom in and they appear. They are real places from that part of the world, so the map is somewhere you can talk about: you march to <b>Karkh</b>, not to the cell south of Baghdad.</li><li><b>Tap any stretch of country</b> and it tells you whose it is, what the ground does to a march and to a fight, whether a river runs along its edges, what it pays, what is standing on it, and what it borders.</li></ul><b>The ground</b><ul><li>Every stretch of country is a kind of ground. <b>Hills</b> and <b>mountains</b> are slow to cross and hard to take from anyone dug in. <b>Snow</b> is slow and gives no shelter. <b>Forest</b> and <b>marshland</b> are slow and they hide what is in them. <b>Desert</b> is slow and open. <b>Steppe</b> is faster than open country. The <b>suburbs</b> around a city are quick to move through and awkward to clear.</li><li>Press <b>Ground</b> on the left to colour the whole map by the country instead of by who owns it. The province outlines still say whose it is. Press it again to go back.</li><li>Tap the <b>Ground</b> line on any army or city to see the whole table.</li><li><b>The blue lines are rivers and they are real.</b> Crossing one adds half again to that stretch of the march, and attacking across one costs you a fifth of your strength in the fight.</li><li>A <b>road is a bridge</b>. Build one and the river costs you nothing, and rough ground costs you half what it did. That is most of the reason to build roads.</li><li><b>The tracks on the map are the ways you can march.</b> Thin dashed lines are cart tracks, branching out from each city into the country around it. A thick line is a <b>paved road</b>, laid on top of the very same track.</li><li>From a city’s <b>Buildings</b> tab you can pave the road to a neighbouring city, or <b>pave the tracks around this city</b>, which covers every stretch of country in the province. Your homeland came with its tracks paved. Land you conquer did not.</li><li>No track is ever drawn across open water. If you cannot see a line, you cannot march it, and you will need ships.</li><li>Inside a city only half the ground counts, so walls and mountains never stack into something nobody can take.</li><li>A force standing in forest or marsh reports <b>one band weaker</b> than it really is. Outriders close enough to see cut through that.</li></ul><b>The city queue</b><ul><li>Every city has <b>one queue</b>, and buildings and troops share it. The <b>Queue</b> tab shows what is under way and what is waiting, in the order it will be paid for.</li><li>Press <b>+Q</b> beside anything on the Recruit or Build tab to line it up, <b>even when you cannot afford it</b>. Nothing is charged until it starts.</li><li>The moment the gold is there, the thing at the top of the waiting list takes it and starts on its own. You do not have to come back and press anything.</li><li>The <b>arrows move an item up or down</b>, and that is the whole point of the queue: the order is how you tell the city what the next gold is for.</li><li>Something that cannot start because the <b>yard is busy</b>, the <b>day&rsquo;s muster is full</b> or it is <b>short of a material or men</b> is stepped over, and the Queue tab says exactly what it is waiting for. One queued building never freezes your recruiting. Something that cannot start because the <b>treasury is short</b> holds everything behind it.</li><li>Dropping a waiting item costs nothing. Cancelling something already in training still refunds half, as it always did.</li></ul><b>Cities</b><ul><li>Tier 1 troops can be raised anywhere you rule. Tier 2 and 3 need <b>buildings</b>: Barracks, Archery Range, Stables, and a Siege Workshop for any siege engine.</li><li>Buildings may only be raised in your <b>homeland</b>, or in a conquered city once you <b>annex</b> it.</li><li>A freshly conquered city pays half tribute while the unrest settles.</li><li>Walls toughen the garrison and slow a siege.</li></ul><b>The sea</b><ul><li>Crossing water is <b>one order</b>. Tap a place across the water and the game offers to send them: they march into the water, sail, come ashore and march on.</li><li>Troops at sea <b>cannot fight</b>. Any warship that catches them will cut them to pieces, so escort them or pick a quiet crossing.</li><li>An enemy fleet sitting on your harbour blockades it and stops you building ships there.</li></ul><b>Three ships</b><ul><li><b>War Galley.</b> 30 gold, 16 hours, needs only a harbour. Carries three soldiers and is the cheapest strength on the water. <b>Losses always take the cheapest hulls first</b>, so a few galleys in front of better ships are a shield you can afford.</li><li><b>Archer Galley.</b> 55 gold, needs a <b>Naval Dock</b>. It <b>looses a volley before the fleets close</b>, and the enemy cannot answer it. Two archers beat two more galleys for the same number of hulls.</li><li><b>Fire Galley.</b> 85 gold, needs a <b>Naval Dock L2</b>. Carries nobody at all. It hits far harder when it is the one attacking, it <b>burns a troop crossing outright</b> with no survivors, and it is the only ship heavy enough to break a harbour.</li><li>The <b>Naval Dock</b> is a building like any other, in a port city, from the Buildings tab. L1 opens the archers, L2 opens the fire ships, and either one lays down every ship <b>a quarter faster</b>.</li><li>A ship you cannot build yet is still listed, greyed out, saying what it needs.</li></ul><b>Bombarding a harbour</b><ul><li>Bring a fleet alongside an enemy port and the fleet card offers to <b>bombard</b> it. Once a day.</li><li>It <b>kills part of the garrison</b> and, if you have brought enough Fire Galleys, <b>brings a wall down</b>. A walled harbour fires back and sinks some of your ships.</li><li><b>It never captures anything.</b> Ships cannot hold ground. What a bombardment does is make the landing that follows survivable, which is the whole point: shell the walls flat over two days, then put your men ashore.</li><li>A couple of War Galleys will scratch a garrison and nothing more. Breaking stone takes fire.</li></ul><b>Diplomacy</b><ul><li>You begin <b>at peace</b> with every crown, and their borders are sealed to you.</li><li><b>No crown will ever declare war on you first.</b> You are at war when you say so. They will fight each other the whole time, and they will fight back hard the moment you open it, but the first move is always yours.</li><li>Once you have drawn a sword on a crown they remember it, truce or no truce, and may declare on you from then on.</li><li>Tap one of their armies or one of their cities and the game offers you the declaration there and then. You can also open the <b>Diplomacy</b> panel.</li><li><b>Free lords</b>, the grey cities, may be attacked at any time and never declare on you.</li><li>But they are <b>not empty</b>. Every grey city has <b>walls from the first morning</b> and a garrison sized to what the city is worth, so you fight your way in rather than walk in.</li><li>The <b>country between them is open</b>. A free lord holds his city and nothing else, so you can march the whole length of the map without being stopped every mile. What you cannot do is stroll into the city at the end of it.</li><li>They are poor troops: <b>militia and levies only</b>, no horse, no siege. A free lord cannot march on you and cannot take anything of yours. He can only make taking his land cost you a real army and real days.</li><li>A <b>rich city</b> is a harder prize than a market town, and both grow stronger the longer you leave them. Take the ones you want early.</li><li>War costs no gold, but every other crown notes your appetite for conquest.</li></ul><b>The five things worth owning</b><ul><li>Gold is not the only thing you spend. <b>Every city makes one material</b> as well, and which one depends on the city: Toledo and Uppsala make iron, Jerusalem and Great Zimbabwe make stone, Mecca and Buda make horses, Cairo and Angkor make grain.</li><li><b>Grain</b> feeds your army, every single day. <b>Timber</b> makes bows, crossbows, siege engines and ships. <b>Iron</b> makes spears, swords and armour. <b>Stone</b> makes walls and roads. <b>Horses</b> make every kind of cavalry.</li><li>You also need <b>men</b>. One for a tier-1 soldier, two for tier 2, three for tier 3. They come in from your cities and the country around them, and no amount of gold hurries them.</li><li>The strip under the header is what you have, with what you gain each day underneath. <b>A number turns red when you are running out.</b></li><li><b>Tap any of them.</b> You get what is in store, what you make a day and where it comes from city by city, what it is spent on, and <b>what is sitting in a queue waiting for it</b>. There is a button straight to the Market from there too.</li><li><b>Every crown starts with a store of all five</b>: 100 grain, 60 timber, 60 iron, 60 stone and 30 horses, enough for a first round of buildings without waiting.</li><li><b>Your six home cities make all five between them</b>, and one of them doubles whatever your region is famous for. So you can always build something, and you will always want more of one thing than you have.</li><li>This is the real reason to take a particular city. A grey city is no longer eight gold a day; it is the timber you need for a siege train.</li></ul><b>Making more of what you have</b><ul><li>A city that makes a material can build the works for it, and <b>only for it</b>: a <b>Sawmill</b> where there is timber, a <b>Mine</b> for iron or stone, a <b>Stud Farm</b> for horses, a <b>Watermill</b> for grain.</li><li>Level 1 is <b>half as much again</b>, level 2 is <b>double</b>.</li><li>You cannot build a sawmill in a city with no timber, which is the point: these deepen what a place already is rather than letting every city make everything. Taking a particular city is still the way to get a particular thing.</li></ul><b>One conquest at a time</b><ul><li>You may only <b>annex one city at a time</b>. Start a second and the game tells you which one is holding it up.</li><li><b>Press +Q and it waits its turn</b>, beginning the moment the first finishes. So it is a queue, not a wall.</li><li>Every crown obeys it, including the ones the game plays. It is there so a crown that gets ahead does not digest what it swallows any faster than anyone else.</li><li>Annexation is quicker than it was to make up for it: <b>14 hours</b> for an ordinary city, <b>20</b> for a great one.</li></ul><b>Feeding an army</b><ul><li>Every soldier eats grain every day. <b>Half as much</b> standing in your own land as out in somebody else&rsquo;s.</li><li>Run short and nobody disappears. Your men stop healing and their condition slides, so a starving army is beaten before it is fought.</li><li>A city or two of grain feeds a hundred men in the field without you noticing. It only bites when your army has outgrown your land.</li></ul><b>The marketplace</b><ul><li>Press <b>Market</b> on the left. There is <b>nothing to build first</b> and no trading post to unlock. It is open from the first morning.</li><li><b>Every crown on the map trades there</b>, all eight of them, and they are genuinely buying and selling: they put up what they have too much of and they go looking for what they are short of, whether you are watching or not.</li><li>One tab per material. Each page shows what others are <b>selling</b> to you at the top, what they are <b>buying</b> from you underneath, and your own standing offers below that.</li><li>Press <b>Buy</b> and you take as much of that lot as your gold will cover. Press <b>Sell</b> and you fill as much of their order as you can. No numbers to type for the common case.</li><li>To set your own price, use <b>Make an offer</b>. The goods leave your store, or the gold leaves your treasury, <b>the moment you offer</b>, and comes straight back if you cancel. Nothing is ever lost in the middle.</li><li>You may hold <b>five offers</b> at a time, so an offer is a decision, not a fishing line.</li><li>Prices float. Anything in glut goes cheap and anything scarce is dear, and the band is roughly half to three times what the thing is normally worth.</li><li><b>An empire you are at war with will not deal with you.</b> Its offers vanish from the book the day you declare, and come back when the war ends. Starting a war with the only crown selling horses is a real cost.</li><li>This is the answer to a bad hand. If your corner of the world has no iron, you do not have to conquer iron. You can buy it, for as long as you can keep the peace with somebody who has it.</li></ul><b>How long things take</b><ul><li>Troops are raised in <b>6, 12 or 20 hours</b> depending on their tier. Buildings go up in <b>8 hours</b> for a first level and <b>16</b> for a second; a third ring of walls takes <b>24</b>. A road takes <b>12</b>, and annexing a conquered city <b>14 hours</b>, or 20 for a great one.</li><li>All of that was three times slower until v9.2, when it was priced in whole days instead of hours.</li></ul><b>Finding things on a phone</b><ul><li>The bar across the bottom is the whole menu: <b>Cities</b>, <b>Armies</b>, <b>Chronicle</b>, <b>Standings</b> and <b>More</b>. Everything else, including the Marketplace, Diplomacy, Research and the save code, is under More.</li><li><b>Armies</b> is new and it is the one to know. It lists every force you have, in the field and on the road, with what each one is doing. <b>Anything standing idle is listed first</b> and the tab wears a red count of them, because an idle army is one you have forgotten about.</li><li>Press <b>Go</b> on any row and the map flies to that force and opens its card.</li><li>The <b>Chronicle</b> tab also carries a count of what happened while you were not looking.</li><li>On a laptop the old icon rail down the left stays exactly as it was. The bottom bar is for phones, where width is scarce and your thumb is already at the bottom.</li></ul><b>Reading a city from the map</b><ul><li>Zoom in and small marks appear under each city, one for each thing built there: <b>walls</b> (with the number of rings), <b>barracks</b>, <b>archery range</b>, <b>stables</b>, <b>siege workshop</b>, <b>naval dock</b>, <b>market</b> and the works for whatever it makes.</li><li>They are always in the same order, so the shape of a city&rsquo;s row is something you learn rather than read. You can see which of your ports has the dock, and whether the city you are about to storm has one ring of wall or three, without opening anything.</li><li><b>Your own cities also show what they are doing right now.</b> A gold ring round the city fills as the work goes on, a chip above it says what is being built, and a small number beside it is how many troops are in the yard.</li><li>You see that for <b>your cities only</b>. What somebody else is building is theirs to know, the same as the size of their armies.</li></ul><b>Putting it on your phone</b><ul><li>Open the game in your browser, then choose <b>Install app</b> or <b>Add to Home Screen</b> from the browser menu. On iPhone it is the share button, then <b>Add to Home Screen</b>.</li><li>You get a crown icon on your home screen, and tapping it opens the game <b>full screen</b>, with no address bar across the top of the map.</li><li>It is the same game and the same save. Nothing is downloaded and there is no app store involved.</li></ul><b>Research</b><ul><li>Each level adds 10% damage to its track.</li></ul>';
 // v5.6j: there was no version marker anywhere in the game, so "is the deployed file the current
 // one" could only ever be answered by diffing bytes. It is now on screen, at the foot of Help.
-const GAME_VERSION='v11.5';
+const GAME_VERSION='v11.7';
 // garrison strength band for cities you do not own (no exact numbers — Nabeel's fog rule)
 // jump straight to one of your cities
 let _toastT=null;
@@ -3129,6 +3136,16 @@ function poolOf(army){
   return Math.max(0,s);
 }
 
+// v11.7: THE HEALTH OF A STACK, 0 to 1: the hit points it has over the hit points it would have
+// fresh. An army hits as hard as it is healthy, so 80% health is 80% of the damage. Wounds used to
+// make men die sooner and nothing else. Every fight goes through hitsOf, so none can forget it.
+function healthOf(army){
+  let full=0;
+  for(const t in army.u)full+=army.u[t]*UNITS[t].hp;
+  return full?poolOf(army)/full:1;
+}
+function hitsOf(army,enemy,owner,mode,lim){return dmgOutput(army.u,enemy,owner,mode,lim)*healthOf(army);}
+
 function applyDamage(army,raw,ap){
   const kills={};
   const tot=cnt(army.u);
@@ -3150,11 +3167,21 @@ function applyDamage(army,raw,ap){
     const eff=pierced+Math.max(blunt*0.3,blunt-UNITS[t].armor);
     let dmg=eff*n+(army.d[t]||0);
     let dead=Math.min(Math.floor(dmg/UNITS[t].hp),n);
+    // v11.7: wounds under one man's worth sit on one man, as they always have. A tired army carries
+    // far more than that, spread over everybody, and must not lose a fifth of its men to the first
+    // scratch. So then each man falls when he has taken what HE had left, and the living stay tired.
+    let left=dmg-dead*UNITS[t].hp;
+    const worn=army.d[t]||0, hp=UNITS[t].hp;
+    if(worn>=hp&&dead<n){
+      const each=Math.max(0.01,hp-worn/n), hit=eff*n;
+      dead=Math.min(n,Math.floor(hit/each+1e-9));
+      left=(n-dead)*(hp-each)+Math.max(0,hit-dead*each);
+    }
     army.u[t]-=dead;
     // The save stores wounds to 0.01 of a hit point. Holding more precision than that in memory
     // meant a scratch of 0.0008 hp existed in the game and not in its own save code, so a save and
     // reload was not quite the same game. Keep the state at the precision the format can carry.
-    army.d[t]=Math.round((dmg-dead*UNITS[t].hp)*100)/100;
+    army.d[t]=Math.round(left*100)/100;
     if(army.d[t]<=0)delete army.d[t];
     if(army.u[t]<=0){delete army.u[t];delete army.d[t];}
     if(dead)kills[t]=dead;
@@ -4845,8 +4872,8 @@ function buildCadj(){
 //   literal thing he objected to: an army was weaker for having walked. Every one of those
 //   multipliers is removed. The flag still rides along, because an ambush is a different matter
 //   and INTERCEPT_STRUNG still catches a column on the road at 60% — that is "ambushed or
-//   engaged", which he explicitly kept. Forced march still costs 20%, because that is a trade the
-//   player opts into and the button says so.
+//   engaged", which he explicitly kept. A forced march costs health since v11.7, because that is a
+//   trade the player opts into and the button says so.
 //
 // What survives is wounds: a unit that FOUGHT carries damage, and it heals over hours. That only
 // ever touched fighting strength, never movement.
@@ -4964,14 +4991,15 @@ function marchPath5(fromCell,toCell,parent){
 // province you can path to is a legal destination; what differs is how long it takes to get there.
 // The distances that come back are HOURS, and the interface shows them as such.
 function marchTargets5(cellId,force,forced){
+  // v11.7: forced hours come from the same plan the column will keep
   const army=G.armies[cellId];
   if(!army)return {targets:{},parent:{},range:0};
-  const spd=forceSpeed(army.e,cnt(force)?force:army.u);
+  const spd=forceSpeed(army.e,cnt(force)?force:army.u), health=healthOf(army);
   const mm=marchMap5(cellId,army.e,1e9);
   const targets={};
   for(const k in mm.dist){
     if(k===cellId)continue;
-    targets[k]={d:mm.dist[k]*MARCH_HOURS/spd};      // movement cost becomes hours on the road
+    targets[k]={d:forcedPlan(mm.dist[k]*MARCH_HOURS/spd,health,forced).hours};      // movement cost becomes hours on the road
   }
   return {targets,parent:mm.parent,range:1e9,hours:true};
 }
@@ -5137,7 +5165,7 @@ function looseTargets(cid,e){
 function looseVolley(cell,e,u,tu,dist){
   const sh={};for(const t in u)if(u[t]&&unitRange(e,t)>=dist)sh[t]=u[t];
   if(!cnt(sh))return {d:0,ap:0,n:0};
-  return {d:dmgOutput(sh,tu,e,'ranged',stackLimitAt(cell,e))*LOOSE_SHARE,ap:apShareOf(sh,tu,e,'ranged'),n:cnt(sh)};
+  return {d:dmgOutput(sh,tu,e,'ranged',stackLimitAt(cell,e))*LOOSE_SHARE*(G.armies[cell]?healthOf(G.armies[cell]):1),ap:apShareOf(sh,tu,e,'ranged'),n:cnt(sh)};
 }
 function looseWallMult(cell,e){
   const c=cellOf(cell);
@@ -5488,9 +5516,9 @@ function battle5(fromCell,toCell,force,attackerKey,opts){
   }
   if(isCap)dMult*=1.15;
   // Volley phase: ranged units on both sides strike first (35% of their damage, before losses).
-  const av=dmgOutput(att.u,def.u,attackerKey,'ranged')*0.35*aMult;
+  const av=hitsOf(att,def.u,attackerKey,'ranged')*0.35*aMult;
   const dLim=stackLimitAt(toCell,def.e);
-  const dv=dmgOutput(def.u,att.u,def.e,'ranged',dLim)*0.35*dMult;
+  const dv=hitsOf(def,att.u,def.e,'ranged',dLim)*0.35*dMult;
   rep.attVolley=sumKills(applyDamage(def,av,apShareOf(att.u,def.u,attackerKey,'ranged')));
   rep.defVolley=sumKills(applyDamage(att,dv,apShareOf(def.u,att.u,def.e,'ranged')));
   // Then the lines close, and keep closing. One click used to buy exactly one exchange, so a
@@ -5499,10 +5527,10 @@ function battle5(fromCell,toCell,force,attackerKey,opts){
   // moment either side breaks, so a lopsided fight is settled in a single assault while an even
   // one still ends in both lines holding.
   for(let round=0;round<BATTLE_ROUNDS&&cnt(att.u)&&cnt(def.u);round++){
-    const aMix=mixDmg([[dmgOutput(att.u,def.u,attackerKey,'melee'),apShareOf(att.u,def.u,attackerKey,'melee')],
-                       [dmgOutput(att.u,def.u,attackerKey,'ranged')*ARCHER_CLOSE,apShareOf(att.u,def.u,attackerKey,'ranged')]]);
-    const dMix=mixDmg([[dmgOutput(def.u,att.u,def.e,'melee',dLim),apShareOf(def.u,att.u,def.e,'melee')],
-                       [dmgOutput(def.u,att.u,def.e,'ranged',dLim)*ARCHER_CLOSE,apShareOf(def.u,att.u,def.e,'ranged')]]);
+    const aMix=mixDmg([[hitsOf(att,def.u,attackerKey,'melee'),apShareOf(att.u,def.u,attackerKey,'melee')],
+                       [hitsOf(att,def.u,attackerKey,'ranged')*ARCHER_CLOSE,apShareOf(att.u,def.u,attackerKey,'ranged')]]);
+    const dMix=mixDmg([[hitsOf(def,att.u,def.e,'melee',dLim),apShareOf(def.u,att.u,def.e,'melee')],
+                       [hitsOf(def,att.u,def.e,'ranged',dLim)*ARCHER_CLOSE,apShareOf(def.u,att.u,def.e,'ranged')]]);
     applyDamage(def,aMix.d*aMult,aMix.ap);          // simultaneous
     applyDamage(att,dMix.d*dMult,dMix.ap);
     rep.rounds=round+1;
@@ -5549,13 +5577,13 @@ function strikeColumn(att,col,attackerKey,floor,roll){
   const dMult=roll(0.9,1.1)*INTERCEPT_STRUNG;   // v9.2: STRUNG alone is the ambush penalty now
   let rounds=0;
   // the ambusher looses first into a column that cannot answer in order
-  const attVolley=damageColumn(col,dmgOutput(att.u,col.u,attackerKey,'ranged')*0.35*aMult,floor,
+  const attVolley=damageColumn(col,hitsOf(att,col.u,attackerKey,'ranged')*0.35*aMult,floor,
                              apShareOf(att.u,col.u,attackerKey,'ranged'));
   for(let r=0;r<INTERCEPT_ROUNDS&&cnt(att.u)&&cnt(col.u)>floor;r++){
-    const aMix=mixDmg([[dmgOutput(att.u,col.u,attackerKey,'melee'),apShareOf(att.u,col.u,attackerKey,'melee')],
-                       [dmgOutput(att.u,col.u,attackerKey,'ranged')*ARCHER_CLOSE,apShareOf(att.u,col.u,attackerKey,'ranged')]]);
-    const dMix=mixDmg([[dmgOutput(col.u,att.u,col.e,'melee'),apShareOf(col.u,att.u,col.e,'melee')],
-                       [dmgOutput(col.u,att.u,col.e,'ranged')*ARCHER_CLOSE,apShareOf(col.u,att.u,col.e,'ranged')]]);
+    const aMix=mixDmg([[hitsOf(att,col.u,attackerKey,'melee'),apShareOf(att.u,col.u,attackerKey,'melee')],
+                       [hitsOf(att,col.u,attackerKey,'ranged')*ARCHER_CLOSE,apShareOf(att.u,col.u,attackerKey,'ranged')]]);
+    const dMix=mixDmg([[hitsOf(col,att.u,col.e,'melee'),apShareOf(col.u,att.u,col.e,'melee')],
+                       [hitsOf(col,att.u,col.e,'ranged')*ARCHER_CLOSE,apShareOf(col.u,att.u,col.e,'ranged')]]);
     damageColumn(col,aMix.d*aMult,floor,aMix.ap);
     applyDamage(att,dMix.d*dMult,dMix.ap);
     rounds=r+1;
@@ -5666,11 +5694,15 @@ function woundsOf(cid,force,e){
 }
 // {win, held, lost, attLost}: the chance they take the ground, the chance both sides still stand and
 // they come back, the chance they are wiped out, and the men they lose on average.
-function battleForecast(force,toCell,attackerKey,fromCell){
+function battleForecast(force,toCell,attackerKey,fromCell,forced){
   const def=G.armies[toCell];
   if(!def||!cnt(def.u))return {win:1,held:0,lost:0,attLost:0};
   const u0={};for(const t in force)if(force[t])u0[t]=force[t];
   const att0={e:attackerKey,u:u0,d:fromCell?woundsOf(fromCell,u0,attackerKey):{}};
+  if(forced&&fromCell){                       // v11.7: they arrive as tired as the march leaves them
+    const pl=marchPlan(fromCell,toCell,u0,attackerKey,true), toll=pl?healthOf(att0)-pl.health:0;
+    for(const t in u0)if(toll>0)att0.d[t]=(att0.d[t]||0)+u0[t]*UNITS[t].hp*toll;
+  }
   // the river that counts is the one before the LAST stretch of the road, not the first
   const path=fromCell?fullPathTo(fromCell,toCell,attackerKey):null;
   let over=path&&path.length>1?path[path.length-2]:fromCell;
@@ -5719,29 +5751,31 @@ function aiOdds(force,toCell,attackerKey,fromCell){
   const cell=cellOf(toCell);
   const isCityCell=!!cell.city;
   const isCap=isCityCell&&!!provOf(cell.p).cap;
-  let Sa=strength(force,def.u,false,false,attackerKey);
+  const mine={u:force,d:fromCell?woundsOf(fromCell,force,attackerKey):{}};
+  let Sa=strength(force,def.u,false,false,attackerKey)*healthOf(mine);
   if(isCap)Sa*=1+0.05*techLvOf(attackerKey,'siege');
   if(fromCell&&riverCrossing(fromCell,toCell))Sa*=RIVER_ASSAULT;
   const ownCity=isCityCell&&ownerOf(cell.p)===def.e;
-  let Sd=strength(def.u,force,ownCity,isCap,def.e);   // v9.2: the march penalty is gone, so the estimate drops it too
+  let Sd=strength(def.u,force,ownCity,isCap,def.e)*healthOf(def);   // v9.2: the march penalty is gone, so the estimate drops it too
   Sd*=terDefAt(toCell);
   // v7.8: WALLS WERE MISSING. fightRound gives a defender in his own city another 15% per level of
   // walls, and this estimate did not, so the game told you 70% against a level-2 wall and then lost
   // the battle. The number a player acts on has to be the number the battle uses.
   if(ownCity)Sd*=1+0.15*bldLv(cell.p,'walls');
   // pool-aware: how fast each side chews through the other's hit points
-  const pa=Math.max(1,poolOf({u:force}));
+  const pa=Math.max(1,poolOf(mine));
   const pd=Math.max(1,poolOf(def));
   const xa=Sa/pd, xd=Sd/pa;               // fraction of enemy pool destroyed per round
   return Math.pow(xa,2)/(Math.pow(xa,2)+Math.pow(xd,2));
 }
 
-function aiStrikeOdds(force,colCell,attackerKey){
+function aiStrikeOdds(force,colCell,attackerKey,fromCell){
   const col=(G.col&&G.col[colCell])||G.armies[colCell];
   if(!col||!cnt(col.u))return 1;
-  const Sa=strength(force,col.u,false,false,attackerKey);
-  const Sd=Math.max(strength(col.u,force,false,false,col.e)*INTERCEPT_STRUNG,0.01);
-  const pa=Math.max(1,poolOf({u:force}));
+  const mine={u:force,d:fromCell?woundsOf(fromCell,force,attackerKey):{}};
+  const Sa=strength(force,col.u,false,false,attackerKey)*healthOf(mine);
+  const Sd=Math.max(strength(col.u,force,false,false,col.e)*healthOf(col)*INTERCEPT_STRUNG,0.01);
+  const pa=Math.max(1,poolOf(mine));
   const pd=Math.max(1,poolOf(col));
   const xa=Sa/pd, xd=Sd/pa;
   return Math.pow(xa,2)/(Math.pow(xa,2)+Math.pow(xd,2));
@@ -6123,7 +6157,7 @@ function aiIntercept(k,cid,want,P,D){
     const col=G.col&&G.col[target];
     if(!col)continue;
     if(col.e===G.player&&G.turn<=D.grace)continue;
-    const p=aiStrikeOdds(want,target,k);
+    const p=aiStrikeOdds(want,target,k,cid);
     if(p<0.45)continue;
     if(!best||p>best.p)best={cell:target,p};
   }
@@ -7335,7 +7369,8 @@ function packSave(){
              (k.wp||[]).map(w=>CK.indexOf(w)).filter(i=>i>=0),
              // v8.8: the column's name, as three numbers rather than a string. A name you can
              // rebuild is a name you should not be paying wire bytes for.
-             k.no|0, k.ty?UI(k.ty):-1, k.hm?PK.indexOf(k.hm):-1]);
+             k.no|0, k.ty?UI(k.ty):-1, k.hm?PK.indexOf(k.hm):-1,
+             ...(k.fm?[1]:[])]);                     // v11.7: on a forced march. Absent means no.
   }
   const packU=o=>{const v=[];if(o)for(const t in o)if(o[t])v.push(UI(t),o[t]);return v;};
   const packD=o=>{const v=[];if(o)for(const t in o)if(o[t])v.push(UI(t),Math.round(o[t]*100));return v;};
@@ -7464,6 +7499,7 @@ function unpackSave(S){
     if(r[11]>=0)k.thenTo=CK[r[11]];
     k.wp=(r[12]||[]).map(i=>CK[i]).filter(Boolean);
     if(r[13]){k.no=r[13];k.ty=r[14]>=0?UN(r[14]):null;k.hm=r[15]>=0?PK[r[15]]:null;}
+    if(r[16])k.fm=1;
     // v8.5: a save written before this build carries the old 'c1' column ids, which are also cell
     // ids. The save format is the wire format and worlds are already running on it, so the rename
     // has to happen on the way in rather than being announced and hoped for.
@@ -7855,11 +7891,15 @@ function tickHeal(h){
   const frac=h/DAY_H;                       // the old per-turn rates now apply per day
   for(const cid in G.armies){
     const a=G.armies[cid];
-    if(!a||!a.d)continue;
+    if(!a||!a.d||fightAt(cid))continue;        // v11.7: nobody rests in the middle of a battle
     const own=cellOwnerOf(cid)===a.e;
     const rate=(cellOf(cid).city&&own?0.5:(own?0.25:0.1))*frac;
     for(const t in a.d){
-      a.d[t]=Math.max(0,a.d[t]-UNITS[t].hp*rate);
+      // v11.7: every man mends at once, so the HEALTH of the stack comes back at the rate, whatever
+      // its size. It used to mend one man's worth a day at best, which was fine when a stack never
+      // carried more than one wounded man and would have left a forced march tired for weeks.
+      const n=Math.max(1,a.u[t]||1);
+      a.d[t]=Math.max(0,a.d[t]-UNITS[t].hp*rate*n);
       // Healing left residue like 0.00087 of a hit point, which is not a wound by any measure but
       // was not exactly zero either, so it survived here and then vanished in the save. The save
       // was right to drop it; carrying it was the bug. takeForce5 already used this threshold.
@@ -8377,7 +8417,32 @@ function colName(c,short){
 }
 function colsOf(e){const o=[];for(const id in (G.col||{}))if(G.col[id].e===e)o.push(id);return o;}
 function colHours(c){
-  return MARCH_HOURS*stepCost(c.from,c.to)/forceSpeed(c.e,c.u);
+  return MARCH_HOURS*stepCost(c.from,c.to)/forceSpeed(c.e,c.u)/(c.fm?FORCED_SPEED:1);
+}
+// v11.7: one stretch of time at the forced pace. When they reach the floor they walk.
+function payForced(c,h){
+  const toll=Math.min(FORCED_TOLL*h,healthOf(c)-FORCED_FLOOR);
+  if(toll>0){
+    c.d=c.d||{};
+    for(const t in c.u)if(c.u[t])c.d[t]=Math.round(((c.d[t]||0)+c.u[t]*UNITS[t].hp*toll)*100)/100;
+  }
+  if(healthOf(c)<=FORCED_FLOOR+0.002){
+    delete c.fm;
+    if(c.e===G.player)log('Your <b>'+colName(c)+'</b> cannot keep up the forced march. They walk from here.','bad');
+  }
+}
+// How long `force` takes to get there, and the health it arrives with. Everything that quotes a
+// forced march asks this, and the column pays exactly what it says.
+function marchPlan(from,to,force,e,forced){
+  const path=fullPathTo(from,to,e);
+  if(!path||path.length<2)return null;
+  let H=0;for(let i=0;i+1<path.length;i++)H+=MARCH_HOURS*stepCost(path[i],path[i+1]);
+  return forcedPlan(H/forceSpeed(e,force),healthOf({u:force,d:woundsOf(from,force,e)}),forced);
+}
+function forcedPlan(hours,health,forced){
+  const can=forced?Math.max(0,(health-FORCED_FLOOR)/FORCED_TOLL):0;     // hours they can keep it up
+  const run=Math.min(can,hours/FORCED_SPEED);
+  return {hours:run+(hours-run*FORCED_SPEED),health:health-run*FORCED_TOLL};
 }
 function colXY(c){
   const A=cellOf(c.from), B=cellOf(c.to);
@@ -8393,7 +8458,7 @@ function colProv(c){return CELLPROV[c.from];}
 // v8.1: `wp` is the rest of the route after `dest`. The pathfinder picks the way between one stop
 // and the next, exactly as it always did; the stops are the player's. That is the whole of
 // waypointing: a column has a destination and a queue of destinations after it.
-function departColumn(fromCid,dest,want,e,wp){
+function departColumn(fromCid,dest,want,e,wp,forced){
   const army=G.armies[fromCid];
   if(!army||army.e!==e)return null;
   if(dest===fromCid)return null;
@@ -8410,6 +8475,7 @@ function departColumn(fromCid,dest,want,e,wp){
   G.col[id]={e,u:force,d:G._takenD&&cnt(G._takenD)?G._takenD:null,
              from:fromCid,to:nxt,p:0,ord:dest,mv:0,w:1,wp:cleanRoute(wp),
              no:nextColNo(e,ty), ty, hm:CELLPROV[fromCid]};
+  if(forced&&healthOf(G.col[id])>FORCED_FLOOR)G.col[id].fm=1;
   return id;
 }
 
@@ -8446,6 +8512,7 @@ function stepColumn(id,h){
   if(!c)return;
   if(c.mv>0)c.mv=Math.max(0,c.mv-h);          // a column that has just fought stands a while
   const legH=colHours(c);
+  if(c.fm)payForced(c,Math.min(h,Math.max(0,1-(c.p||0))*legH));
   c.p=(c.p||0)+h/Math.max(0.01,legH);
   if(c.p<1)return;
   const arrive=c.to;
@@ -8526,6 +8593,7 @@ function tickColumns(h){
 function haltColumn(id){
   const c=G.col&&G.col[id];
   if(!c)return false;
+  delete c.fm;
   c.wp=[];                 // Stop means stop. A halted column must not pick the route back up.
   if((c.p||0)<0.5){
     const back=c.from;
@@ -8606,8 +8674,8 @@ function volley(id){
 // real battle runs them on the armies on the map and battleForecast runs them on copies. Change a
 // rule here and the number the player is shown changes with it.
 function fightVolley(att,def,cell){
-  applyDamage(def,dmgOutput(att.u,def.u,att.e,'ranged')*FIGHT_VOLLEY,apShareOf(att.u,def.u,att.e,'ranged'));
-  applyDamage(att,dmgOutput(def.u,att.u,def.e,'ranged',stackLimitAt(cell,def.e))*FIGHT_VOLLEY,apShareOf(def.u,att.u,def.e,'ranged'));
+  applyDamage(def,hitsOf(att,def.u,att.e,'ranged')*FIGHT_VOLLEY,apShareOf(att.u,def.u,att.e,'ranged'));
+  applyDamage(att,hitsOf(def,att.u,def.e,'ranged',stackLimitAt(cell,def.e))*FIGHT_VOLLEY,apShareOf(def.u,att.u,def.e,'ranged'));
 }
 // One exchange. `from` is the ground the attack comes over, `k` spreads the violence across the
 // length of the battle, and `roll` is the dice: the forecast brings its own.
@@ -8617,17 +8685,19 @@ function fightExchange(att,def,cell,from,k,roll){
   let aMult=roll(0.9,1.1);
   if(isCap)aMult*=1+0.05*techLvOf(att.e,'siege');
   if(from&&riverCrossing(from,cell))aMult*=RIVER_ASSAULT;      // v8.2: crossing a river under fire
-  let dMult=roll(0.9,1.1)*(1-0.2*(def.w?1:0))*terDefAt(cell);
+  // v11.6: no longer *(1-0.2*def.w). v9.2 took the marching penalty out of the old instant battle
+  // and missed this one, so an army that had marched to a place defended it at 80% from then on.
+  let dMult=roll(0.9,1.1)*terDefAt(cell);
   if(isCity&&ownerOf(c.p)===def.e){
     dMult*=1.5;
     dMult*=1+0.15*bldLv(c.p,'walls');
   }
   if(isCap)dMult*=1.15;
-  const aMix=mixDmg([[dmgOutput(att.u,def.u,att.e,'melee'),apShareOf(att.u,def.u,att.e,'melee')],
-                     [dmgOutput(att.u,def.u,att.e,'ranged')*ARCHER_CLOSE,apShareOf(att.u,def.u,att.e,'ranged')]]);
+  const aMix=mixDmg([[hitsOf(att,def.u,att.e,'melee'),apShareOf(att.u,def.u,att.e,'melee')],
+                     [hitsOf(att,def.u,att.e,'ranged')*ARCHER_CLOSE,apShareOf(att.u,def.u,att.e,'ranged')]]);
   const dLim=stackLimitAt(cell,def.e);
-  const dMix=mixDmg([[dmgOutput(def.u,att.u,def.e,'melee',dLim),apShareOf(def.u,att.u,def.e,'melee')],
-                     [dmgOutput(def.u,att.u,def.e,'ranged',dLim)*ARCHER_CLOSE,apShareOf(def.u,att.u,def.e,'ranged')]]);
+  const dMix=mixDmg([[hitsOf(def,att.u,def.e,'melee',dLim),apShareOf(def.u,att.u,def.e,'melee')],
+                     [hitsOf(def,att.u,def.e,'ranged',dLim)*ARCHER_CLOSE,apShareOf(def.u,att.u,def.e,'ranged')]]);
   applyDamage(def,aMix.d*aMult*k,aMix.ap);
   applyDamage(att,dMix.d*dMult*k,dMix.ap);
 }
@@ -8784,7 +8854,7 @@ const ORDERS={
     // that sends one nonsense stop should still march the stops that make sense. Only the first
     // leg is checked here; each later one is worked out when the column reaches it, which is the
     // only honest moment in a world where ground changes hands while you are marching across it.
-    const id=departColumn(a.from,a.to,want,e,a.wp);
+    const id=departColumn(a.from,a.to,want,e,a.wp,!!a.forced);
     return id?{ok:true,column:id}:orderFail('They could not set off.');
   },
 
@@ -8817,7 +8887,7 @@ const ORDERS={
     if(!cnt(want))return orderFail('Choose at least one unit to send.');
     const path=fullPathTo(a.from,a.to,e);
     if(!path||path.length<2)return orderFail('There is no road from here to there.');
-    const id=departColumn(a.from,a.to,want,e);
+    const id=departColumn(a.from,a.to,want,e,null,!!a.forced);
     return id?{ok:true,column:id}:orderFail('They could not set off.');
   },
 
@@ -11019,17 +11089,18 @@ function cellClick(cid){
   }
   if(def&&def.e!==G.player){
     const force={};for(const t in want)if(want[t])force[t]=want[t];
-    const fc=battleForecast(force,cid,G.player,from);
+    const fc=battleForecast(force,cid,G.player,from,forced), plan=marchPlan(from,cid,force,G.player,forced);
     const cell=cellOf(cid);
     const nm=cell.city?provOf(cell.p).city:'the enemy army';
     // v7: an assault is a march. Say how long they will be on the road, because the defender has
     // that long to reinforce and you have that long to be intercepted.
-    const marchH=hoursTo(from,cid);
+    const marchH=plan?plan.hours:null;
     const btns=[['Assault!',()=>{closeModal();doMarch(from,cid,want,forced);},'primary']];
     if(cell.city){btns.push(['Lay siege',()=>{closeModal();doSiege(from,cid,want);},'']);}
     btns.push(['Cancel',closeModal,'']);
     showModal('Attack '+nm+'?',
       battleCard(force,G.player,def.u,def.e)+
+      (plan&&(forced||plan.health<0.995)?'<div class="meta" style="text-align:center">'+(forced?'Forced march: they':'They')+' arrive at <b>'+Math.round(plan.health*100)+'%</b> health and hit that hard. The chance below counts it.</div>':'')+
       (marchH!==null?'<div class="meta" style="text-align:center;margin-top:4px">Your column will be <b>'+etaLabel(marchH)+
         '</b> on the road before it strikes. They can reinforce in that time, and anyone beside the road can cut you down on the way.</div>':'')+
       '<div style="text-align:center;margin-top:4px">Chance to take it as things stand: <b>'+oddsText(fc.win)+'</b><br>'+oddsLabel(fc.win)+'</div>'+
@@ -11110,19 +11181,19 @@ function doMarch(from,cid,want,forced){
   // crossing to it, so the column sets off and the battle happens when it arrives. Only an
   // interception is instant, because the column you are striking is already beside you.
   if(!icept){
-    const h=hoursTo(from,cid);
+    const plan=marchPlan(from,cid,want,G.player,forced), h=plan?plan.hours:null;
     // v7.9: through the one door, so the same tap works in a shared world. Online the reply comes
     // back a moment later and the map redraws itself; there is nothing sensible to open until it
     // does, so the column panel is only opened for a game running on this device.
-    const r=doOrder({type:isHostileCell(cid)?'attack':'march',from,to:cid,want});
-    G.targeting=false;G.marchInfo=null;G.send={};G.sendSplit=false;
+    const r=doOrder({type:isHostileCell(cid)?'attack':'march',from,to:cid,want,forced:!!forced});
+    G.forced=false;G.targeting=false;G.marchInfo=null;G.send={};G.sendSplit=false;
     if(!r.ok){renderAll();return;}
     if(r.pending){renderAll();return;}
     const id=r.column;
     G.selArmy=G.armies[from]?from:null; G.selCol=id;
     const hostile=isHostileCell(cid);
     log((hostile?'Your column marches on <b>':'Your column marches for <b>')+provOf(cellOf(cid).p).city+
-        '</b> &mdash; about '+etaLabel(h)+(hostile?' before they strike.':' on the road.'),'');
+        '</b> &mdash; about '+etaLabel(h)+(hostile?' before they strike':' on the road')+(forced&&plan?', arriving at about '+Math.round(plan.health*100)+'% health':'')+'.','');
     renderAll();openColumnPanel(id);saveGame();
     return;
   }
@@ -11192,6 +11263,15 @@ function openFightPanel(id){
 
 // v7: a column on the road gets its own panel. Yours tells you where it is going and how long is
 // left; theirs tells you only what a scout could see.
+// Hours until a column gets where it is going, from where it is on the road now. `more` is the
+// walking time of anything after that. It used to ask the army standing where they set out.
+function columnEta(c,more){
+  const spd=forceSpeed(c.e,c.u);
+  const on=c.to===c.ord?0:routeHours(c.to,[c.ord],c.e,spd);
+  if(on===null)return null;
+  const h=MARCH_HOURS*stepCost(c.from,c.to)/spd*(1-(c.p||0))+on+(more||0);
+  return forcedPlan(h,healthOf(c),!!c.fm).hours;
+}
 function openColumnPanel(id){
   const c=G.col&&G.col[id];
   if(!c){closeDrawer();return;}
@@ -11201,14 +11281,15 @@ function openColumnPanel(id){
   let h='<div class="meta">'+empName(c.e)+' &middot; on the road from <b>'+(A?A.city:'?')+'</b> to <b>'+(B?B.city:'?')+'</b></div>';
   if(mine){
     const dest=provOf(CELLPROV[c.ord]);
-    const left=hoursTo(c.from,c.ord);
+    const left=columnEta(c);
     h+='<div class="meta">'+armyStr(c.u)+'</div>';
+    h+='<div class="meta">&#10084; Health <b>'+armyCondition(c)+'%</b>'+(c.fm?' &middot; <b>forced march</b>, losing '+Math.round(FORCED_TOLL*100)+'% an hour':'')+'</div>';
     h+='<div class="meta">Making for <b>'+(dest?dest.city:'?')+'</b>'+
        (left!==null?' &mdash; about '+etaLabel(left):'')+'</div>';
     // v8.1: a routed column is heading somewhere it has not told you about yet unless this says so.
     if((c.wp||[]).length){
       const names=c.wp.map(w=>{const pv=provOf(CELLPROV[w]);return pv?pv.city:'?';});
-      const whole=routeHours(c.from,[c.ord].concat(c.wp),c.e,forceSpeed(c.e,c.u));
+      const rest=routeHours(c.ord,c.wp,c.e,forceSpeed(c.e,c.u)), whole=rest===null?null:columnEta(c,rest);
       h+='<div class="meta">Then on by way of <b>'+names.join('</b>, then <b>')+'</b>'+
          (whole!==null?' &mdash; about '+etaLabel(whole)+' in all':'')+'</div>';
     }
@@ -11865,7 +11946,7 @@ function renderBar(){
   const onCity=!!cell.city;
   const marching=onTheMarch(a);
   const cond=armyCondition(a);
-  const str=Math.round(strength(a.u,{},false,false,G.player));
+  const str=Math.round(strength(a.u,{},false,false,G.player)*healthOf(a));
 
   // ---- banner ----
   let h='<div class="dcBanner"><span class="dcFlag" style="--fc:'+col+'"></span>';
@@ -11901,6 +11982,8 @@ function renderBar(){
   h+='<span class="st"><i>&#9876;</i>~'+str+'</span>';
   if(wall)h+='<span class="st"><i>&#127983;</i>+'+(wall*15)+'%</span>';
   h+='</div>';
+  if(cond<100)h+='<div class="meta">&#10084; Health <b>'+cond+'%</b>, so they hit at <b>'+cond+'%</b>. Rest heals them, fastest in your own cities.</div>';
+  if(G.forced)h+='<div class="meta" style="color:var(--gold)">&#187; Forced march: half as fast again, '+Math.round(FORCED_TOLL*100)+'% health an hour, never below '+Math.round(FORCED_FLOOR*100)+'%.</div>';
   const rng=armyRange(G.player,a.u);
   if(rng)h+='<div class="meta">&#10148; Archers reach <b>'+rng+'</b> stretch'+(rng>1?'es':'')+
             (a.lc>0?' &middot; gathering arrows, ready in '+etaLabel(a.lc):' &middot; ready to loose')+'</div>';
@@ -11946,7 +12029,7 @@ function renderBar(){
     const seaWhy=canEmbark(G.selArmy)?'':'This province does not touch the sea.';
     ah+=abtn('&#9973;','To sea',"uiPutToSea()",!!seaWhy,seaWhy||'March into the water as a transport');
     ah+=abtn('&#8623;','Route',"armMode('route')",false,'Lay a route: tap each stop in turn. Also on the bar after you press Move.',mode==='route'?'go':'');
-    ah+=abtn('&#187;','Forced',"toggleForced()",false,'+2 cells, arrives winded',G.forced?'on':'');
+    ah+=abtn('&#187;','Forced',"toggleForced()",false,'Half as fast again, for '+Math.round(FORCED_TOLL*100)+'% health an hour',G.forced?'on':'');
     if(a.siege)ah+=abtn('&#9968;','Lift siege',"doLiftSiege('"+G.selArmy+"')",false,'Raise the siege and free the army');
     ah+='</div>';
   }
@@ -12081,7 +12164,7 @@ function splitGo(m){
 function showArmyInfo(){
   showModal('Reading the card',
     '<div class="meta"><b>&#128100; Troops</b> &mdash; how many units stand in this stack, against the stack limit ('+STACK_LIMIT+' in the field, '+STACK_LIMIT_CITY+' in your own city). Past the limit each extra man fights at '+Math.round(STACK_OVER_EFF*100)+'% and the march is slower.</div>'+
-    '<div class="meta"><b>&#10084; Condition</b> &mdash; how much fight is left in them. Wounds heal by the hour, fastest inside your own cities.</div>'+
+    '<div class="meta"><b>&#10084; Health</b> &mdash; how much fight is left in them, and how hard they hit. At 80% health they do 80% of their damage, and they die sooner. Wounds heal by the hour, fastest inside your own cities.</div>'+
     '<div class="meta"><b>&#187; Move</b> &mdash; tap anywhere you can reach and the column sets off. Foot cross a province in 6 hours, 3.6 on a road; horse in 3.</div>'+
     '<div class="meta"><b>&#9876; Strength</b> &mdash; an estimate of what this stack hits for, counting damage, armour and your research.</div>'+
     '<div class="meta"><b>&#127983; Walls</b> &mdash; the defence the city adds while the garrison holds it.</div>'+
@@ -12161,6 +12244,11 @@ function routeTap(cid){
   renderAll();
 }
 
+// The hours a route takes at the pace that is armed.
+function forcedRoute(from,stops,force){
+  const h=routeHours(from,stops,G.player,forceSpeed(G.player,force));
+  return h===null?null:forcedPlan(h,healthOf({u:force,d:woundsOf(from,force,G.player)}),!!G.forced).hours;
+}
 function routeUndo(){ G.route=(G.route||[]).slice(0,-1); computeMarch(); renderAll(); }
 
 function routeGo(){
@@ -12171,8 +12259,9 @@ function routeGo(){
   UKEYS.forEach(t=>{want[t]=Math.max(0,Math.min((G.send&&G.send[t])||0,a.u[t]||0));});
   if(!cnt(want)){toast('Choose at least one unit to send.');return;}
   delete a.ord; delete a.siege;
-  const h=routeHours(from,stops,G.player,forceSpeed(G.player,want));
-  const r=doOrder({type:'march',from,to:stops[0],want,wp:stops.slice(1)});
+  const h=forcedRoute(from,stops,want);
+  const r=doOrder({type:'march',from,to:stops[0],want,wp:stops.slice(1),forced:!!G.forced});
+  G.forced=false;
   G.route=[];G.mode=null;G.targeting=false;G.marchInfo=null;G.send={};G.sendSplit=false;
   if(!r.ok||r.pending){renderAll();return;}
   const id=r.column;
@@ -12201,7 +12290,7 @@ function renderModeBar(){
     let h=null;
     if(a&&stops.length){
       const want={};UKEYS.forEach(t=>{want[t]=Math.max(0,Math.min((G.send&&G.send[t])||0,a.u[t]||0));});
-      h=routeHours(G.selArmy,stops,G.player,forceSpeed(G.player,cnt(want)?want:a.u));
+      h=forcedRoute(G.selArmy,stops,cnt(want)?want:a.u);
     }
     const txt=stops.length
       ? stops.length+' stop'+(stops.length===1?'':'s')+(h!==null?' &mdash; '+etaLabel(h)+' on the road':'')
