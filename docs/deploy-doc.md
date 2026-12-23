@@ -74,6 +74,39 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v11.7** — FORCED MARCH COSTS HEALTH, AND HEALTH DECIDES THE FIGHT. Nabeel, 23 Dec 2026: "Forced march can
+eat up health but when fighting happens it will depend on the stack health."
+
+- **Health is one number for the whole stack** (`healthOf`): hit points left over hit points when fresh. An
+  army does that share of its damage. Every fight goes through `hitsOf`, so none can forget it. Before this,
+  wounds made men die sooner but a wounded army hit like a fresh one.
+- **Forced** (under More) works again: 1.5 times the pace for 2% health an hour (`FORCED_SPEED`, `FORCED_TOLL`).
+  At 50% (`FORCED_FLOOR`) they walk the rest. It never kills. `forcedPlan` is the only place that works out
+  the hours and the health, and columns pay exactly that. `fm` on a column is saved (slot 16). 4% an hour was
+  tried first and was too dear: 24 against 10 fell from certain to 3% after a six hour road.
+- **Healing is per man.** A stack gets 50% of its health back a day in its own city, 25% on its own land, 10%
+  abroad, whatever its size. It used to mend one man's worth, so a tired army would have stayed tired for weeks.
+  Nobody heals in the middle of a battle.
+- **A tired army is not a dying one.** Wounds beyond one man's worth are spread over everybody in `applyDamage`.
+- The win chance, the arrows, landings, column strikes and the AI's rule of thumb all count health. The AI does
+  not force its marches.
+- **It moves every battle a little**, because men wounded in the first hours hit softer in the later ones.
+  18 mixed against 10 on open ground was 77% and is 10%; 20 is 92%, 24 is still certain. So about 2 to 1 now.
+  Cities: 30 against 10 behind walls 3 unchanged.
+- Whole games, 24 worlds each way: median 28 days against 24, assaults won 81% against 83%, all finished.
+- **Found, not changed:** the help says a starving army stops healing and weakens. `e.hungry` is set and shown,
+  and nothing reads it. His call.
+- Tests: `tools/v117-health.mjs`, `tools/v117-forced-ui.js` (phone), wounded line-ups added to `v115-odds`.
+
+**v11.6** — MARCHING NO LONGER WEAKENS A DEFENDER. Nabeel's ruling from v9.2, finished 22 Dec 2026.
+
+- v9.2 took the 20% "arrived on the march" penalty out of the old instant battle and missed the live one
+  (`fightExchange`). An army that marched to a place defended it at 80%, and a human's army stayed that
+  way for good, because only the AI's turn ever cleared the mark (`w`). Now nothing in a battle reads `w`.
+- The win chance follows by itself, because it runs the same `fightExchange`.
+- Measured on 24 worlds each way: median 24 days against 25.5, assaults won 83% both ways.
+- Test: `tools/v116-march.mjs`. The same test fails on v11.5 (0 of 200 battles alike) and passes here (200).
+
 **v11.5** — THE WIN CHANCE TELLS THE TRUTH. Nabeel picked this ahead of alliances, 22 Dec 2026.
 
 - **What was wrong.** The chance in the attack box was a formula comparing how hard each side hits. A
@@ -93,7 +126,7 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
   the work. Not worth it.
 - **An attack in open country needs about 1.8 times the men** (18 mixed against 10 is 77%, 16 is 3%). That was
   always so; nobody could see it.
-- **Two battle rules found broken, NOT changed, his call:** (1) `w`, the "arrived on the march" 20% penalty
+- **Two battle rules found broken, NOT changed here, his call:** (1) FIXED IN v11.6: `w`, the "arrived on the march" 20% penalty
   he had removed in v9.2, still weakens defenders in `fightRound`, and for a human's army it never wears
   off. (2) The Forced button under More does nothing: the order never carries it. The attack box used to
   claim a 20% penalty for it; that line is gone.
@@ -315,6 +348,8 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v11.7 | **Forced march costs health, and health decides the fight.** Half as fast again for 2% health an hour; an army at 80% health does 80% of its damage | Nabeel, 23 Dec |
+| v11.6 | **Marching no longer weakens a defender.** The 20% penalty v9.2 meant to remove is gone from live battles too | Nabeel's answer, 22 Dec |
 | v11.5 | **The win chance tells the truth.** The number before an attack is now counted from 600 trial battles | v11.4's testing: 77% shown, 0 of 300 won |
 | v11.4 | **Archers help a nearby battle.** Loose into a battle in range at 75%, hitting only the enemy. Archers fight at 50% up close | Nabeel's seven answers, 22 Dec |
 | v11.3 | **The AI splits its big armies.** Over 10 men it shares them out over several cities, and a siege keeps only the ring it needs. Beat the old AI in 70 of 96 games; median game 37 days to 26 | Backlog, 22 Dec |
