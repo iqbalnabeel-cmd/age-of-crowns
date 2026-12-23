@@ -74,6 +74,28 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v11.9** — ALLIANCES. Nabeel's answers on cards, 23 Dec 2026.
+
+- **His rulings.** Allies join a war only when one of them is ATTACKED. Allied armies may cross and stand on
+  each other's land. Allies share the win, and their cities are not added up. One ally each in single player;
+  no limit between players in a shared world (`G.online`), while a computer crown keeps to one everywhere.
+- **Claude's picks, easy to change:** a computer crown says yes at opinion 10 (`ALLY_BAR`), and an enemy in
+  common counts as 15 (`ALLY_FOE`). No new alliance once either side holds 60% of the win line (`ALLY_LATE`).
+  Ending one leaves the 5 day truce. A computer ally leaves when its opinion falls below 0. Joining an ally's war
+  overrides a truce; a crown allied to both sides stays out. Computer crowns pair up with each other
+  (`aiPacts`, off with `G.noPact`) but never come asking a player.
+- **A crown already fighting your target now likes you 10 more for declaring, not 15 less.** Without it nobody
+  trusted anybody: 1 alliance in 24 worlds.
+- **Nobody stands in an ally's city**, only beside it. A cell holds one army, and the ally's recruits muster there.
+  `canStand`, `nearestStand` and a guard in `placeArmy` keep two crowns off one cell.
+- **Bug found on the way:** a column reaching a battle where it was merely not hostile to the defender joined
+  as "defender" and its men replaced the garrison. Only the defender's own men join that line now.
+- When an alliance ends, armies on that land can walk out (`barredStep`) and claim nothing.
+- The end of a shared world was never saved, so nobody online saw it. Who won is now in the save (`ow`).
+- Whole games, 24 worlds each way: **median 27 days without computer alliances, 36 with.** All finished. About 5
+  alliances and 7 calls to arms a world; 2 of 24 wins were shared.
+- Tests: `tools/v119-allies.mjs`, `tools/v119-allies-ui.js` (phone), `tools/v119-games.mjs` (the measurement).
+
 **v11.8** — THE HELP TELLS THE TRUTH ABOUT GRAIN. Nabeel, 23 Dec 2026, on whether armies should lose health
 when the grain runs out: "No, keep it as it is."
 
@@ -146,7 +168,7 @@ eat up health but when fighting happens it will depend on the stack health."
   No limit on how many armies help; each still waits 3 hours.
 - Archers fight at 50% once the lines close (`ARCHER_CLOSE`, was 65%), in all three kinds of fight.
 - Stack limit stays 10, or 20 in their own city. Loose used to count 10 in a city too; now it does not.
-- **Allies: the rule is written, but the game has no alliances**, only war and peace. `allied()` in
+- (Built in v11.9.) **Allies: the rule is written, but the game has no alliances**, only war and peace. `allied()` in
   rules.js is the one place that asks. Nothing sets `state:'ally'` yet, and `packSave` stores only
   war or not war, so the alliances build must widen that. Nabeel chose to ship without and do them next.
 - `strength()` now counts archers at what a battle gives them, so quoted odds follow the 50%.
@@ -355,6 +377,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v11.9 | **Alliances.** Open borders, archers help, allies join when one is attacked, and the win is shared. One ally each, no limit between players online | Nabeel's answers, 23 Dec |
 | v11.8 | **The help tells the truth about grain.** Running out never hurt an army, and the game no longer says it does | Nabeel's answer, 23 Dec |
 | v11.7 | **Forced march costs health, and health decides the fight.** Half as fast again for 2% health an hour; an army at 80% health does 80% of its damage | Nabeel, 23 Dec |
 | v11.6 | **Marching no longer weakens a defender.** The 20% penalty v9.2 meant to remove is gone from live battles too | Nabeel's answer, 22 Dec |
