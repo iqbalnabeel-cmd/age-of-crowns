@@ -74,6 +74,14 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v11.8** — THE HELP TELLS THE TRUTH ABOUT GRAIN. Nabeel, 23 Dec 2026, on whether armies should lose health
+when the grain runs out: "No, keep it as it is."
+
+- Words only. The help and the Grain window both said a starving army stops healing and weakens. That was
+  never built. They now say what happens: armies are not harmed, and annexing waits, because it takes 20 grain.
+- `e.hungry` is deleted. It was set and never read.
+- Test: `tools/v118-grain.mjs` (an army with no grain heals and fights exactly like a fed one).
+
 **v11.7** — FORCED MARCH COSTS HEALTH, AND HEALTH DECIDES THE FIGHT. Nabeel, 23 Dec 2026: "Forced march can
 eat up health but when fighting happens it will depend on the stack health."
 
@@ -94,8 +102,7 @@ eat up health but when fighting happens it will depend on the stack health."
   18 mixed against 10 on open ground was 77% and is 10%; 20 is 92%, 24 is still certain. So about 2 to 1 now.
   Cities: 30 against 10 behind walls 3 unchanged.
 - Whole games, 24 worlds each way: median 28 days against 24, assaults won 81% against 83%, all finished.
-- **Found, not changed:** the help says a starving army stops healing and weakens. `e.hungry` is set and shown,
-  and nothing reads it. His call.
+- **Found:** the help said a starving army stops healing and weakens, and nothing does that. Settled in v11.8.
 - Tests: `tools/v117-health.mjs`, `tools/v117-forced-ui.js` (phone), wounded line-ups added to `v115-odds`.
 
 **v11.6** — MARCHING NO LONGER WEAKENS A DEFENDER. Nabeel's ruling from v9.2, finished 22 Dec 2026.
@@ -348,6 +355,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v11.8 | **The help tells the truth about grain.** Running out never hurt an army, and the game no longer says it does | Nabeel's answer, 23 Dec |
 | v11.7 | **Forced march costs health, and health decides the fight.** Half as fast again for 2% health an hour; an army at 80% health does 80% of its damage | Nabeel, 23 Dec |
 | v11.6 | **Marching no longer weakens a defender.** The 20% penalty v9.2 meant to remove is gone from live battles too | Nabeel's answer, 22 Dec |
 | v11.5 | **The win chance tells the truth.** The number before an attack is now counted from 600 trial battles | v11.4's testing: 77% shown, 0 of 300 won |
@@ -1057,7 +1065,7 @@ that crown silently loses a whole unit track.
 - **Fractions live in `e.frac`, exactly as gold lives in `e.purse`.** At TICK_H of a quarter hour a
   city's 10-a-day is 0.104 a tick; rounding that would mean no material ever arrived at all.
 - **The army eats in `tickMaterials`.** GRAIN_FIELD 0.5, GRAIN_HOME 0.25, per man per day, straight
-  line. Running out sets `e.hungry` and costs condition; it never deletes men.
+  line. Running out costs the army nothing (his ruling, v11.8). It only holds up annexing.
 - **The AI checks materials before choosing, not only when buying.** Without that it picked a Knight
   with no horses, the recruit failed silently, and it burned its whole guard loop on things it
   could not have.
