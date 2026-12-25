@@ -288,6 +288,10 @@ h1,h2,h3{font-weight:normal}
 .dcAct>div{display:flex;gap:6px}
 .dcAct>div button{flex:1}
 .dcAct button{font-size:12.5px;padding:6px 10px;white-space:nowrap}
+.genIc{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;background:var(--panel2)}
+.genRow{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:4px 2px}
+.genRow>span{flex:1;min-width:0}
+.genRow button,.genSw{flex:none;font-size:12px;padding:6px 10px;min-height:34px}
 .trow{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:7px}
 .trow svg{flex:none}
 .tinfo{flex:1;min-width:0}
@@ -1628,10 +1632,47 @@ const TECH={
   {n:'Shipwrights',c:60},{n:'Naval Rams',c:120},{n:'Admiralty',c:200}]}
 };
 const TKEYS=Object.keys(TECH);
+// ==================== v12.0: GENERALS ====================
+// One type for each arm, plus the Admiral. Nabeel's rules, 25 Dec 2026: hired in the capital, one of
+// each type at a time, one to an army, upgraded by research and never by battle, dead only when the
+// whole army is. The bonus is 5%, then 10%, then 15%.
+//
+// GEN is the key a general is stored under INSIDE a force, next to its men: {sword:8, [GEN]:'sword'}.
+// It is a Symbol on purpose. Every loop over a force counts men, and a Symbol is skipped by for..in,
+// while Object.assign still copies it. So he goes wherever the men go and is never counted as one.
+// JSON drops it, so saves carry a separate list: genMarks and genApply in rules.js.
+const GEN=Symbol('general');
+const GENERALS={
+ spear:   {name:'Spears General',   icon:'spear',   does:p=>'Spears and Swords take '+p+'% less damage'},
+ sword:   {name:'Swords General',   icon:'sword',   does:p=>'+'+p+'% damage in close fights'},
+ longbow: {name:'Bows General',     icon:'longbow', does:p=>'Bows reach one stretch further and Loose '+p+'% harder'},
+ crossbow:{name:'Crossbows General',icon:'crossbow',does:p=>'The first volley of a battle hits '+p+'% harder'},
+ cavalry: {name:'Horse General',    icon:'cavalry', does:p=>'The army marches '+p+'% faster'},
+ catapult:{name:'Siege General',    icon:'catapult',does:p=>'Siege units hit '+p+'% harder against a city with walls'},
+ admiral: {name:'Admiral',          icon:'ship',    does:p=>'+'+p+'% ship damage'}
+};
+const GENK=Object.keys(GENERALS);
+const GEN_BONUS=[0.05,0.10,0.15];      // by upgrades bought
+const GEN_UP=[100,180];                // gold for each upgrade
+const GEN_COST=80;                     // gold to hire one
+const GEN_HIRE_H=24;                   // hours until he reports to the capital
+const GEN_HOME_H=24;                   // hours to ride home from an army
+// Commanders each crown had, in its chronicles or its epics. A new hire takes the next name.
+const GEN_NAMES={
+ eng:['William Marshal','John Chandos','Thomas Dagworth','Robert Knolles','Henry of Grosmont','William Longespée','James Audley','Hugh Calveley','Walter Manny','John Talbot'],
+ fra:['Bertrand du Guesclin','Olivier de Clisson','Jean de Vienne','Simon de Montfort','Louis de Sancerre','Jean Le Maingre','La Hire','Jean de Dunois','Guillaume des Barres','Arthur de Richemont'],
+ hre:['Otto of Wittelsbach','Christian of Mainz','Rainald of Dassel','Markward of Annweiler','Hermann von Salza','Georg von Frundsberg','Conrad of Urslingen','Adolf of Berg','Henry of Kalden','Rudolf of Rheinfelden'],
+ byz:['Belisarius','Narses','John Kourkouas','Nikephoros Ouranos','George Maniakes','Bardas Skleros','John Axouch','Alexios Strategopoulos','Michael Bourtzes','Leo Phokas'],
+ abb:['Abu Muslim','Tahir ibn Husayn','Harthama ibn Ayan','Al-Afshin','Bugha al-Kabir','Musa ibn Bugha','Khazim ibn Khuzayma','Qahtaba ibn Shabib','Yazid ibn Mazyad','Humayd ibn Qahtaba'],
+ mon:['Subutai','Jebe','Muqali','Chilaun','Kublai Noyan','Bayan of the Baarin','Kitbuqa','Chormaqan','Baiju','Burundai'],
+ son:['Yue Fei','Han Shizhong','Di Qing','Cao Bin','Zong Ze','Wu Jie','Meng Gong','Yu Yunwen','Pan Mei','Zhang Shijie'],
+ mal:['Tiramakhan Traore','Fakoli Doumbia','Kamandjan Camara','Sakura','Saran Mandian','Manding Bory','Siara Kuman Konate','Faony Conde','Siriman Kanda Toure','Sagmandia']
+};
+
 const DIFFS={
  easy:{name:'Easy',thr:0.35,odds:0.12,res:25,spend:0.55,grace:6,inc:1.0},
  norm:{name:'Normal',thr:0.12,odds:0.03,res:10,spend:0.85,grace:2,inc:1.0},
- hard:{name:'Hard',thr:0,odds:-0.05,res:0,spend:1.0,grace:0,inc:1.15}
+ hard:{name:'Hard',thr:0,odds:-0.05,res:0,spend:1.0,grace:0,inc:1.15,gens:1}
 };
 const CAPOF={};
 for(const k in EMPIRES) CAPOF[EMPIRES[k].cap]=k;
@@ -2224,10 +2265,10 @@ const ZOOMTH=780;
 // 280 is about four provinces across, which is what "I am looking at one front" actually means.
 const CHIPTH=280;
 // ---- CoN-style chrome helpers (pass 3c) ----
-const HELP_HTML='<b>Playing with someone else</b><ul><li>Choose <b>Play online</b> on the first screen, then <b>Create a world</b>. You get a six-letter code and a <b>link that carries it</b>. Send the link and whoever opens it lands straight on the join screen.</li><li>A new world <b>waits in the lobby</b> and its clock stands still until somebody presses <b>Begin the war</b>. So a friend who joins twenty minutes late is not twenty minutes behind.</li><li>Whoever made the world begins it. If they wander off, anyone in it may begin it after an hour.</li><li>Once it has begun, the world runs on a server on its own clock, <b>whether anyone is watching or not</b>. Close the game, come back tomorrow, and the war has moved on without you.</li><li>Every crown nobody has taken is played by the game.</li><li><b>Worlds you are in</b> are listed on the online screen. Your crown is proved by something kept on that device, so rejoin from the same browser and it is still yours.</li></ul><b>The goal</b><ul><li>Hold <b>30 of the 80 cities</b> to win. The game tells you the number at the top of the Standings screen, because a world can be set to a different one.</li><li>Thirty sounds modest and is not. Every crown starts with six, and the grey cities fight for their own ground now, so thirty means you are four or five times the size of anyone left standing. It was measured again after v9.8: thirty is the bar at which a determined crown wins in about <b>five weeks</b> whether there are two of you on the map or eight. Every crown in every world reaches it, so the bar is a finish line and not a wall.</li><li><b>You choose how long a war is before you begin.</b> On the start screen: <b>Short</b> is 20 cities and about a fortnight, <b>Normal</b> is 30, and <b>Long</b> is 42 and means breaking somebody properly. In a shared world the host chooses and everyone plays to it.</li><li><b>Capitals decide it.</b> Take a crown&rsquo;s capital and their empire comes apart: every day, the provinces furthest from their fallen capital throw off the crown and swear to whoever stands nearest. Retaking the capital stops it, so a collapse can still be fought.</li><li>Which means yours is the most important place on the map. Garrison it.</li><li>Every stretch of open country between the cities is ground you can take and hold too. A city pays 8 gold a day, a stretch of country 1.6.</li></ul><b>The clock</b><ul><li>There are no turns. The world runs on a clock and everything happens in hours.</li><li>The button at the top right sets the <b>speed of the world</b>. Tap it and pick: paused, real time, or one of three fast rates. Each says what it does to a day.</li><li>Leave the game and come back and the hours you were away are played out for you.</li></ul><b>Moving armies</b><ul><li>Tap your army, press <b>Move</b>, then tap where. Only the places you can reach light up.</li><li><b>Every army on the march has a name</b>, taken from its arm and the city that raised it: the <b>2nd Spearmen of Baghdad</b>, the <b>1st Knights of Aachen</b>. The short form sits under them on the map and the Chronicle uses it, so you can follow one force through a war.</li><li>The number never comes round again. Lose the 1st Spearmen and the next you raise are the 3rd, not the 1st.</li><li>Foot cross an average stretch of country in about <b>an hour and a half</b>, and <b>55 minutes</b> on a road. Horse do it in half that: <b>45 minutes</b>, or <b>27</b> on a road. Siege engines take <b>two and a half hours</b>.</li><li>Stretches are not all the same size, and since v8.5 the time <b>follows the distance</b>. A wide plain takes longer than two short steps through a valley, and the game now picks the route that is genuinely quickest rather than the one with fewest steps on it.</li><li>A <b>road</b> is the difference between arriving and arriving first. You start with roads between your own homeland cities, so you move faster at home than an invader does.</li><li>Tap somewhere far away and they set off and keep going until they arrive. You do not have to nurse them along.</li><li><b>Halt</b> stops them where they are. Past halfway across a stretch they finish it; short of halfway they turn round and come back. Either way the walk after you press it is shorter than the walk they had already done.</li><li><b>Route</b> is for when the short way is the wrong way. Press <b>Move</b> and the bar at the top offers <b>+ Stops</b>; it is also under <b>More</b>. Press it, then tap each place you want them to pass through, in order. The numbered stops appear on the map and the bar says how long the whole march takes. Press <b>March</b> and they go. Tap the last stop again to take it back.</li><li>Use it to go round a mountain, keep off a border, or arrive from a direction nobody is watching. The game still picks the way between one stop and the next, so a route costs you a few taps, not the convenience.</li><li><b>Split</b> divides the stack so only part of it goes. Until you split, the whole stack marches, including anyone who finishes training while you are looking at it.</li></ul><b>Archers</b><ul><li>An army with archers in it can <b>Loose</b>: shoot at an enemy army within range <b>without moving</b>. Press Loose, and what your archers can reach glows red.</li><li>Range is counted in stretches of country. Everyone starts at <b>1</b>, the next stretch. <b>Longbows reach 2</b> once you research Fletching level 3, Master Bowyers. Crossbows always reach 1, but they pierce armour.</li><li>Only the archers shoot. Nobody moves and no ground changes hands, even if the enemy is wiped out.</li><li>If the enemy has archers that can reach you, they <b>shoot back</b> at the same moment.</li><li><b>Archers can help a battle.</b> If your men are fighting within range, press Loose and tap the crossed swords. The arrows hit only the enemy, at <b>three quarters</b> of a normal volley. The enemy in the battle is too busy to shoot back, but their other archers nearby may answer. Any number of your archer armies can help.</li><li>Walls soak up arrows: each ring stops some of them.</li><li>After a volley the archers need <b>3 hours</b> to gather arrows.</li><li>In a fight, <b>the line protects the archers</b>. While any spearmen, swordsmen or horse stand in front, archers take only half their share of the losses. A stack of nothing but archers has no such shelter.</li><li>Once the enemy reaches them, archers fight at <b>half strength</b>. Give them guards, or keep them out of reach.</li></ul><b>How big an army should be</b><ul><li>An army works best at <b>10 men or fewer</b>. A garrison inside its own city works best at <b>20 or fewer</b>.</li><li>You can go over. Every man past the limit fights at <b>three quarters strength</b>, and the whole army marches <b>2% slower</b> for each one, up to 20% slower.</li><li>So thirty men fight like twenty-five, not thirty. Two or three armies side by side beat one huge one.</li><li>The army card shows your troops against the limit, like <b>12 / 10</b>, and turns red when you are over.</li><li>Fleets work the same way: <b>5 warships</b>, then each extra ship fights at three quarters and the fleet sails 5% slower per ship, up to 20%. Troops crossing the sea are not affected.</li></ul><b>Columns on the road</b><ul><li>An army between two places is a <b>column</b>: strung out on the march, not formed for battle.</li><li>Anything of yours beside <b>either end</b> of that road may strike it. Those places glow <b>red</b>.</li><li>A column fights at &minus;40% and never fights to the last man. It breaks off and falls back to the ground it left, losing the march.</li></ul><b>Fighting</b><ul><li>A battle is not instant. It runs for <b>6 to 12 hours</b> and you can watch it. Tap the crossed swords on the map to see how it is going.</li><li>Any column of yours that reaches the province <b>before the fighting ends</b> joins in. Relief is real, so send it.</li><li>Attacking a defended city offers <b>Assault</b> (fight now) or <b>Lay siege</b> (starve it out). A <b>dashed ring</b> means a city is under siege.</li><li><b>A siege takes weeks, not hours.</b> The garrison starves a little each day, walls slow it down, and a big garrison behind three rings can hold for a month. Storming costs lives and settles it today; a siege costs time and settles it eventually.</li><li>Storming a defended city takes roughly <b>twice the numbers</b>. Forty-five men behind walls will throw back sixty, and need about ninety to break.</li><li>Units have hit points and armour. Wounds heal by the hour, fastest inside your own cities.</li><li><b>Health decides how hard an army hits.</b> The heart on the army card is the health of the whole stack. At 80% health they do 80% of their damage, and they die sooner.</li><li><b>An ordinary march costs your men nothing.</b> No wounds, no tiring, no waiting to recover, and an army that has just won a battle can attack again the same hour. The only thing that ever takes a man down is a fight.</li><li><b>A forced march costs health.</b> Press <b>More</b>, then <b>Forced</b>, before you send them. They go <b>half as fast again</b> and lose <b>2% health an hour</b>. At 50% they are spent and walk the rest. Nobody dies of it, and rest brings them back: ten forced hours take about 10 hours of rest in your own city, 20 on your own land, and two days on somebody else&rsquo;s.</li></ul><b>Scouting, and what the bands mean</b><ul><li>You cannot see what an enemy force is made of. You get one word for its size: <b>undefended</b>, <b>weak</b> (1 to 4), <b>moderate</b> (5 to 9), <b>strong</b> (10 to 15), <b>formidable</b> (16 or more).</li><li>Tap any strength band in the game to see that scale again.</li><li><b>Outriders</b> are how you see past it. 15 gold, a day to raise, and close to useless in a line. March them with an army and every enemy in that province and the ones beside it is reported <b>by name and number</b>.</li><li>Riders <b>take no ground</b>. A force of nothing but Outriders can walk anywhere and hold nothing, so they buy you sight and never land. Mix one real soldier in and the force takes ground as normal.</li><li>Lose the riders and the report goes cold. Sight is something you have to keep paying for.</li></ul><b>The map</b><ul><li><b>Every stretch of country has a name</b>, not just the cities. Zoom in and they appear. They are real places from that part of the world, so the map is somewhere you can talk about: you march to <b>Karkh</b>, not to the cell south of Baghdad.</li><li><b>Tap any stretch of country</b> and it tells you whose it is, what the ground does to a march and to a fight, whether a river runs along its edges, what it pays, what is standing on it, and what it borders.</li></ul><b>The ground</b><ul><li>Every stretch of country is a kind of ground. <b>Hills</b> and <b>mountains</b> are slow to cross and hard to take from anyone dug in. <b>Snow</b> is slow and gives no shelter. <b>Forest</b> and <b>marshland</b> are slow and they hide what is in them. <b>Desert</b> is slow and open. <b>Steppe</b> is faster than open country. The <b>suburbs</b> around a city are quick to move through and awkward to clear.</li><li>Press <b>Ground</b> on the left to colour the whole map by the country instead of by who owns it. The province outlines still say whose it is. Press it again to go back.</li><li>Tap the <b>Ground</b> line on any army or city to see the whole table.</li><li><b>The blue lines are rivers and they are real.</b> Crossing one adds half again to that stretch of the march, and attacking across one costs you a fifth of your strength in the fight.</li><li>A <b>road is a bridge</b>. Build one and the river costs you nothing, and rough ground costs you half what it did. That is most of the reason to build roads.</li><li><b>The tracks on the map are the ways you can march.</b> Thin dashed lines are cart tracks, branching out from each city into the country around it. A thick line is a <b>paved road</b>, laid on top of the very same track.</li><li>From a city’s <b>Buildings</b> tab you can pave the road to a neighbouring city, or <b>pave the tracks around this city</b>, which covers every stretch of country in the province. Your homeland came with its tracks paved. Land you conquer did not.</li><li>No track is ever drawn across open water. If you cannot see a line, you cannot march it, and you will need ships.</li><li>Inside a city only half the ground counts, so walls and mountains never stack into something nobody can take.</li><li>A force standing in forest or marsh reports <b>one band weaker</b> than it really is. Outriders close enough to see cut through that.</li></ul><b>The city queue</b><ul><li>Every city has <b>one queue</b>, and buildings and troops share it. The <b>Queue</b> tab shows what is under way and what is waiting, in the order it will be paid for.</li><li>Press <b>+Q</b> beside anything on the Recruit or Build tab to line it up, <b>even when you cannot afford it</b>. Nothing is charged until it starts.</li><li>The moment the gold is there, the thing at the top of the waiting list takes it and starts on its own. You do not have to come back and press anything.</li><li>The <b>arrows move an item up or down</b>, and that is the whole point of the queue: the order is how you tell the city what the next gold is for.</li><li>Something that cannot start because the <b>yard is busy</b>, the <b>day&rsquo;s muster is full</b> or it is <b>short of a material or men</b> is stepped over, and the Queue tab says exactly what it is waiting for. One queued building never freezes your recruiting. Something that cannot start because the <b>treasury is short</b> holds everything behind it.</li><li>Dropping a waiting item costs nothing. Cancelling something already in training still refunds half, as it always did.</li></ul><b>Cities</b><ul><li>Tier 1 troops can be raised anywhere you rule. Tier 2 and 3 need <b>buildings</b>: Barracks, Archery Range, Stables, and a Siege Workshop for any siege engine.</li><li>Buildings may only be raised in your <b>homeland</b>, or in a conquered city once you <b>annex</b> it.</li><li>A freshly conquered city pays half tribute while the unrest settles.</li><li>Walls toughen the garrison and slow a siege.</li></ul><b>The sea</b><ul><li>Crossing water is <b>one order</b>. Tap a place across the water and the game offers to send them: they march into the water, sail, come ashore and march on.</li><li>Troops at sea <b>cannot fight</b>. Any warship that catches them will cut them to pieces, so escort them or pick a quiet crossing.</li><li>An enemy fleet sitting on your harbour blockades it and stops you building ships there.</li></ul><b>Three ships</b><ul><li><b>War Galley.</b> 30 gold, 16 hours, needs only a harbour. Carries three soldiers and is the cheapest strength on the water. <b>Losses always take the cheapest hulls first</b>, so a few galleys in front of better ships are a shield you can afford.</li><li><b>Archer Galley.</b> 55 gold, needs a <b>Naval Dock</b>. It <b>looses a volley before the fleets close</b>, and the enemy cannot answer it. Two archers beat two more galleys for the same number of hulls.</li><li><b>Fire Galley.</b> 85 gold, needs a <b>Naval Dock L2</b>. Carries nobody at all. It hits far harder when it is the one attacking, it <b>burns a troop crossing outright</b> with no survivors, and it is the only ship heavy enough to break a harbour.</li><li>The <b>Naval Dock</b> is a building like any other, in a port city, from the Buildings tab. L1 opens the archers, L2 opens the fire ships, and either one lays down every ship <b>a quarter faster</b>.</li><li>A ship you cannot build yet is still listed, greyed out, saying what it needs.</li></ul><b>Bombarding a harbour</b><ul><li>Bring a fleet alongside an enemy port and the fleet card offers to <b>bombard</b> it. Once a day.</li><li>It <b>kills part of the garrison</b> and, if you have brought enough Fire Galleys, <b>brings a wall down</b>. A walled harbour fires back and sinks some of your ships.</li><li><b>It never captures anything.</b> Ships cannot hold ground. What a bombardment does is make the landing that follows survivable, which is the whole point: shell the walls flat over two days, then put your men ashore.</li><li>A couple of War Galleys will scratch a garrison and nothing more. Breaking stone takes fire.</li></ul><b>Diplomacy</b><ul><li>You begin <b>at peace</b> with every crown, and their borders are sealed to you.</li><li><b>No crown will ever declare war on you first.</b> You are at war when you say so. They will fight each other the whole time, and they will fight back hard the moment you open it, but the first move is always yours.</li><li>Once you have drawn a sword on a crown they remember it, truce or no truce, and may declare on you from then on.</li><li>Tap one of their armies or one of their cities and the game offers you the declaration there and then. You can also open the <b>Diplomacy</b> panel.</li><li><b>Free lords</b>, the grey cities, may be attacked at any time and never declare on you.</li><li>But they are <b>not empty</b>. Every grey city has <b>walls from the first morning</b> and a garrison sized to what the city is worth, so you fight your way in rather than walk in.</li><li>The <b>country between them is open</b>. A free lord holds his city and nothing else, so you can march the whole length of the map without being stopped every mile. What you cannot do is stroll into the city at the end of it.</li><li>They are poor troops: <b>militia and levies only</b>, no horse, no siege. A free lord cannot march on you and cannot take anything of yours. He can only make taking his land cost you a real army and real days.</li><li>A <b>rich city</b> is a harder prize than a market town, and both grow stronger the longer you leave them. Take the ones you want early.</li><li>War costs no gold, but every other crown notes your appetite for conquest.</li><li><b>Alliances</b> are more than peace. Offer one in the <b>Diplomacy</b> panel. A crown says yes once it trusts you: opinion grows a little every day you keep the peace, and an enemy in common speeds it up.</li><li>Allies <b>open their borders</b> to each other. Your armies can cross their land and stop beside their cities, but not inside them. You take none of their ground.</li><li>In a game on your own you may have <b>one ally</b> at a time. In a shared world players may have as many as they like, but a computer crown still takes only one.</li><li>Your <b>archers can help their battles</b>, and theirs can help yours.</li><li>If somebody <b>attacks</b> an ally, you go to war for them, and they do the same for you. A war you start is yours alone.</li><li><b>Allies share the win.</b> When one of you holds enough cities, both have won. Cities are not added together, and nobody makes a new alliance with a crown close to the finish.</li><li>Every war you start costs you some of your ally&rsquo;s trust. Start too many and they will leave you.</li><li>Ending an alliance starts a <b>5 day truce</b>, which is the time you have to march home.</li></ul><b>The five things worth owning</b><ul><li>Gold is not the only thing you spend. <b>Every city makes one material</b> as well, and which one depends on the city: Toledo and Uppsala make iron, Jerusalem and Great Zimbabwe make stone, Mecca and Buda make horses, Cairo and Angkor make grain.</li><li><b>Grain</b> feeds your army, every single day. <b>Timber</b> makes bows, crossbows, siege engines and ships. <b>Iron</b> makes spears, swords and armour. <b>Stone</b> makes walls and roads. <b>Horses</b> make every kind of cavalry.</li><li>You also need <b>men</b>. One for a tier-1 soldier, two for tier 2, three for tier 3. They come in from your cities and the country around them, and no amount of gold hurries them.</li><li>The strip under the header is what you have, with what you gain each day underneath. <b>A number turns red when you are running out.</b></li><li><b>Tap any of them.</b> You get what is in store, what you make a day and where it comes from city by city, what it is spent on, and <b>what is sitting in a queue waiting for it</b>. There is a button straight to the Market from there too.</li><li><b>Every crown starts with a store of all five</b>: 100 grain, 60 timber, 60 iron, 60 stone and 30 horses, enough for a first round of buildings without waiting.</li><li><b>Your six home cities make all five between them</b>, and one of them doubles whatever your region is famous for. So you can always build something, and you will always want more of one thing than you have.</li><li>This is the real reason to take a particular city. A grey city is no longer eight gold a day; it is the timber you need for a siege train.</li></ul><b>Making more of what you have</b><ul><li>A city that makes a material can build the works for it, and <b>only for it</b>: a <b>Sawmill</b> where there is timber, a <b>Mine</b> for iron or stone, a <b>Stud Farm</b> for horses, a <b>Watermill</b> for grain.</li><li>Level 1 is <b>half as much again</b>, level 2 is <b>double</b>.</li><li>You cannot build a sawmill in a city with no timber, which is the point: these deepen what a place already is rather than letting every city make everything. Taking a particular city is still the way to get a particular thing.</li></ul><b>One conquest at a time</b><ul><li>You may only <b>annex one city at a time</b>. Start a second and the game tells you which one is holding it up.</li><li><b>Press +Q and it waits its turn</b>, beginning the moment the first finishes. So it is a queue, not a wall.</li><li>Every crown obeys it, including the ones the game plays. It is there so a crown that gets ahead does not digest what it swallows any faster than anyone else.</li><li>Annexation is quicker than it was to make up for it: <b>14 hours</b> for an ordinary city, <b>20</b> for a great one.</li></ul><b>Feeding an army</b><ul><li>Every soldier eats grain every day. <b>Half as much</b> standing in your own land as out in somebody else&rsquo;s.</li><li>Run out and your armies are <b>not harmed</b>. They heal, march and fight as usual. What stops is <b>annexing</b>: each city you annex needs 20 grain, and with an empty store it has to wait.</li><li>A city or two of grain feeds a hundred men in the field without you noticing. It only runs down when your army has outgrown your land.</li></ul><b>The marketplace</b><ul><li>Press <b>Market</b> on the left. There is <b>nothing to build first</b> and no trading post to unlock. It is open from the first morning.</li><li><b>Every crown on the map trades there</b>, all eight of them, and they are genuinely buying and selling: they put up what they have too much of and they go looking for what they are short of, whether you are watching or not.</li><li>One tab per material. Each page shows what others are <b>selling</b> to you at the top, what they are <b>buying</b> from you underneath, and your own standing offers below that.</li><li>Press <b>Buy</b> and you take as much of that lot as your gold will cover. Press <b>Sell</b> and you fill as much of their order as you can. No numbers to type for the common case.</li><li>To set your own price, use <b>Make an offer</b>. The goods leave your store, or the gold leaves your treasury, <b>the moment you offer</b>, and comes straight back if you cancel. Nothing is ever lost in the middle.</li><li>You may hold <b>five offers</b> at a time, so an offer is a decision, not a fishing line.</li><li>Prices float. Anything in glut goes cheap and anything scarce is dear, and the band is roughly half to three times what the thing is normally worth.</li><li><b>An empire you are at war with will not deal with you.</b> Its offers vanish from the book the day you declare, and come back when the war ends. Starting a war with the only crown selling horses is a real cost.</li><li>This is the answer to a bad hand. If your corner of the world has no iron, you do not have to conquer iron. You can buy it, for as long as you can keep the peace with somebody who has it.</li></ul><b>How long things take</b><ul><li>Troops are raised in <b>6, 12 or 20 hours</b> depending on their tier. Buildings go up in <b>8 hours</b> for a first level and <b>16</b> for a second; a third ring of walls takes <b>24</b>. A road takes <b>12</b>, and annexing a conquered city <b>14 hours</b>, or 20 for a great one.</li><li>All of that was three times slower until v9.2, when it was priced in whole days instead of hours.</li></ul><b>Finding things on a phone</b><ul><li>The bar across the bottom is the whole menu: <b>Cities</b>, <b>Armies</b>, <b>Chronicle</b>, <b>Standings</b> and <b>More</b>. Everything else, including the Marketplace, Diplomacy, Research and the save code, is under More.</li><li><b>Armies</b> is new and it is the one to know. It lists every force you have, in the field and on the road, with what each one is doing. <b>Anything standing idle is listed first</b> and the tab wears a red count of them, because an idle army is one you have forgotten about.</li><li>Press <b>Go</b> on any row and the map flies to that force and opens its card.</li><li>The <b>Chronicle</b> tab also carries a count of what happened while you were not looking.</li><li>On a laptop the old icon rail down the left stays exactly as it was. The bottom bar is for phones, where width is scarce and your thumb is already at the bottom.</li></ul><b>Reading a city from the map</b><ul><li>Zoom in and small marks appear under each city, one for each thing built there: <b>walls</b> (with the number of rings), <b>barracks</b>, <b>archery range</b>, <b>stables</b>, <b>siege workshop</b>, <b>naval dock</b>, <b>market</b> and the works for whatever it makes.</li><li>They are always in the same order, so the shape of a city&rsquo;s row is something you learn rather than read. You can see which of your ports has the dock, and whether the city you are about to storm has one ring of wall or three, without opening anything.</li><li><b>Your own cities also show what they are doing right now.</b> A gold ring round the city fills as the work goes on, a chip above it says what is being built, and a small number beside it is how many troops are in the yard.</li><li>You see that for <b>your cities only</b>. What somebody else is building is theirs to know, the same as the size of their armies.</li></ul><b>Putting it on your phone</b><ul><li>Open the game in your browser, then choose <b>Install app</b> or <b>Add to Home Screen</b> from the browser menu. On iPhone it is the share button, then <b>Add to Home Screen</b>.</li><li>You get a crown icon on your home screen, and tapping it opens the game <b>full screen</b>, with no address bar across the top of the map.</li><li>It is the same game and the same save. Nothing is downloaded and there is no app store involved.</li></ul><b>Research</b><ul><li>Each level adds 10% damage to its track.</li></ul>';
+const HELP_HTML='<b>Playing with someone else</b><ul><li>Choose <b>Play online</b> on the first screen, then <b>Create a world</b>. You get a six-letter code and a <b>link that carries it</b>. Send the link and whoever opens it lands straight on the join screen.</li><li>A new world <b>waits in the lobby</b> and its clock stands still until somebody presses <b>Begin the war</b>. So a friend who joins twenty minutes late is not twenty minutes behind.</li><li>Whoever made the world begins it. If they wander off, anyone in it may begin it after an hour.</li><li>Once it has begun, the world runs on a server on its own clock, <b>whether anyone is watching or not</b>. Close the game, come back tomorrow, and the war has moved on without you.</li><li>Every crown nobody has taken is played by the game.</li><li><b>Worlds you are in</b> are listed on the online screen. Your crown is proved by something kept on that device, so rejoin from the same browser and it is still yours.</li></ul><b>The goal</b><ul><li>Hold <b>30 of the 80 cities</b> to win. The game tells you the number at the top of the Standings screen, because a world can be set to a different one.</li><li>Thirty sounds modest and is not. Every crown starts with six, and the grey cities fight for their own ground now, so thirty means you are four or five times the size of anyone left standing. It was measured again after v9.8: thirty is the bar at which a determined crown wins in about <b>five weeks</b> whether there are two of you on the map or eight. Every crown in every world reaches it, so the bar is a finish line and not a wall.</li><li><b>You choose how long a war is before you begin.</b> On the start screen: <b>Short</b> is 20 cities and about a fortnight, <b>Normal</b> is 30, and <b>Long</b> is 42 and means breaking somebody properly. In a shared world the host chooses and everyone plays to it.</li><li><b>Capitals decide it.</b> Take a crown&rsquo;s capital and their empire comes apart: every day, the provinces furthest from their fallen capital throw off the crown and swear to whoever stands nearest. Retaking the capital stops it, so a collapse can still be fought.</li><li>Which means yours is the most important place on the map. Garrison it.</li><li>Every stretch of open country between the cities is ground you can take and hold too. A city pays 8 gold a day, a stretch of country 1.6.</li></ul><b>The clock</b><ul><li>There are no turns. The world runs on a clock and everything happens in hours.</li><li>The button at the top right sets the <b>speed of the world</b>. Tap it and pick: paused, real time, or one of three fast rates. Each says what it does to a day.</li><li>Leave the game and come back and the hours you were away are played out for you.</li></ul><b>Moving armies</b><ul><li>Tap your army, press <b>Move</b>, then tap where. Only the places you can reach light up.</li><li><b>Every army on the march has a name</b>, taken from its arm and the city that raised it: the <b>2nd Spearmen of Baghdad</b>, the <b>1st Knights of Aachen</b>. The short form sits under them on the map and the Chronicle uses it, so you can follow one force through a war.</li><li>The number never comes round again. Lose the 1st Spearmen and the next you raise are the 3rd, not the 1st.</li><li>Foot cross an average stretch of country in about <b>an hour and a half</b>, and <b>55 minutes</b> on a road. Horse do it in half that: <b>45 minutes</b>, or <b>27</b> on a road. Siege engines take <b>two and a half hours</b>.</li><li>Stretches are not all the same size, and since v8.5 the time <b>follows the distance</b>. A wide plain takes longer than two short steps through a valley, and the game now picks the route that is genuinely quickest rather than the one with fewest steps on it.</li><li>A <b>road</b> is the difference between arriving and arriving first. You start with roads between your own homeland cities, so you move faster at home than an invader does.</li><li>Tap somewhere far away and they set off and keep going until they arrive. You do not have to nurse them along.</li><li><b>Halt</b> stops them where they are. Past halfway across a stretch they finish it; short of halfway they turn round and come back. Either way the walk after you press it is shorter than the walk they had already done.</li><li><b>Route</b> is for when the short way is the wrong way. Press <b>Move</b> and the bar at the top offers <b>+ Stops</b>; it is also under <b>More</b>. Press it, then tap each place you want them to pass through, in order. The numbered stops appear on the map and the bar says how long the whole march takes. Press <b>March</b> and they go. Tap the last stop again to take it back.</li><li>Use it to go round a mountain, keep off a border, or arrive from a direction nobody is watching. The game still picks the way between one stop and the next, so a route costs you a few taps, not the convenience.</li><li><b>Split</b> divides the stack so only part of it goes. Until you split, the whole stack marches, including anyone who finishes training while you are looking at it.</li></ul><b>Archers</b><ul><li>An army with archers in it can <b>Loose</b>: shoot at an enemy army within range <b>without moving</b>. Press Loose, and what your archers can reach glows red.</li><li>Range is counted in stretches of country. Everyone starts at <b>1</b>, the next stretch. <b>Longbows reach 2</b> once you research Fletching level 3, Master Bowyers. Crossbows always reach 1, but they pierce armour.</li><li>Only the archers shoot. Nobody moves and no ground changes hands, even if the enemy is wiped out.</li><li>If the enemy has archers that can reach you, they <b>shoot back</b> at the same moment.</li><li><b>Archers can help a battle.</b> If your men are fighting within range, press Loose and tap the crossed swords. The arrows hit only the enemy, at <b>three quarters</b> of a normal volley. The enemy in the battle is too busy to shoot back, but their other archers nearby may answer. Any number of your archer armies can help.</li><li>Walls soak up arrows: each ring stops some of them.</li><li>After a volley the archers need <b>3 hours</b> to gather arrows.</li><li>In a fight, <b>the line protects the archers</b>. While any spearmen, swordsmen or horse stand in front, archers take only half their share of the losses. A stack of nothing but archers has no such shelter.</li><li>Once the enemy reaches them, archers fight at <b>half strength</b>. Give them guards, or keep them out of reach.</li></ul><b>Generals</b><ul><li><b>Hire a general in your capital</b> for 80 gold. Tap the capital and press <b>Generals</b>, or find it under <b>More</b>. They arrive a day later.</li><li>There are <b>seven kinds</b>, one for each arm and an Admiral for your ships. You can have <b>one of each</b>, and an army can have only one.</li><li>A general waits in the capital until you tap an army standing there and press <b>Take command</b>. An Admiral joins a fleet lying at one of your ports.</li><li>The bonus helps <b>only the army they are with</b>. It starts at <b>5%</b>. Two upgrades in <b>Research</b> make it 10% and then 15%.</li><li>Upgrades belong to your crown. If a general dies, the next one starts at the same level.</li><li>When you <b>Split</b> an army, the general goes with the larger part unless you choose otherwise.</li><li>If two armies with generals join up, one leads and the other rides home, which takes a day. You can also send a general home yourself.</li><li>A general <b>dies only when the whole army is wiped out</b>. If the army falls back, so does the general.</li><li>The chance you see before an attack <b>counts the generals on both sides</b>. A gold star on the map marks an army with one.</li><li>Computer crowns use generals on <b>Hard</b> only.</li></ul><b>How big an army should be</b><ul><li>An army works best at <b>10 men or fewer</b>. A garrison inside its own city works best at <b>20 or fewer</b>.</li><li>You can go over. Every man past the limit fights at <b>three quarters strength</b>, and the whole army marches <b>2% slower</b> for each one, up to 20% slower.</li><li>So thirty men fight like twenty-five, not thirty. Two or three armies side by side beat one huge one.</li><li>The army card shows your troops against the limit, like <b>12 / 10</b>, and turns red when you are over.</li><li>Fleets work the same way: <b>5 warships</b>, then each extra ship fights at three quarters and the fleet sails 5% slower per ship, up to 20%. Troops crossing the sea are not affected.</li></ul><b>Columns on the road</b><ul><li>An army between two places is a <b>column</b>: strung out on the march, not formed for battle.</li><li>Anything of yours beside <b>either end</b> of that road may strike it. Those places glow <b>red</b>.</li><li>A column fights at &minus;40% and never fights to the last man. It breaks off and falls back to the ground it left, losing the march.</li></ul><b>Fighting</b><ul><li>A battle is not instant. It runs for <b>6 to 12 hours</b> and you can watch it. Tap the crossed swords on the map to see how it is going.</li><li>Any column of yours that reaches the province <b>before the fighting ends</b> joins in. Relief is real, so send it.</li><li>Attacking a defended city offers <b>Assault</b> (fight now) or <b>Lay siege</b> (starve it out). A <b>dashed ring</b> means a city is under siege.</li><li><b>A siege takes weeks, not hours.</b> The garrison starves a little each day, walls slow it down, and a big garrison behind three rings can hold for a month. Storming costs lives and settles it today; a siege costs time and settles it eventually.</li><li>Storming a defended city takes roughly <b>twice the numbers</b>. Forty-five men behind walls will throw back sixty, and need about ninety to break.</li><li>Units have hit points and armour. Wounds heal by the hour, fastest inside your own cities.</li><li><b>Health decides how hard an army hits.</b> The heart on the army card is the health of the whole stack. At 80% health they do 80% of their damage, and they die sooner.</li><li><b>An ordinary march costs your men nothing.</b> No wounds, no tiring, no waiting to recover, and an army that has just won a battle can attack again the same hour. The only thing that ever takes a man down is a fight.</li><li><b>A forced march costs health.</b> Press <b>More</b>, then <b>Forced</b>, before you send them. They go <b>half as fast again</b> and lose <b>2% health an hour</b>. At 50% they are spent and walk the rest. Nobody dies of it, and rest brings them back: ten forced hours take about 10 hours of rest in your own city, 20 on your own land, and two days on somebody else&rsquo;s.</li></ul><b>Scouting, and what the bands mean</b><ul><li>You cannot see what an enemy force is made of. You get one word for its size: <b>undefended</b>, <b>weak</b> (1 to 4), <b>moderate</b> (5 to 9), <b>strong</b> (10 to 15), <b>formidable</b> (16 or more).</li><li>Tap any strength band in the game to see that scale again.</li><li><b>Outriders</b> are how you see past it. 15 gold, a day to raise, and close to useless in a line. March them with an army and every enemy in that province and the ones beside it is reported <b>by name and number</b>.</li><li>Riders <b>take no ground</b>. A force of nothing but Outriders can walk anywhere and hold nothing, so they buy you sight and never land. Mix one real soldier in and the force takes ground as normal.</li><li>Lose the riders and the report goes cold. Sight is something you have to keep paying for.</li></ul><b>The map</b><ul><li><b>Every stretch of country has a name</b>, not just the cities. Zoom in and they appear. They are real places from that part of the world, so the map is somewhere you can talk about: you march to <b>Karkh</b>, not to the cell south of Baghdad.</li><li><b>Tap any stretch of country</b> and it tells you whose it is, what the ground does to a march and to a fight, whether a river runs along its edges, what it pays, what is standing on it, and what it borders.</li></ul><b>The ground</b><ul><li>Every stretch of country is a kind of ground. <b>Hills</b> and <b>mountains</b> are slow to cross and hard to take from anyone dug in. <b>Snow</b> is slow and gives no shelter. <b>Forest</b> and <b>marshland</b> are slow and they hide what is in them. <b>Desert</b> is slow and open. <b>Steppe</b> is faster than open country. The <b>suburbs</b> around a city are quick to move through and awkward to clear.</li><li>Press <b>Ground</b> on the left to colour the whole map by the country instead of by who owns it. The province outlines still say whose it is. Press it again to go back.</li><li>Tap the <b>Ground</b> line on any army or city to see the whole table.</li><li><b>The blue lines are rivers and they are real.</b> Crossing one adds half again to that stretch of the march, and attacking across one costs you a fifth of your strength in the fight.</li><li>A <b>road is a bridge</b>. Build one and the river costs you nothing, and rough ground costs you half what it did. That is most of the reason to build roads.</li><li><b>The tracks on the map are the ways you can march.</b> Thin dashed lines are cart tracks, branching out from each city into the country around it. A thick line is a <b>paved road</b>, laid on top of the very same track.</li><li>From a city’s <b>Buildings</b> tab you can pave the road to a neighbouring city, or <b>pave the tracks around this city</b>, which covers every stretch of country in the province. Your homeland came with its tracks paved. Land you conquer did not.</li><li>No track is ever drawn across open water. If you cannot see a line, you cannot march it, and you will need ships.</li><li>Inside a city only half the ground counts, so walls and mountains never stack into something nobody can take.</li><li>A force standing in forest or marsh reports <b>one band weaker</b> than it really is. Outriders close enough to see cut through that.</li></ul><b>The city queue</b><ul><li>Every city has <b>one queue</b>, and buildings and troops share it. The <b>Queue</b> tab shows what is under way and what is waiting, in the order it will be paid for.</li><li>Press <b>+Q</b> beside anything on the Recruit or Build tab to line it up, <b>even when you cannot afford it</b>. Nothing is charged until it starts.</li><li>The moment the gold is there, the thing at the top of the waiting list takes it and starts on its own. You do not have to come back and press anything.</li><li>The <b>arrows move an item up or down</b>, and that is the whole point of the queue: the order is how you tell the city what the next gold is for.</li><li>Something that cannot start because the <b>yard is busy</b>, the <b>day&rsquo;s muster is full</b> or it is <b>short of a material or men</b> is stepped over, and the Queue tab says exactly what it is waiting for. One queued building never freezes your recruiting. Something that cannot start because the <b>treasury is short</b> holds everything behind it.</li><li>Dropping a waiting item costs nothing. Cancelling something already in training still refunds half, as it always did.</li></ul><b>Cities</b><ul><li>Tier 1 troops can be raised anywhere you rule. Tier 2 and 3 need <b>buildings</b>: Barracks, Archery Range, Stables, and a Siege Workshop for any siege engine.</li><li>Buildings may only be raised in your <b>homeland</b>, or in a conquered city once you <b>annex</b> it.</li><li>A freshly conquered city pays half tribute while the unrest settles.</li><li>Walls toughen the garrison and slow a siege.</li></ul><b>The sea</b><ul><li>Crossing water is <b>one order</b>. Tap a place across the water and the game offers to send them: they march into the water, sail, come ashore and march on.</li><li>Troops at sea <b>cannot fight</b>. Any warship that catches them will cut them to pieces, so escort them or pick a quiet crossing.</li><li>An enemy fleet sitting on your harbour blockades it and stops you building ships there.</li></ul><b>Three ships</b><ul><li><b>War Galley.</b> 30 gold, 16 hours, needs only a harbour. Carries three soldiers and is the cheapest strength on the water. <b>Losses always take the cheapest hulls first</b>, so a few galleys in front of better ships are a shield you can afford.</li><li><b>Archer Galley.</b> 55 gold, needs a <b>Naval Dock</b>. It <b>looses a volley before the fleets close</b>, and the enemy cannot answer it. Two archers beat two more galleys for the same number of hulls.</li><li><b>Fire Galley.</b> 85 gold, needs a <b>Naval Dock L2</b>. Carries nobody at all. It hits far harder when it is the one attacking, it <b>burns a troop crossing outright</b> with no survivors, and it is the only ship heavy enough to break a harbour.</li><li>The <b>Naval Dock</b> is a building like any other, in a port city, from the Buildings tab. L1 opens the archers, L2 opens the fire ships, and either one lays down every ship <b>a quarter faster</b>.</li><li>A ship you cannot build yet is still listed, greyed out, saying what it needs.</li></ul><b>Bombarding a harbour</b><ul><li>Bring a fleet alongside an enemy port and the fleet card offers to <b>bombard</b> it. Once a day.</li><li>It <b>kills part of the garrison</b> and, if you have brought enough Fire Galleys, <b>brings a wall down</b>. A walled harbour fires back and sinks some of your ships.</li><li><b>It never captures anything.</b> Ships cannot hold ground. What a bombardment does is make the landing that follows survivable, which is the whole point: shell the walls flat over two days, then put your men ashore.</li><li>A couple of War Galleys will scratch a garrison and nothing more. Breaking stone takes fire.</li></ul><b>Diplomacy</b><ul><li>You begin <b>at peace</b> with every crown, and their borders are sealed to you.</li><li><b>No crown will ever declare war on you first.</b> You are at war when you say so. They will fight each other the whole time, and they will fight back hard the moment you open it, but the first move is always yours.</li><li>Once you have drawn a sword on a crown they remember it, truce or no truce, and may declare on you from then on.</li><li>Tap one of their armies or one of their cities and the game offers you the declaration there and then. You can also open the <b>Diplomacy</b> panel.</li><li><b>Free lords</b>, the grey cities, may be attacked at any time and never declare on you.</li><li>But they are <b>not empty</b>. Every grey city has <b>walls from the first morning</b> and a garrison sized to what the city is worth, so you fight your way in rather than walk in.</li><li>The <b>country between them is open</b>. A free lord holds his city and nothing else, so you can march the whole length of the map without being stopped every mile. What you cannot do is stroll into the city at the end of it.</li><li>They are poor troops: <b>militia and levies only</b>, no horse, no siege. A free lord cannot march on you and cannot take anything of yours. He can only make taking his land cost you a real army and real days.</li><li>A <b>rich city</b> is a harder prize than a market town, and both grow stronger the longer you leave them. Take the ones you want early.</li><li>War costs no gold, but every other crown notes your appetite for conquest.</li><li><b>Alliances</b> are more than peace. Offer one in the <b>Diplomacy</b> panel. A crown says yes once it trusts you: opinion grows a little every day you keep the peace, and an enemy in common speeds it up.</li><li>Allies <b>open their borders</b> to each other. Your armies can cross their land and stop beside their cities, but not inside them. You take none of their ground.</li><li>In a game on your own you may have <b>one ally</b> at a time. In a shared world players may have as many as they like, but a computer crown still takes only one.</li><li>Your <b>archers can help their battles</b>, and theirs can help yours.</li><li>If somebody <b>attacks</b> an ally, you go to war for them, and they do the same for you. A war you start is yours alone.</li><li><b>Allies share the win.</b> When one of you holds enough cities, both have won. Cities are not added together, and nobody makes a new alliance with a crown close to the finish.</li><li>Every war you start costs you some of your ally&rsquo;s trust. Start too many and they will leave you.</li><li>Ending an alliance starts a <b>5 day truce</b>, which is the time you have to march home.</li></ul><b>The five things worth owning</b><ul><li>Gold is not the only thing you spend. <b>Every city makes one material</b> as well, and which one depends on the city: Toledo and Uppsala make iron, Jerusalem and Great Zimbabwe make stone, Mecca and Buda make horses, Cairo and Angkor make grain.</li><li><b>Grain</b> feeds your army, every single day. <b>Timber</b> makes bows, crossbows, siege engines and ships. <b>Iron</b> makes spears, swords and armour. <b>Stone</b> makes walls and roads. <b>Horses</b> make every kind of cavalry.</li><li>You also need <b>men</b>. One for a tier-1 soldier, two for tier 2, three for tier 3. They come in from your cities and the country around them, and no amount of gold hurries them.</li><li>The strip under the header is what you have, with what you gain each day underneath. <b>A number turns red when you are running out.</b></li><li><b>Tap any of them.</b> You get what is in store, what you make a day and where it comes from city by city, what it is spent on, and <b>what is sitting in a queue waiting for it</b>. There is a button straight to the Market from there too.</li><li><b>Every crown starts with a store of all five</b>: 100 grain, 60 timber, 60 iron, 60 stone and 30 horses, enough for a first round of buildings without waiting.</li><li><b>Your six home cities make all five between them</b>, and one of them doubles whatever your region is famous for. So you can always build something, and you will always want more of one thing than you have.</li><li>This is the real reason to take a particular city. A grey city is no longer eight gold a day; it is the timber you need for a siege train.</li></ul><b>Making more of what you have</b><ul><li>A city that makes a material can build the works for it, and <b>only for it</b>: a <b>Sawmill</b> where there is timber, a <b>Mine</b> for iron or stone, a <b>Stud Farm</b> for horses, a <b>Watermill</b> for grain.</li><li>Level 1 is <b>half as much again</b>, level 2 is <b>double</b>.</li><li>You cannot build a sawmill in a city with no timber, which is the point: these deepen what a place already is rather than letting every city make everything. Taking a particular city is still the way to get a particular thing.</li></ul><b>One conquest at a time</b><ul><li>You may only <b>annex one city at a time</b>. Start a second and the game tells you which one is holding it up.</li><li><b>Press +Q and it waits its turn</b>, beginning the moment the first finishes. So it is a queue, not a wall.</li><li>Every crown obeys it, including the ones the game plays. It is there so a crown that gets ahead does not digest what it swallows any faster than anyone else.</li><li>Annexation is quicker than it was to make up for it: <b>14 hours</b> for an ordinary city, <b>20</b> for a great one.</li></ul><b>Feeding an army</b><ul><li>Every soldier eats grain every day. <b>Half as much</b> standing in your own land as out in somebody else&rsquo;s.</li><li>Run out and your armies are <b>not harmed</b>. They heal, march and fight as usual. What stops is <b>annexing</b>: each city you annex needs 20 grain, and with an empty store it has to wait.</li><li>A city or two of grain feeds a hundred men in the field without you noticing. It only runs down when your army has outgrown your land.</li></ul><b>The marketplace</b><ul><li>Press <b>Market</b> on the left. There is <b>nothing to build first</b> and no trading post to unlock. It is open from the first morning.</li><li><b>Every crown on the map trades there</b>, all eight of them, and they are genuinely buying and selling: they put up what they have too much of and they go looking for what they are short of, whether you are watching or not.</li><li>One tab per material. Each page shows what others are <b>selling</b> to you at the top, what they are <b>buying</b> from you underneath, and your own standing offers below that.</li><li>Press <b>Buy</b> and you take as much of that lot as your gold will cover. Press <b>Sell</b> and you fill as much of their order as you can. No numbers to type for the common case.</li><li>To set your own price, use <b>Make an offer</b>. The goods leave your store, or the gold leaves your treasury, <b>the moment you offer</b>, and comes straight back if you cancel. Nothing is ever lost in the middle.</li><li>You may hold <b>five offers</b> at a time, so an offer is a decision, not a fishing line.</li><li>Prices float. Anything in glut goes cheap and anything scarce is dear, and the band is roughly half to three times what the thing is normally worth.</li><li><b>An empire you are at war with will not deal with you.</b> Its offers vanish from the book the day you declare, and come back when the war ends. Starting a war with the only crown selling horses is a real cost.</li><li>This is the answer to a bad hand. If your corner of the world has no iron, you do not have to conquer iron. You can buy it, for as long as you can keep the peace with somebody who has it.</li></ul><b>How long things take</b><ul><li>Troops are raised in <b>6, 12 or 20 hours</b> depending on their tier. Buildings go up in <b>8 hours</b> for a first level and <b>16</b> for a second; a third ring of walls takes <b>24</b>. A road takes <b>12</b>, and annexing a conquered city <b>14 hours</b>, or 20 for a great one.</li><li>All of that was three times slower until v9.2, when it was priced in whole days instead of hours.</li></ul><b>Finding things on a phone</b><ul><li>The bar across the bottom is the whole menu: <b>Cities</b>, <b>Armies</b>, <b>Chronicle</b>, <b>Standings</b> and <b>More</b>. Everything else, including the Marketplace, Diplomacy, Research and the save code, is under More.</li><li><b>Armies</b> is new and it is the one to know. It lists every force you have, in the field and on the road, with what each one is doing. <b>Anything standing idle is listed first</b> and the tab wears a red count of them, because an idle army is one you have forgotten about.</li><li>Press <b>Go</b> on any row and the map flies to that force and opens its card.</li><li>The <b>Chronicle</b> tab also carries a count of what happened while you were not looking.</li><li>On a laptop the old icon rail down the left stays exactly as it was. The bottom bar is for phones, where width is scarce and your thumb is already at the bottom.</li></ul><b>Reading a city from the map</b><ul><li>Zoom in and small marks appear under each city, one for each thing built there: <b>walls</b> (with the number of rings), <b>barracks</b>, <b>archery range</b>, <b>stables</b>, <b>siege workshop</b>, <b>naval dock</b>, <b>market</b> and the works for whatever it makes.</li><li>They are always in the same order, so the shape of a city&rsquo;s row is something you learn rather than read. You can see which of your ports has the dock, and whether the city you are about to storm has one ring of wall or three, without opening anything.</li><li><b>Your own cities also show what they are doing right now.</b> A gold ring round the city fills as the work goes on, a chip above it says what is being built, and a small number beside it is how many troops are in the yard.</li><li>You see that for <b>your cities only</b>. What somebody else is building is theirs to know, the same as the size of their armies.</li></ul><b>Putting it on your phone</b><ul><li>Open the game in your browser, then choose <b>Install app</b> or <b>Add to Home Screen</b> from the browser menu. On iPhone it is the share button, then <b>Add to Home Screen</b>.</li><li>You get a crown icon on your home screen, and tapping it opens the game <b>full screen</b>, with no address bar across the top of the map.</li><li>It is the same game and the same save. Nothing is downloaded and there is no app store involved.</li></ul><b>Research</b><ul><li>Each level adds 10% damage to its track.</li><li>Generals are upgraded here too. You can finish two researches a day, units and generals together.</li></ul>';
 // v5.6j: there was no version marker anywhere in the game, so "is the deployed file the current
 // one" could only ever be answered by diffing bytes. It is now on screen, at the foot of Help.
-const GAME_VERSION='v11.9';
+const GAME_VERSION='v12.0';
 // garrison strength band for cities you do not own (no exact numbers — Nabeel's fog rule)
 // jump straight to one of your cities
 let _toastT=null;
@@ -3112,7 +3153,7 @@ function stackLimitAt(cell,e){
   return (c&&c.city&&ownerOf(c.p)===e)?STACK_LIMIT_CITY:STACK_LIMIT;
 }
 
-function dmgOutput(force,enemy,owner,mode,lim){
+function dmgOutput(force,enemy,owner,mode,lim,how){
   const te=Math.max(1,cnt(enemy));let s=0;
   for(const t in force){
     if(!force[t])continue;
@@ -3126,7 +3167,7 @@ function dmgOutput(force,enemy,owner,mode,lim){
       if(beatsUnit(t,u))m+=0.5*sh;
       if(beatsUnit(u,t))m-=0.25*sh;
     }
-    s+=force[t]*UNITS[t].dmg*m*techMult(owner,t);
+    s+=force[t]*UNITS[t].dmg*m*techMult(owner,t)*genHit(force,owner,t,mode,how);
   }
   return Math.max(0,s)*stackEff(cnt(force),lim||STACK_LIMIT);
 }
@@ -3146,7 +3187,7 @@ function healthOf(army){
   for(const t in army.u)full+=army.u[t]*UNITS[t].hp;
   return full?poolOf(army)/full:1;
 }
-function hitsOf(army,enemy,owner,mode,lim){return dmgOutput(army.u,enemy,owner,mode,lim)*healthOf(army);}
+function hitsOf(army,enemy,owner,mode,lim,how){return dmgOutput(army.u,enemy,owner,mode,lim,how)*healthOf(army);}
 
 function applyDamage(army,raw,ap){
   const kills={};
@@ -3166,7 +3207,7 @@ function applyDamage(army,raw,ap){
     const perUnit=share/n;
     // the piercing part lands whole; the rest still meets armour, floor and all
     const pierced=perUnit*apf, blunt=perUnit*(1-apf);
-    const eff=pierced+Math.max(blunt*0.3,blunt-UNITS[t].armor);
+    const eff=(pierced+Math.max(blunt*0.3,blunt-UNITS[t].armor))*genSoak(army,t);
     let dmg=eff*n+(army.d[t]||0);
     let dead=Math.min(Math.floor(dmg/UNITS[t].hp),n);
     // v11.7: wounds under one man's worth sit on one man, as they always have. A tired army carries
@@ -3271,6 +3312,7 @@ function addShips(f,t,n){const s=fleetShips(f);s[t]=(s[t]||0)+n;return setShips(
 function mergeShips(a,b){                 // b's hulls join a. b is about to be deleted.
   const s=fleetShips(a),o=fleetShips(b);
   for(const k in o)s[k]=(s[k]||0)+o[k];
+  if(b.adm)a.adm=1;                       // v12.0: a crown has one Admiral, so two can never meet
   return setShips(a,s);
 }
 // LOSSES TAKE THE CHEAP HULLS FIRST, and that is a rule with a consequence worth knowing: a War
@@ -3300,17 +3342,17 @@ function shipHours(pid,t){
 function fleetPow(f,attacking){
   const s=fleetShips(f);let p=0;
   for(const k in s)p+=s[k]*shipDef(k).pow*(attacking?shipDef(k).atk:1);
-  return p*stackEff(shipsCount(s),FLEET_LIMIT);      // v10.7: ships past the limit fight at 75%
+  return p*genShip(f)*stackEff(shipsCount(s),FLEET_LIMIT);      // v10.7: ships past the limit fight at 75%
 }
 function fleetVolley(f){
   const s=fleetShips(f);let v=0;
   for(const k in s)v+=s[k]*shipDef(k).volley;
-  return v;
+  return v*genShip(f);
 }
 function fleetSiege(f){
   const s=fleetShips(f);let v=0;
   for(const k in s)v+=s[k]*shipDef(k).siege;
-  return v;
+  return v*genShip(f);
 }
 function fleetCap(f){
   const s=fleetShips(f);let c=0;
@@ -3392,6 +3434,7 @@ function massacreTransport(from,to,e){
     lost+=die;
     if(n-die>0)surv[t]=n-die;
   }
+  if(d.load&&d.load[GEN])surv[GEN]=d.load[GEN];      // v12.0: he swims ashore if anybody does
   rep.troopsLost=lost; rep.defLost=lost;
   delete G.navy[to];
   a.mv=vesselSpeed(a);
@@ -3411,13 +3454,13 @@ function embarkTroops(cid,sid,want){
   const force=takeForce5(cid,want);
   if(!cnt(force))return null;
   if(there&&isTransport(there)){
-    for(const t in force)there.load[t]=(there.load[t]||0)+force[t];
+    addForce(there.load,force,a.e);
     there.mv=Math.max(there.mv||0,0);
     return there;
   }
   if(there){                                     // joining a galley fleet: ride as cargo
     there.load=there.load||{};
-    for(const t in force)there.load[t]=(there.load[t]||0)+force[t];
+    addForce(there.load,force,a.e);
     return there;
   }
   G.navy[sid]={e:a.e,n:0,mv:0,load:force,tr:1};
@@ -3496,7 +3539,7 @@ function seaPath(fromSid,toSid,parent){
 function mergeLoad(dst,src){
   if(!src.load)return;
   dst.load=dst.load||{};
-  for(const t in src.load)dst.load[t]=(dst.load[t]||0)+src.load[t];
+  addForce(dst.load,src.load,src.e);
 }
 
 function moveNavy(from,to,e){
@@ -3995,6 +4038,7 @@ function thinLoad(f,keepFrac){
     lost+=n-keep;
     if(keep>0)f.load[t]=keep; else delete f.load[t];
   }
+  if(!cnt(f.load))delete f.load[GEN];           // v12.0: he went down with them
   return lost;
 }
 
@@ -4076,11 +4120,13 @@ function doEmbark(sid,cid){
   if(room<=0)return false;
   f.load=f.load||{};
   let taken=0;
+  const had=cnt(a.u), rider=a.u[GEN];
   for(const t in a.u){
     while(a.u[t]>0&&taken<room){a.u[t]--;f.load[t]=(f.load[t]||0)+1;taken++;}
     if(!a.u[t])delete a.u[t];
     if(taken>=room)break;
   }
+  if(rider&&taken*2>=had){delete a.u[GEN];addForce(f.load,{[GEN]:rider},f.e);}
   if(!cnt(a.u))delete G.armies[cid];
   return taken;
 }
@@ -4090,7 +4136,7 @@ function doLand(sid,cid){
   if(!f||!f.load||!cnt(f.load))return false;
   const ex=G.armies[cid];
   if(ex&&ex.e!==f.e)return false;
-  if(ex){for(const t in f.load)ex.u[t]=(ex.u[t]||0)+f.load[t];ex.mv=shipSpeed(f.e);}
+  if(ex){addForce(ex.u,f.load,f.e);ex.mv=shipSpeed(f.e);}
   else G.armies[cid]={e:f.e,u:Object.assign({},f.load),mv:0,w:0};    // v9.2: mv:99 was the v7.3 landmine, ninety-nine HOURS frozen
   if(cellOwnerOf(cid)==='neutral'||cellOwnerOf(cid)===f.e)G.cellOwner[cid]=f.e;
   const n=cnt(f.load);
@@ -4105,13 +4151,18 @@ function researchTech(empKey,tr){
   if(!e||!e.tech)return false;
   const lv=e.tech[tr]||0;
   if(lv>=3)return false;
+  if(!spendResearch(empKey,TECH[tr].lv[lv].c))return false;
+  e.tech[tr]=lv+1;
+  return true;
+}
+// v12.0: units and generals share the day's research, so the count and the gold live in one place.
+function spendResearch(empKey,cost){
+  const e=G.emp[empKey];
   if(empKey===G.player){
     if(researchesLeft()<=0)return false;
   }else if(e.lastResearch===G.turn)return false;
-  const cost=TECH[tr].lv[lv].c;
   if(e.gold<cost)return false;
   e.gold-=cost;
-  e.tech[tr]=lv+1;
   e.lastResearch=G.turn;
   if(empKey===G.player)G.res=(G.res||0)+1;
   return true;
@@ -4715,7 +4766,10 @@ function newGame(playerKey,rivalKeys,diff,len){
       men:MEN_PER_CITY*HOME_CITIES, frac:{},
       // v8.8: how many columns of each arm this crown has ever raised, which is where a column's
       // ordinal comes from. It never resets, so the 3rd Spears stays the 3rd Spears.
-      corps:{}};
+      corps:{},
+      // v12.0: the generals. gen: type -> {h: hours until free, or -1 with an army, n: name}.
+      // glv: type -> upgrades bought. It outlives the general.
+      gen:{},glv:{},gno:0};
   });
   G.cellOwner={};
   for(const cid in MAPD5.cells)G.cellOwner[cid]='neutral';
@@ -5090,7 +5144,7 @@ function marchTargets5(cellId,force,forced){
   // v11.7: forced hours come from the same plan the column will keep
   const army=G.armies[cellId];
   if(!army)return {targets:{},parent:{},range:0};
-  const spd=forceSpeed(army.e,cnt(force)?force:army.u), health=healthOf(army);
+  const spd=forceSpeed(army.e,cnt(force)?withGen(cellId,force):army.u), health=healthOf(army);
   const mm=marchMap5(cellId,army.e,1e9);
   const targets={};
   for(const k in mm.dist){
@@ -5149,6 +5203,8 @@ function etaLabel(h){
 function takeForce5(cellId,want){
   const army=G.armies[cellId];
   const force={};
+  const rides=genGoes(cellId,want);       // v12.0: asked before the counts below change
+  if(rides){force[GEN]=rides;delete army.u[GEN];}
   const dmap={};                          // wounds travel with the detached force (proportional share)
   for(const t in want){
     const orig=army.u[t]||0;
@@ -5165,6 +5221,7 @@ function takeForce5(cellId,want){
     if(army.u[t]<=0){delete army.u[t];if(army.d)delete army.d[t];}
   }
   G._takenD=dmap;
+  if(rides&&!cnt(force)){army.u[GEN]=rides;delete force[GEN];}
   if(!cnt(army.u))delete G.armies[cellId];
   return force;
 }
@@ -5191,13 +5248,15 @@ function seaXY(sid,f){
 
 // ==================== v10.8: ARCHER RANGE ====================
 // How far one kind of unit can shoot, in stretches of country. 0 for anyone who cannot shoot.
-function unitRange(e,t){
+// v12.0: `force` is the army they stand in, because a Bows general gives its Bows one stretch more.
+function unitRange(e,t,force){
   const u=UNITS[t];
   if(!u||!u.ranged)return 0;
-  if(u.track==='longbow'&&techLvOf(e,'fletch')>=3)return RANGE_LONGBOW_L3;
-  return RANGE_BASE;
+  const more=u.track==='longbow'&&force&&force[GEN]==='longbow'?1:0;
+  if(u.track==='longbow'&&techLvOf(e,'fletch')>=3)return RANGE_LONGBOW_L3+more;
+  return RANGE_BASE+more;
 }
-function armyRange(e,u){let r=0;for(const t in u)if(u[t])r=Math.max(r,unitRange(e,t));return r;}
+function armyRange(e,u){let r=0;for(const t in u)if(u[t])r=Math.max(r,unitRange(e,t,u));return r;}
 function archersIn(u){const o={};for(const t in u)if(u[t]&&UNITS[t].ranged)o[t]=u[t];return o;}
 // Every cell within `range` steps, with its distance. Land only: arrows do not cross the sea.
 function cellsWithin(cid,range){
@@ -5259,9 +5318,10 @@ function looseTargets(cid,e){
 // What the archers standing at `cell` throw at the other side at this distance, before walls.
 // v11.4: they keep the 20-man limit inside their own city, as every other fight there already did.
 function looseVolley(cell,e,u,tu,dist){
-  const sh={};for(const t in u)if(u[t]&&unitRange(e,t)>=dist)sh[t]=u[t];
+  const sh={};for(const t in u)if(u[t]&&unitRange(e,t,u)>=dist)sh[t]=u[t];
+  if(u[GEN])sh[GEN]=u[GEN];
   if(!cnt(sh))return {d:0,ap:0,n:0};
-  return {d:dmgOutput(sh,tu,e,'ranged',stackLimitAt(cell,e))*LOOSE_SHARE*(G.armies[cell]?healthOf(G.armies[cell]):1),ap:apShareOf(sh,tu,e,'ranged'),n:cnt(sh)};
+  return {d:dmgOutput(sh,tu,e,'ranged',stackLimitAt(cell,e),'loose')*LOOSE_SHARE*(G.armies[cell]?healthOf(G.armies[cell]):1),ap:apShareOf(sh,tu,e,'ranged'),n:cnt(sh)};
 }
 function looseWallMult(cell,e){
   const c=cellOf(cell);
@@ -5315,7 +5375,7 @@ function looseAnswer(cell,au,dist){
 // v11.4: who answers a volley into a battle. Never anyone in a battle themselves. Only the crown
 // being shot at, or its ally: a third crown at war with you does not spend arrows on their behalf.
 function looseAnswerers(cid,te,e){
-  const near=cellsWithin(cid,RANGE_LONGBOW_L3), out=[];
+  const near=cellsWithin(cid,RANGE_LONGBOW_L3+1), out=[];
   for(const c in near){
     const x=G.armies[c];
     if(!x||(x.e!==te&&!allied(x.e,te))||!hostileTo(x.e,e))continue;
@@ -5405,7 +5465,7 @@ function placeArmy(cellId,e,force,mv,w,dmap,muster){
   if(G.armies[cellId]&&allied(e,G.armies[cellId].e))cellId=nearestStand(cellId,e)||cellId;
   const ex=G.armies[cellId];
   if(ex&&ex.e===e){
-    for(const t in force)ex.u[t]=(ex.u[t]||0)+force[t];
+    addForce(ex.u,force,e);
     if(dmap){ex.d=ex.d||{};for(const t in dmap)ex.d[t]=(ex.d[t]||0)+dmap[t];}
     if(!muster)ex.mv=Math.max(ex.mv,mv);
     ex.w=ex.w||(w?1:0);
@@ -5554,7 +5614,10 @@ function resolveCollapse(){
       const pv=provOf(pid);
       (pv.cells||[]).forEach(c=>{if(cellOwnerOf(c)===e)claimCell(c,to);});
       const gar=G.armies[pv.citycell];
-      if(gar&&gar.e===e)delete G.armies[pv.citycell];   // the garrison goes home
+      if(gar&&gar.e===e){
+        if(gar.u[GEN])genRideHome(e,gar.u[GEN]);          // v12.0: and so does the general
+        delete G.armies[pv.citycell];                     // the garrison goes home
+      }
       log('<b>'+pv.city+'</b> throws off '+empName(e)+
           (to==='neutral'?' and declares for itself.':' and swears to '+empName(to)+'.'),
           e===G.player?'bad':'');
@@ -5614,7 +5677,8 @@ function battle5(fromCell,toCell,force,attackerKey,opts){
     return rep;
   }
   // attacker fights as a temp army so wounds carried in (opts.dmap) apply and survivors keep theirs
-  const att={u:force,d:(opts&&opts.dmap)||{}};
+  const att={e:attackerKey,u:force,d:(opts&&opts.dmap)||{}};
+  const walled=wallsUp(toCell,def.e);
   const attStart=cnt(att.u),defStart=cnt(def.u);
   const awf=(opts&&opts.forced)?1:0;
   let aMult=(1-0.2*awf)*rand(0.9,1.1);
@@ -5626,9 +5690,9 @@ function battle5(fromCell,toCell,force,attackerKey,opts){
   }
   if(isCap)dMult*=1.15;
   // Volley phase: ranged units on both sides strike first (35% of their damage, before losses).
-  const av=hitsOf(att,def.u,attackerKey,'ranged')*0.35*aMult;
+  const av=hitsOf(att,def.u,attackerKey,'ranged',0,'volley')*0.35*aMult;
   const dLim=stackLimitAt(toCell,def.e);
-  const dv=hitsOf(def,att.u,def.e,'ranged',dLim)*0.35*dMult;
+  const dv=hitsOf(def,att.u,def.e,'ranged',dLim,'volley')*0.35*dMult;
   rep.attVolley=sumKills(applyDamage(def,av,apShareOf(att.u,def.u,attackerKey,'ranged')));
   rep.defVolley=sumKills(applyDamage(att,dv,apShareOf(def.u,att.u,def.e,'ranged')));
   // Then the lines close, and keep closing. One click used to buy exactly one exchange, so a
@@ -5637,7 +5701,7 @@ function battle5(fromCell,toCell,force,attackerKey,opts){
   // moment either side breaks, so a lopsided fight is settled in a single assault while an even
   // one still ends in both lines holding.
   for(let round=0;round<BATTLE_ROUNDS&&cnt(att.u)&&cnt(def.u);round++){
-    const aMix=mixDmg([[hitsOf(att,def.u,attackerKey,'melee'),apShareOf(att.u,def.u,attackerKey,'melee')],
+    const aMix=mixDmg([[hitsOf(att,def.u,attackerKey,'melee',0,walled),apShareOf(att.u,def.u,attackerKey,'melee')],
                        [hitsOf(att,def.u,attackerKey,'ranged')*ARCHER_CLOSE,apShareOf(att.u,def.u,attackerKey,'ranged')]]);
     const dMix=mixDmg([[hitsOf(def,att.u,def.e,'melee',dLim),apShareOf(def.u,att.u,def.e,'melee')],
                        [hitsOf(def,att.u,def.e,'ranged',dLim)*ARCHER_CLOSE,apShareOf(def.u,att.u,def.e,'ranged')]]);
@@ -5687,7 +5751,7 @@ function strikeColumn(att,col,attackerKey,floor,roll){
   const dMult=roll(0.9,1.1)*INTERCEPT_STRUNG;   // v9.2: STRUNG alone is the ambush penalty now
   let rounds=0;
   // the ambusher looses first into a column that cannot answer in order
-  const attVolley=damageColumn(col,hitsOf(att,col.u,attackerKey,'ranged')*0.35*aMult,floor,
+  const attVolley=damageColumn(col,hitsOf(att,col.u,attackerKey,'ranged',0,'volley')*0.35*aMult,floor,
                              apShareOf(att.u,col.u,attackerKey,'ranged'));
   for(let r=0;r<INTERCEPT_ROUNDS&&cnt(att.u)&&cnt(col.u)>floor;r++){
     const aMix=mixDmg([[hitsOf(att,col.u,attackerKey,'melee'),apShareOf(att.u,col.u,attackerKey,'melee')],
@@ -5711,7 +5775,7 @@ function intercept5(fromCell,colCell,force,attackerKey,opts){
              attVolley:0,attLost:0,defLost:0,broke:false,icept:true,rounds:0,col:isCol};
   if(!col||!cnt(col.u)){placeArmy(fromCell,attackerKey,force,0,false,dmap);return rep;}
   if(G.animQ&&!(opts&&opts.noAnim))G.animQ.push({from:fromCell,to:isCol?col.from:colCell,e:attackerKey,t:domType(force)});
-  const att={u:force,d:dmap};
+  const att={e:attackerKey,u:force,d:dmap};
   const attStart=cnt(att.u), defStart=cnt(col.u);
   const floor=Math.max(1,Math.ceil(defStart*INTERCEPT_FLOOR));
   Object.assign(rep,strikeColumn(att,col,attackerKey,floor,rand));
@@ -5742,6 +5806,7 @@ function oddsOfIntercept(force,colCell,attackerKey,fromCell){
   const col=(G.col&&G.col[colCell])||G.armies[colCell];
   if(!col||!cnt(col.u))return 1;
   const u0={};for(const t in force)if(force[t])u0[t]=force[t];
+  const rides=fromCell?genGoes(fromCell,force):null;if(rides)u0[GEN]=rides;     // v12.0
   const att0={e:attackerKey,u:u0,d:fromCell?woundsOf(fromCell,u0,attackerKey):{}};
   const floor=Math.max(1,Math.ceil(cnt(col.u)*INTERCEPT_FLOOR)), roll=forecastDice();
   let broke=0;
@@ -5808,6 +5873,7 @@ function battleForecast(force,toCell,attackerKey,fromCell,forced){
   const def=G.armies[toCell];
   if(!def||!cnt(def.u))return {win:1,held:0,lost:0,attLost:0};
   const u0={};for(const t in force)if(force[t])u0[t]=force[t];
+  const rides=fromCell?genGoes(fromCell,force):null;if(rides)u0[GEN]=rides;     // v12.0
   const att0={e:attackerKey,u:u0,d:fromCell?woundsOf(fromCell,u0,attackerKey):{}};
   if(forced&&fromCell){                       // v11.7: they arrive as tired as the march leaves them
     const pl=marchPlan(fromCell,toCell,u0,attackerKey,true), toll=pl?healthOf(att0)-pl.health:0;
@@ -5820,6 +5886,7 @@ function battleForecast(force,toCell,attackerKey,fromCell,forced){
   const run=G.fight&&G.fight[fightAt(toCell)];
   if(run&&run.att.e===attackerKey){            // our own battle is already under way: they would join it
     for(const t in run.att.u)u0[t]=(u0[t]||0)+run.att.u[t];
+    if(run.att.u[GEN])u0[GEN]=run.att.u[GEN];  // v12.0: whoever is there first keeps command
     for(const t in (run.att.d||{}))att0.d[t]=(att0.d[t]||0)+run.att.d[t];
     start+=run.attStart; len=run.len+1; over=run.from; volleys=false;
     done=gameHours()-run.t0; next=run.next-run.t0;
@@ -6621,6 +6688,7 @@ function aiTurn(k){
       if(e.gold>=TECH[tr].lv[lv].c+reserve+20){researchTech(k,tr);break;}
     }
   }
+  if(D.gens)aiGenerals(k,reserve);        // v12.0: Hard only, Nabeel's call
   const myProvs=provsOf(k);
   // build: up to 2 cities without a project start a useful upgrade
   let built=0;
@@ -6941,6 +7009,7 @@ function battleCard(aForce,aOwner,dForce,dOwner,reveal){
     }
     h+='<div class="tot">'+cnt(force)+' troops</div>';
     UKEYS.forEach(t=>{ if(force[t]) h+='<div class="brow">'+uicon(t)+'<span>'+UNITS[t].name+'</span><span class="n">'+force[t]+'</span></div>'; });
+    if(force[GEN])h+='<div class="brow" style="color:var(--gold);display:block">&#9733; '+GENERALS[force[GEN]].name+'</div>';
     if(!cnt(force))h+='<div class="brow">Undefended</div>';
     return h+'</div>';
   }
@@ -6962,7 +7031,7 @@ function empColor(k){return k==='neutral'?'#8a8578':(EMPIRES[k]?EMPIRES[k].color
 function armyStr(a){
   const parts=[];
   UKEYS.forEach(t=>{if(a[t])parts.push(a[t]+' '+unitNameFor(t,a[t]).toLowerCase());});
-  return parts.length?parts.join(', '):'no troops';
+  return parts.length?parts.join(', ')+(a[GEN]?', led by '+(a[GEN]==='admiral'?'an ':'a ')+GENERALS[a[GEN]].name:''):'no troops';
 }
 
 function logBattle(rep){
@@ -7416,7 +7485,9 @@ function packSave(){
     // everything that already existed. A pre-v9.4 code has no slot 12, so unpackSave gives it a
     // fresh stockpile rather than zero, which is the right reading: it was played without them.
     const rs=RESK.map(r=>Math.round((m.res||{})[r]||0));
-    e.push([EI(k),m.gold,m.alive?1:0,m.ai?1:0,m.pers,t.blades|0,t.fletch|0,t.horse|0,t.siege|0,t.sea|0,m.lastResearch||0,cp,rs,Math.round(m.men||0)]);}
+    e.push([EI(k),m.gold,m.alive?1:0,m.ai?1:0,m.pers,t.blades|0,t.fletch|0,t.horse|0,t.siege|0,t.sea|0,m.lastResearch||0,cp,rs,Math.round(m.men||0)]
+      // v12.0: generals, only for a crown that has any
+      .concat(cnt(m.glv||{})||(m.gno|0)?[[m.gno|0,...GENK.map(g=>{const q=(m.gen||{})[g];return [(m.glv||{})[g]|0,q?Math.round(q.h*100):-200,q?q.n|0:0];})]]:[]));}
   // v9.5: the order book. It is world state, so it is in the save, which is also the wire: every
   // player in a shared world reads one book. Flat arrays, because 60 offers of named fields would
   // be most of the save on its own.
@@ -7520,6 +7591,7 @@ function packSave(){
           // v7.8: which crowns are coming apart, and the day their capital fell. Derived state
           // would restart the clock on every reload and hand a falling empire a free day.
           fl:Object.keys(G._fall||{}).map(k=>[EI(k),G._fall[k]]),
+          gm:genMarks().map(m=>[m[0],m[0]==='a'?CK.indexOf(m[1]):(m[0]==='n'||m[0]==='s')?SK.indexOf(m[1]):m[1],GENK.indexOf(m[2])]),   // v12.0
           l:(G.log||[]).slice(-SAVE_LOG_LINES).map(z=>[z.msg,z.cls||''])};
 }
 
@@ -7582,7 +7654,10 @@ function unpackSave(S){
     RESK.forEach((rk,ix)=>{res[rk]=(r[12]&&r[12][ix]!==undefined)?r[12][ix]:RES_PER_CITY[rk];});
     g.emp[EN(r[0])]={key:EN(r[0]),gold:r[1],alive:!!r[2],ai:!!r[3],pers:r[4],
       tech:{blades:r[5],fletch:r[6],horse:r[7],siege:r[8],sea:r[9]},lastResearch:r[10]||0,corps,
-      res,men:(r[13]!==undefined?r[13]:MEN_PER_CITY*HOME_CITIES),frac:{}};});
+      res,men:(r[13]!==undefined?r[13]:MEN_PER_CITY*HOME_CITIES),frac:{},gen:{},glv:{},gno:0};
+    if(r[14]){const m=g.emp[EN(r[0])];m.gno=r[14][0]|0;
+      GENK.forEach((k,ix)=>{const q=r[14][ix+1];if(!q)return;
+        if(q[0])m.glv[k]=q[0];if(q[1]>-200)m.gen[k]={h:q[1]/100,n:q[2]|0};});}});
   // v9.5: the order book. A pre-v9.5 code has no `mk`, which reads correctly as an empty market.
   g.mkt=(S.mk||[]).map(r=>({i:r[0],e:EN(r[1]),r:RESK[r[2]],b:r[3]?1:0,n:r[4],px:r[5]/10,at:r[6]||0}))
                   .filter(o=>o.e&&o.r&&o.n>0);
@@ -7691,6 +7766,7 @@ function unpackSave(S){
       }
     }
   }
+  genApply(g,(S.gm||[]).map(m=>[m[0],m[0]==='a'?CK[m[1]]:(m[0]==='n'||m[0]==='s')?SK[m[1]]:m[1],GENK[m[2]]]));
   if(S.on)g.online=1;
   if(S.ow&&S.ow.length)g.outcome=outcomeFor(S.ow.map(EN),g.player,g.need||NEED5);
   return g;
@@ -7796,6 +7872,7 @@ function computeMarch(){
   const a=G.armies[G.selArmy];
   const want={};
   UKEYS.forEach(t=>{want[t]=Math.max(0,Math.min((G.send&&G.send[t])||0,a.u[t]||0));});
+  if(G.sendGen!==undefined)want[GEN]=G.sendGen;
   if(!cnt(want)){G.marchInfo=null;return;}
   if(G.mode==='loose'){                       // v10.8: only what the archers can reach
     G.marchInfo={targets:looseTargets(G.selArmy,G.player),parent:{},range:0};
@@ -7805,7 +7882,7 @@ function computeMarch(){
   // where they are standing, so a long bent march is built one reachable step at a time.
   if(G.mode==='route'){
     const from=(G.route&&G.route.length)?G.route[G.route.length-1]:G.selArmy;
-    G.marchInfo=routeTargetsFrom(from,a.e,forceSpeed(a.e,want));
+    G.marchInfo=routeTargetsFrom(from,a.e,forceSpeed(a.e,withGen(G.selArmy,want)));
     return;
   }
   const info=marchTargets5(G.selArmy,want,!!G.forced);
@@ -7869,6 +7946,7 @@ function forceSpeed(e,force){
   let s=Infinity;
   for(const t in force){ if(force[t])s=Math.min(s,spdOf(e,t)); }
   if(s===Infinity)return 1;
+  if(force[GEN]==='cavalry')s*=1+genBonus(e,'cavalry');      // v12.0
   // v10.7: a stack past the limit is slower on the road
   return Math.max(0.1,s/stackSlow(cnt(force),STACK_LIMIT,STACK_SLOW_PER));
 }
@@ -8423,6 +8501,7 @@ function tickWorld(h){
   tickBuilds(h);
   tickTraining(h);
   tickHeal(h);
+  tickGenerals(h);
   tickIncome(h);
   // v8.7: AFTER the income, and after anything finished and freed a slot. Running it on the clock
   // rather than only when a player taps something is what makes "as soon as the resources are
@@ -8566,6 +8645,7 @@ function payForced(c,h){
 function marchPlan(from,to,force,e,forced){
   const path=fullPathTo(from,to,e);
   if(!path||path.length<2)return null;
+  force=withGen(from,force);
   let H=0;for(let i=0;i+1<path.length;i++)H+=MARCH_HOURS*stepCost(path[i],path[i+1]);
   return forcedPlan(H/forceSpeed(e,force),healthOf({u:force,d:woundsOf(from,force,e)}),forced);
 }
@@ -8826,8 +8906,8 @@ function volley(id){
 // real battle runs them on the armies on the map and battleForecast runs them on copies. Change a
 // rule here and the number the player is shown changes with it.
 function fightVolley(att,def,cell){
-  applyDamage(def,hitsOf(att,def.u,att.e,'ranged')*FIGHT_VOLLEY,apShareOf(att.u,def.u,att.e,'ranged'));
-  applyDamage(att,hitsOf(def,att.u,def.e,'ranged',stackLimitAt(cell,def.e))*FIGHT_VOLLEY,apShareOf(def.u,att.u,def.e,'ranged'));
+  applyDamage(def,hitsOf(att,def.u,att.e,'ranged',0,'volley')*FIGHT_VOLLEY,apShareOf(att.u,def.u,att.e,'ranged'));
+  applyDamage(att,hitsOf(def,att.u,def.e,'ranged',stackLimitAt(cell,def.e),'volley')*FIGHT_VOLLEY,apShareOf(def.u,att.u,def.e,'ranged'));
 }
 // One exchange. `from` is the ground the attack comes over, `k` spreads the violence across the
 // length of the battle, and `roll` is the dice: the forecast brings its own.
@@ -8845,7 +8925,7 @@ function fightExchange(att,def,cell,from,k,roll){
     dMult*=1+0.15*bldLv(c.p,'walls');
   }
   if(isCap)dMult*=1.15;
-  const aMix=mixDmg([[hitsOf(att,def.u,att.e,'melee'),apShareOf(att.u,def.u,att.e,'melee')],
+  const aMix=mixDmg([[hitsOf(att,def.u,att.e,'melee',0,wallsUp(cell,def.e)),apShareOf(att.u,def.u,att.e,'melee')],
                      [hitsOf(att,def.u,att.e,'ranged')*ARCHER_CLOSE,apShareOf(att.u,def.u,att.e,'ranged')]]);
   const dLim=stackLimitAt(cell,def.e);
   const dMix=mixDmg([[hitsOf(def,att.u,def.e,'melee',dLim),apShareOf(def.u,att.u,def.e,'melee')],
@@ -8859,7 +8939,7 @@ function joinFight(id,e,force,dmap){
   const f=G.fight&&G.fight[id];
   if(!f)return false;
   if(e===f.att.e){
-    for(const t in force)f.att.u[t]=(f.att.u[t]||0)+force[t];
+    addForce(f.att.u,force,e);
     if(dmap){f.att.d=f.att.d||{};for(const t in dmap)f.att.d[t]=(f.att.d[t]||0)+dmap[t];}
     f.attStart+=cnt(force);
   }else{
@@ -8947,6 +9027,234 @@ function fightLeft(id){
   return Math.max(0,f.len-(gameHours()-f.t0));
 }
 
+
+// ============================================================================
+// v12.0: GENERALS. The table of what each does is GENERALS in data.js.
+//
+// A general is in one of two places. At court: emp.gen[type].h is the hours until free, 0 when
+// waiting. In the field: h is -1, and the type sits inside a force under GEN, or as `adm` on a fleet.
+// Nothing here has to notice a death: tickGenerals looks for everybody in the field, and whoever
+// cannot be found went down with the last of their men.
+// ============================================================================
+function genRow(e,g){const m=G.emp[e];return (m&&m.gen&&m.gen[g])||null;}
+function genLv(e,g){const m=G.emp[e];return (m&&m.glv&&m.glv[g])||0;}
+function genBonus(e,g){return GEN_BONUS[Math.min(genLv(e,g),GEN_BONUS.length-1)];}
+function genName(e,g){
+  const q=genRow(e,g), pool=GEN_NAMES[e];
+  return q&&pool?pool[q.n%pool.length]:GENERALS[g].name;
+}
+function genTitle(e,g){return genName(e,g)+' ('+GENERALS[g].name+')';}
+function genDoes(e,g,lv){return GENERALS[g].does(Math.round(100*GEN_BONUS[lv===undefined?genLv(e,g):lv]));}
+
+// ---- what they do in a fight ----
+// `how` is the kind of moment: 'volley' the first volley, 'loose' a shot at a distance, 'walls' an
+// assault on a walled city.
+function genHit(force,owner,t,mode,how){
+  const g=force[GEN];
+  if(!g)return 1;
+  const on=(g==='sword'&&mode==='melee')||(g==='crossbow'&&how==='volley')||
+           (g==='longbow'&&how==='loose'&&UNITS[t].track==='longbow')||
+           (g==='catapult'&&how==='walls'&&UNITS[t].track==='catapult');
+  return on?1+genBonus(owner,g):1;
+}
+function genSoak(army,t){
+  if(army.u[GEN]!=='spear')return 1;
+  const tk=UNITS[t].track;
+  return (tk==='spear'||tk==='sword')?1-genBonus(army.e,'spear'):1;
+}
+function genShip(f){return f.adm?1+genBonus(f.e,'admiral'):1;}
+function wallsUp(cell,defE){
+  const c=cellOf(cell);
+  return c&&c.city&&ownerOf(c.p)===defE&&bldLv(c.p,'walls')>0?'walls':'';
+}
+
+// ---- who rides with whom ----
+// Which general, if any, leaves with `want` out of the army at `cid`. With the whole army, always.
+// With part of it: as want[GEN] says, and with the larger part when nobody said.
+function genGoes(cid,want){
+  const a=G.armies[cid], g=a&&a.u[GEN];
+  if(!g||!want)return null;
+  let n=0;const all=cnt(a.u);
+  for(const t in want)n+=Math.max(0,Math.min(want[t]||0,a.u[t]||0));
+  if(n<=0)return null;
+  if(n>=all)return g;
+  if(want[GEN]!==undefined)return want[GEN]?g:null;
+  return n*2>=all?g:null;
+}
+function withGen(cid,want){
+  const o=Object.assign({},want), g=genGoes(cid,want);
+  delete o[GEN];
+  if(g)o[GEN]=g;
+  return o;
+}
+// Men join men. One general to an army: whoever is there keeps command and the other rides home.
+function addForce(dst,src,e){
+  for(const t in src)dst[t]=(dst[t]||0)+src[t];
+  const g=src[GEN];
+  if(!g)return;
+  if(dst[GEN])genRideHome(e,g);
+  else dst[GEN]=g;
+}
+function genRideHome(e,g,h){
+  const q=genRow(e,g);
+  if(!q)return;
+  q.h=h===undefined?GEN_HOME_H:h;
+  if(e===G.player&&q.h>0)log('<b>'+genName(e,g)+'</b> rides home and will be free in a day.','');
+}
+
+// Everybody in the field: [where, key, type]. a army, c column, f a battle's attackers, n men aboard
+// a fleet, s the fleet itself. The save writes this list, because JSON cannot see GEN.
+function genMarks(w){
+  const g=w||G, out=[];
+  const see=(k,id,u)=>{if(u&&u[GEN]&&cnt(u)>0)out.push([k,id,u[GEN]]);};
+  for(const c in g.armies)see('a',c,g.armies[c].u);
+  for(const id in (g.col||{}))see('c',id,g.col[id].u);
+  for(const id in (g.fight||{}))see('f',id,g.fight[id].att.u);
+  for(const s in (g.navy||{})){
+    see('n',s,g.navy[s].load);
+    if(g.navy[s].adm&&g.navy[s].n>0)out.push(['s',s,'admiral']);
+  }
+  return out;
+}
+function genApply(g,list){
+  for(const [k,id,t] of (list||[])){
+    if(!GENERALS[t])continue;
+    if(k==='s'){if(g.navy[id])g.navy[id].adm=1;continue;}
+    const o=k==='a'?g.armies[id]:k==='c'?g.col[id]:k==='f'?(g.fight[id]&&g.fight[id].att):g.navy[id];
+    const u=o&&(k==='n'?o.load:o.u);
+    if(u)u[GEN]=t;
+  }
+}
+function genForceOf(m){
+  return m[0]==='a'?G.armies[m[1]]:m[0]==='c'?G.col[m[1]]:m[0]==='f'?G.fight[m[1]].att:G.navy[m[1]];
+}
+// Where a crown's general is, as a mark, or null when at court.
+function genWhere(e,g){
+  return genMarks().find(m=>m[2]===g&&genForceOf(m).e===e)||null;
+}
+
+function tickGenerals(h){
+  let field=false;
+  for(const e in G.emp){
+    const gn=G.emp[e].gen||{};
+    for(const g in gn){
+      const q=gn[g];
+      if(q.h===-1){field=true;continue;}
+      if(!(q.h>0))continue;
+      q.h=Math.max(0,Math.round((q.h-h)*100)/100);
+      if(!q.h&&e===G.player)log('<b>'+genTitle(e,g)+'</b> is waiting '+(g==='admiral'?'for a fleet.':'at your capital.'),'');
+    }
+  }
+  if(!field)return;
+  const seen={};
+  for(const m of genMarks())seen[genForceOf(m).e+'|'+m[2]]=1;
+  for(const e in G.emp){
+    const gn=G.emp[e].gen||{};
+    for(const g in gn){
+      if(gn[g].h!==-1||seen[e+'|'+g])continue;
+      const who=genTitle(e,g);
+      delete gn[g];
+      if(G.emp[e].alive)log(empName(e)+' has lost <b>'+who+'</b>, who fell with the last of '+(g==='admiral'?'the fleet.':'the army.'),e===G.player?'bad':'');
+    }
+  }
+}
+
+// ---- hiring, upgrading, joining, leaving ----
+// They wait in the capital. A crown that has lost it cannot hire, but whoever is already waiting
+// can still join an army at its first remaining city.
+function genSeat(e){
+  const cap=EMPIRES[e]&&EMPIRES[e].cap;
+  if(cap&&ownerOf(cap)===e)return cap;
+  return provsOf(e).sort()[0]||null;
+}
+function hireGeneral(e,g){
+  const m=G.emp[e], no=why=>({ok:false,why});
+  if(!GENERALS[g])return no('There is no such general.');
+  if(genRow(e,g))return no('You already have one of these.');
+  const cap=EMPIRES[e].cap;
+  if(ownerOf(cap)!==e)return no('Generals are hired in your capital, and you do not hold it.');
+  if(m.gold<GEN_COST)return no('Not enough gold.');
+  m.gold-=GEN_COST;
+  m.gen=m.gen||{};
+  const pool=GEN_NAMES[e].length, used=Object.keys(m.gen).map(x=>m.gen[x].n);
+  let n=(m.gno||0)%pool;
+  while(used.includes(n))n=(n+1)%pool;
+  m.gno=(m.gno||0)+1;
+  m.gen[g]={h:GEN_HIRE_H,n};
+  return {ok:true};
+}
+function upgradeGeneral(e,g){
+  const m=G.emp[e], lv=genLv(e,g), no=why=>({ok:false,why});
+  if(!GENERALS[g])return no('There is no such general.');
+  if(lv>=GEN_UP.length)return no('That is already at its highest level.');
+  if(m.gold<GEN_UP[lv])return no('Not enough gold.');
+  if(!spendResearch(e,GEN_UP[lv]))return no('No research is left today.');
+  m.glv=m.glv||{};
+  m.glv[g]=lv+1;
+  return {ok:true};
+}
+// Which waiting generals could take command at `at`, a cell or a stretch of sea.
+function genCanJoin(e,at){
+  const m=G.emp[e], free=g=>{const q=genRow(e,g);return !!q&&q.h===0;};
+  if(!m||!m.gen)return [];
+  const f=G.navy&&G.navy[at];
+  if(f&&f.e===e)
+    return !f.adm&&f.n>0&&!f.to&&free('admiral')&&Object.keys(PORTS).some(pid=>PORTS[pid].includes(at)&&ownerOf(pid)===e)?['admiral']:[];
+  const a=G.armies[at], seat=genSeat(e);
+  if(!a||a.e!==e||!cnt(a.u)||!seat||provOf(seat).citycell!==at||fightAt(at))return [];
+  return GENK.filter(g=>g!=='admiral'&&free(g));
+}
+function joinGeneral(e,g,at){
+  if(!genCanJoin(e,at).includes(g))
+    return {ok:false,why:g==='admiral'?'Your Admiral can only join a fleet lying at one of your ports.'
+                                      :'A waiting general can only join an army standing in your capital.'};
+  if(g==='admiral')G.navy[at].adm=1;
+  else{
+    const u=G.armies[at].u;
+    if(u[GEN])genRideHome(e,u[GEN],0);            // the one being replaced is already at court
+    u[GEN]=g;
+  }
+  genRow(e,g).h=-1;
+  return {ok:true};
+}
+function dismissGeneral(e,at){
+  const f=G.navy&&G.navy[at];
+  if(f&&f.e===e&&f.adm){delete f.adm;genRideHome(e,'admiral');return {ok:true};}
+  const a=G.armies[at];
+  if(!a||a.e!==e||!a.u[GEN])return {ok:false,why:'There is no general there.'};
+  if(fightAt(at))return {ok:false,why:'They are in the middle of a battle.'};
+  const g=a.u[GEN], seat=genSeat(e);
+  delete a.u[GEN];
+  genRideHome(e,g,seat&&provOf(seat).citycell===at?0:GEN_HOME_H);
+  return {ok:true};
+}
+
+// ---- the game's own crowns, on Hard ----
+// They hire for the arm they field most of, at most three, and an Admiral once they have a real fleet.
+const AI_GEN_MAX=3, AI_GEN_MIN_MEN=6, AI_GEN_FLEET=3;
+function aiGenerals(k,reserve){
+  const m=G.emp[k], own=armiesOf(k), arm={};
+  for(const c of own)for(const t in G.armies[c].u){const tk=UNITS[t]&&UNITS[t].track;if(tk)arm[tk]=(arm[tk]||0)+G.armies[c].u[t];}
+  const have=Object.keys(m.gen||{}), land=have.filter(g=>g!=='admiral');
+  // The AI raises its men near the front and never walks an army home, so the capital rule would leave
+  // every general at court. Theirs ride out instead, to the biggest army that has none.
+  const ready=land.filter(g=>m.gen[g].h===0).sort((x,y)=>(arm[y]||0)-(arm[x]||0))[0];
+  if(ready){
+    const to=own.filter(c=>!G.armies[c].u[GEN]&&cnt(G.armies[c].u)>=AI_GEN_MIN_MEN&&!fightAt(c))
+                .sort((x,y)=>cnt(G.armies[y].u)-cnt(G.armies[x].u))[0];
+    if(to){G.armies[to].u[GEN]=ready;m.gen[ready].h=-1;}
+  }
+  const fleet=naviesOf(k).find(s=>G.navy[s].n>=AI_GEN_FLEET&&!G.navy[s].tr);
+  if(fleet&&genCanJoin(k,fleet).length)joinGeneral(k,'admiral',fleet);
+  if(m.gold<GEN_COST+reserve)return;
+  if(fleet&&!have.includes('admiral')){hireGeneral(k,'admiral');return;}
+  if(land.length<AI_GEN_MAX){
+    const g=Object.keys(arm).filter(x=>GENERALS[x]&&!have.includes(x)).sort((x,y)=>arm[y]-arm[x])[0];
+    if(g){hireGeneral(k,g);return;}
+  }
+  const up=have.filter(g=>genLv(k,g)<GEN_UP.length).sort((x,y)=>genLv(k,x)-genLv(k,y))[0];
+  if(up&&m.gold>=GEN_UP[genLv(k,up)]+reserve)upgradeGeneral(k,up);
+}
 // ==================== v7.9: ORDERS — the only way to change the world ====================
 // Runs on a server. No browser, ever.
 //
@@ -8982,9 +9290,10 @@ function ownArmy(cid,e){
 
 // What a player asked to send, clamped to what is actually standing there. A client that asks for
 // ten spearmen when six are present gets six, not an error and not ten.
-function clampWant(army,want){
+function clampWant(army,want,gen){
   const out={};
   if(!want)return Object.assign({},army.u);
+  if(gen!==undefined)out[GEN]=!!gen;      // v12.0: does the general ride along? Unsaid, he goes with the larger part
   for(const t in want){
     const n=Math.max(0,Math.min(Math.floor(want[t]||0),army.u[t]||0));
     if(n)out[t]=n;
@@ -9008,7 +9317,7 @@ const ORDERS={
       if(spot===a.from)return orderFail('They are already as close as they can stand.');
       a=Object.assign({},a,{to:spot});
     }
-    const want=clampWant(army,a.want);
+    const want=clampWant(army,a.want,a.gen);
     if(!cnt(want))return orderFail('Choose at least one unit to send.');
     const path=fullPathTo(a.from,a.to,e);
     if(!path||path.length<2)return orderFail('There is no road from here to there.');
@@ -9046,7 +9355,7 @@ const ORDERS={
     if(allied(e,other))return orderFail(empName(other)+' is your ally.');
     if(other!=='neutral'&&other!==e&&!hostileTo(e,other))
       return orderFail('You are at peace with '+empName(other)+'. Declare war first.');
-    const want=clampWant(army,a.want);
+    const want=clampWant(army,a.want,a.gen);
     if(!cnt(want))return orderFail('Choose at least one unit to send.');
     const path=fullPathTo(a.from,a.to,e);
     if(!path||path.length<2)return orderFail('There is no road from here to there.');
@@ -9059,7 +9368,7 @@ const ORDERS={
     if(!army)return orderFail('You have no force there.');
     const tg=interceptTargets(a.from,e);
     if(!tg[a.id])return orderFail('That column is out of reach.');
-    const want=clampWant(army,a.want);
+    const want=clampWant(army,a.want,a.gen);
     if(!cnt(want))return orderFail('Choose at least one unit to send.');
     const force=takeForce5(a.from,want);
     if(!cnt(force))return orderFail('Nobody was free to ride.');
@@ -9081,7 +9390,7 @@ const ORDERS={
   siege(e,a){
     const army=ownArmy(a.from,e);
     if(!army)return orderFail('You have no force there.');
-    const want=clampWant(army,a.want);
+    const want=clampWant(army,a.want,a.gen);
     if(!cnt(want))return orderFail('Choose at least one unit to send.');
     return layStartSiege(a.from,a.to,want,e)?{ok:true}:orderFail('They cannot invest that city from here.');
   },
@@ -9097,7 +9406,7 @@ const ORDERS={
   cross(e,a){
     const army=ownArmy(a.from,e);
     if(!army)return orderFail('You have no force there.');
-    const want=clampWant(army,a.want);
+    const want=clampWant(army,a.want,a.gen);
     if(!cnt(want))return orderFail('Choose at least one unit to send.');
     const r=orderCrossing(a.from,a.to,want,e);
     return r?{ok:true}:orderFail('There is no way across from here.');
@@ -9266,6 +9575,24 @@ const ORDERS={
   research(e,a){
     if(!TECH[a.tr])return orderFail('There is no such research.');
     return researchTech(e,a.tr)?{ok:true}:orderFail('You cannot afford that, or it is already at its highest level.');
+  },
+
+  // ---- v12.0: generals ----
+  genHire(e,a){
+    const r=hireGeneral(e,a.g);
+    return r.ok?r:orderFail(r.why);
+  },
+  genUp(e,a){
+    const r=upgradeGeneral(e,a.g);
+    return r.ok?r:orderFail(r.why);
+  },
+  genJoin(e,a){
+    const r=joinGeneral(e,a.g,a.at);
+    return r.ok?r:orderFail(r.why);
+  },
+  genHome(e,a){
+    const r=dismissGeneral(e,a.at);
+    return r.ok?r:orderFail(r.why);
   },
 
   // ---- diplomacy ----
@@ -9515,7 +9842,8 @@ function showArmies(){
   h+='<div style="max-height:52vh;overflow-y:auto">';
   rows.forEach(r=>{
     const dot=r.state==='idle'?'var(--gold)':r.state==='siege'?'var(--danger)':'var(--muted)';
-    const types=UKEYS.filter(t=>r.u[t]).slice(0,4).map(t=>uicon(t)+r.u[t]).join(' ');
+    const types=UKEYS.filter(t=>r.u[t]).slice(0,4).map(t=>uicon(t)+r.u[t]).join(' ')+
+                (r.u[GEN]?' <span style="color:var(--gold)">&#9733; '+genName(G.player,r.u[GEN])+'</span>':'');
     h+='<div class="buildrow"><span><span class="adot" style="background:'+dot+'"></span>'+
        '<b>'+r.name+'</b> <span style="color:var(--muted);font-size:11.5px">'+r.n+' men &middot; '+r.note+'</span>'+
        '<br><span style="font-size:11.5px">'+types+'</span></span>'+
@@ -9546,7 +9874,8 @@ function showMore(){
   const items=[
     ['&#8646;','Marketplace','Buy and sell with every crown','showMarket()'],
     ['&#9873;','Diplomacy','Who you are at war with','showDiplomacy()'],
-    ['&#9879;','Research','Five tracks, 10% damage a level','showTech()'],
+    ['&#9733;','Generals','Hire them and see where they are','showGenerals()'],
+    ['&#9879;','Research','Units and generals','showTech()'],
     ['&#9876;','Units','What every unit does and beats','showUnitCards()'],
     ['&#128190;','Save code','Copy your world out as text','exportSave()'],
     ['?','How to play','The whole rulebook','showHelp()']
@@ -9741,11 +10070,13 @@ function playAnims(done){
   next();
 }
 
+// v12.0: JSON cannot see who leads which army (GEN in data.js), so the list rides beside the world.
+function saveText(g){return JSON.stringify(Object.assign({},g,{gm:genMarks(g)}));}
 function saveGame(){
   if(!G||G.over)return;
   if(NET.on)return;                  // v7.9: a shared world is kept by the server, not by this device
   G._wall=Date.now();
-  try{localStorage.setItem('aoc5save',JSON.stringify(G));}catch(e){}
+  try{localStorage.setItem('aoc5save',saveText(G));}catch(e){}
 }
 
 function clearSave(){try{localStorage.removeItem('aoc5save');}catch(e){}}
@@ -9755,13 +10086,15 @@ function loadGame(){
   try{d=JSON.parse(localStorage.getItem('aoc5save'));}catch(e){}
   if(!d||(!d.cellOwner&&!d.provOwner))return false;
   G=d;
+  genApply(G,G.gm);delete G.gm;
+  for(const k in G.emp){const m=G.emp[k];m.gen=m.gen||{};m.glv=m.glv||{};m.gno=m.gno||0;}   // a save from before v12.0
   if(!G.cellOwner&&G.provOwner){ // migrate a pre-cell save: paint each province's cells with its owner
     G.cellOwner={};
     for(const cid in MAPD5.cells)G.cellOwner[cid]='neutral';
     for(const pid in MAPD5.provs){const o=G.provOwner[pid]||'neutral';provOf(pid).cells.forEach(c=>{G.cellOwner[c]=o;});}
     delete G.provOwner;
   }
-  G.animQ=[];G.selArmy=null;G.selCity=null;G.selSea=null;G.selCol=null;G.selFight=null;G.targeting=false;G.seaTargeting=false;G.marchInfo=null;G.send={};G.sendSplit=false;G.forced=false;
+  G.animQ=[];G.selArmy=null;G.selCity=null;G.selSea=null;G.selCol=null;G.selFight=null;G.targeting=false;G.seaTargeting=false;G.marchInfo=null;G.send={};G.sendGen=undefined;G.sendSplit=false;G.forced=false;
   // pass 5a: a pre-mesh save keeps its fleets. Each of the 9 old sea zones drops onto the
   // sea cell nearest its old marker, so a game in progress survives the change.
   if(!G.navy){
@@ -9837,7 +10170,7 @@ function importSave(){
   msg.textContent='Reading…';
   readSaveCode(txt).then(d=>{
     if(!d||(!d.cellOwner&&!d.provOwner))throw 0;
-    localStorage.setItem('aoc5save',JSON.stringify(d));
+    localStorage.setItem('aoc5save',saveText(d));
     msg.textContent='';
     loadGame();
   }).catch(()=>{msg.textContent='That code could not be read (v4 codes do not work in v5).';});
@@ -10565,6 +10898,9 @@ function updateMap(){
       P+='<rect x="'+(c.x+11*s)+'" y="'+(c.y-6*s)+'" width="'+(24*s)+'" height="'+(14*s)+'" rx="'+(3.5*s)+'" fill="'+col+'" stroke="#241d17" stroke-width="'+(0.9*s)+'"/>';
       P+='<text x="'+(c.x+23*s)+'" y="'+(c.y+4.5*s)+'" font-size="'+(9.5*s)+'" font-weight="bold" fill="#fff" text-anchor="middle" style="paint-order:stroke;stroke:#241d17;stroke-width:'+(1.8*s)+'px">'+tot+'</text>';
     }
+    // v12.0: a gold star over an army led by a general. Yours, or theirs once your riders see them.
+    if(a.u[GEN]&&(!fog||(it.isCol?scoutSeesColumn(cid,G.player):scoutSeesCell(cid,G.player))))
+      P+='<text class="genstar" x="'+c.x+'" y="'+(c.y-17*s)+'" font-size="'+(13*s)+'" text-anchor="middle" fill="#ffd34d" style="paint-order:stroke;stroke:#241d17;stroke-width:'+(2.4*s)+'px">&#9733;</text>';
     if(it.isCol){                                  // a column reads as moving, not as a garrison
       P+='<path d="M'+(c.x-13*s)+' '+(c.y+15*s)+' L'+(c.x+13*s)+' '+(c.y+15*s)+'" stroke="'+col+
           '" stroke-width="'+(2.2*s)+'" stroke-linecap="round" stroke-dasharray="'+(3*s)+' '+(2.5*s)+'" opacity="0.9"/>';
@@ -10998,7 +11334,7 @@ function renderAll(){updateMap();paintRoads();renderHdr();paintLog();paintOutcom
 function showTech(){
   const e=G.emp[G.player];
   const left=researchesLeft();
-  let h='<div class="meta" style="margin-bottom:8px">You may complete <b>'+RESEARCH_PER_TURN+' researches a day</b> &mdash; <b style="color:'+(left?'var(--gold)':'var(--danger)')+'">'+left+' left today</b>. Effects apply empire-wide and show in battle odds.</div>';
+  let h='<div class="meta" style="margin-bottom:8px">You may complete <b>'+RESEARCH_PER_TURN+' researches a day</b> &mdash; <b style="color:'+(left?'var(--gold)':'var(--danger)')+'">'+left+' left today</b>. Units and generals share them. Everything shows in battle odds.</div>';
   TKEYS.forEach(tr=>{
     const T=TECH[tr];
     const lv=e.tech[tr]||0;
@@ -11013,6 +11349,8 @@ function showTech(){
     if(next)h+='<button '+(e.gold<next.c||left<=0?'disabled':'class="primary"')+' onclick="doResearch(\''+tr+'\')">'+next.c+'g</button>';
     h+='</div>';
   });
+  h+='<div class="bsec">Generals</div><div class="meta">Upgrades stay with your crown, so a general you hire later starts at the level you reached.</div>';
+  GENK.forEach(g=>{h+=genUpRow(g);});
   showModal('Tech tree &mdash; '+e.gold+' gold',h,[['Close',closeModal,'primary']]);
 }
 
@@ -11026,6 +11364,69 @@ function doResearch(tr){
     showTech();
   }
 }
+
+// ==================== v12.0: GENERALS ====================
+function genLedBy(g){
+  return '<div class="meta" style="color:var(--gold)">&#9733; <b>'+genName(G.player,g)+'</b>, '+GENERALS[g].name+' &middot; '+genDoes(G.player,g)+'</div>';
+}
+// The line on an army or fleet card: who leads it, or who is waiting to.
+function genCardLine(at){
+  const f=G.navy&&G.navy[at], a=G.armies[at], g=f?(f.adm?'admiral':null):(a&&a.u[GEN]);
+  let h='';
+  if(g)h+='<div class="genRow"><span style="color:var(--gold)">&#9733; <b>'+genName(G.player,g)+'</b><br><span style="color:var(--muted)">'+
+          GENERALS[g].name+' &middot; '+genDoes(G.player,g)+'</span></span><button onclick="uiGenHome(\''+at+'\')">Send home</button></div>';
+  if(!G.over)genCanJoin(G.player,at).forEach(w=>{
+    h+='<div class="genRow"><span>'+genName(G.player,w)+' is waiting<br><span style="color:var(--muted)">'+GENERALS[w].name+' &middot; '+genDoes(G.player,w)+
+       '</span></span><button class="primary" onclick="uiGenJoin(\''+w+'\',\''+at+'\')">'+(g?'Swap in':'Take command')+'</button></div>';
+  });
+  return h;
+}
+function genPips(g){const lv=genLv(G.player,g);return '<span class="pips">'+'&#9679;'.repeat(lv+1)+'&#9675;'.repeat(GEN_UP.length-lv)+'</span>';}
+function genUpRow(g){
+  const e=G.emp[G.player], lv=genLv(G.player,g), cost=GEN_UP[lv], left=researchesLeft();
+  let h='<div class="trow">'+artSvg(GENERALS[g].icon,34,'#c9a227')+'<div class="tinfo"><div class="tname">'+GENERALS[g].name+' '+genPips(g)+'</div>'+
+        '<div class="tdesc">'+genDoes(G.player,g)+'</div>'+
+        (cost?'<div class="tnext">Next: '+genDoes(G.player,g,lv+1)+'</div>':'<div class="tnext" style="color:#7ec97e">Mastered</div>')+'</div>';
+  if(cost)h+='<button '+(e.gold<cost||left<=0?'disabled':'class="primary"')+' onclick="uiGenUp(\''+g+'\')">'+cost+'g</button>';
+  return h+'</div>';
+}
+function showGenerals(){
+  const e=G.emp[G.player], capMine=ownerOf(EMPIRES[G.player].cap)===G.player;
+  let h='<div class="meta">One of each kind, and one to an army. '+GEN_COST+' gold and '+etaLabel(GEN_HIRE_H)+' to hire. The bonus helps only the army they are with.</div>';
+  if(!capMine)h+='<div class="meta" style="color:var(--danger)">You hire generals in your capital. Take it back first.</div>';
+  GENK.forEach(g=>{
+    const q=genRow(G.player,g), at=q&&q.h===-1?genWhere(G.player,g):null;
+    let st, btn='';
+    if(!q){
+      st='Not hired';
+      const why=!capMine?'You do not hold your capital':e.gold<GEN_COST?'Not enough gold':'';
+      btn='<button '+(why?'disabled title="'+why+'"':'class="primary"')+' onclick="uiGenHire(\''+g+'\')">Hire '+GEN_COST+'g</button>';
+    }else if(q.h>0)st='<b>'+genName(G.player,g)+'</b> &middot; free in '+etaLabel(q.h);
+    else if(q.h===0){
+      st='<b>'+genName(G.player,g)+'</b> &middot; '+(g==='admiral'?'waiting for a fleet at one of your ports':'waiting in the capital');
+      if(g!=='admiral'){
+        const cc=genSeat(G.player), cell=cc&&provOf(cc).citycell;
+        if(cell&&genCanJoin(G.player,cell).includes(g))btn='<button class="primary" onclick="closeModal();closeDrawer(true);jumpToForce(\'a\',\''+cell+'\')">Army</button>';
+      }
+    }else{
+      st='<b>'+genName(G.player,g)+'</b> &middot; '+(!at?'in the field':at[0]==='f'?'in battle':at[0]==='c'?'marching':at[0]==='n'?'at sea':at[0]==='s'?'with the fleet':'near '+provOf(CELLPROV[at[1]]).city);
+      if(at&&(at[0]==='a'||at[0]==='c'))btn='<button onclick="closeDrawer(true);jumpToForce(\''+at[0]+'\',\''+at[1]+'\')">Go</button>';
+    }
+    h+='<div class="trow">'+artSvg(GENERALS[g].icon,34,'#c9a227')+'<div class="tinfo"><div class="tname">'+GENERALS[g].name+' '+genPips(g)+'</div>'+
+       '<div class="tdesc">'+genDoes(G.player,g)+'</div><div class="tnext">'+st+'</div></div>'+btn+'</div>';
+  });
+  h+='<div class="meta">Make them stronger under Research.</div>';
+  showModal('Generals &mdash; '+Math.floor(e.gold)+' gold',h,[['Research',()=>{closeModal();showTech();},''],['Close',closeModal,'primary']]);
+}
+function genDone(r,then){
+  if(!r.ok||r.pending)return;
+  renderAll();saveGame();if(then)then();
+}
+function uiGenHire(g){genDone(doOrder({type:'genHire',g}),showGenerals);}
+function uiGenUp(g){genDone(doOrder({type:'genUp',g}),showTech);}
+function genCardAgain(at){if(G.navy&&G.navy[at])openSeaPanel(at);else renderBar();}
+function uiGenJoin(g,at){genDone(doOrder({type:'genJoin',g,at}),()=>genCardAgain(at));}
+function uiGenHome(at){genDone(doOrder({type:'genHome',at}),()=>genCardAgain(at));}
 
 function showUnitCards(){
   let h='';
@@ -11140,7 +11541,7 @@ function armyClick(cid,kind){
   }
   _warAsked=0;
   G.marchInfo=null;G.seaTargeting=false;G.selSea=null;G.selCity=null;
-  if(G.selArmy!==cid){G.send={};G.forced=false;G.sendSplit=false;}
+  if(G.selArmy!==cid){G.send={};G.sendGen=undefined;G.forced=false;G.sendSplit=false;}
   G.selArmy=cid;
   const mine=G.armies[cid]&&G.armies[cid].e===G.player;
   // v5.6m: selecting an army no longer arms it. Nabeel chose the full CoN flow, so you press
@@ -11160,7 +11561,7 @@ function cityClick(pid){
   if(G.targeting&&G.selArmy&&G.marchInfo){cellClick(cc);return;}
   G.targeting=false;G.marchInfo=null;G.seaTargeting=false;G.selSea=null;
   const gar=G.armies[cc];
-  if(G.selCity!==pid){G.send={};G.forced=false;G.sendSplit=false;}
+  if(G.selCity!==pid){G.send={};G.sendGen=undefined;G.forced=false;G.sendSplit=false;}
   G.selArmy=(gar&&gar.e===G.player)?cc:null;
   G.selCity=pid;
   // v5.6m: same rule as armyClick. Selecting never arms; Move or Attack does.
@@ -11203,7 +11604,7 @@ function cellClick(cid){
       if(!fullPathTo(G.selArmy,cid,G.player)){
         // v7.5: this used to say "put troops to sea from a coastal city" while the army was
         // standing IN a coastal city, with no way to act on the advice. Offer the crossing.
-        const want={};UKEYS.forEach(t=>{want[t]=Math.max(0,Math.min((G.send&&G.send[t])||0,a.u[t]||0));});
+        const want=sendWant(a);
         const force=cnt(want)?want:a.u;
         const plan=planCrossing(G.selArmy,cid,G.player);
         if(plan){
@@ -11252,8 +11653,7 @@ function cellClick(cid){
   const from=G.selArmy;
   const army=G.armies[from];
   if(!army){G.targeting=false;G.marchInfo=null;G.selArmy=null;renderAll();return;}   // selected army no longer exists
-  const want={};
-  UKEYS.forEach(t=>{want[t]=Math.max(0,Math.min((G.send&&G.send[t])||0,army.u[t]||0));});
+  const want=sendWant(army);
   if(cnt(want)===0){G.targeting=false;G.marchInfo=null;renderAll();return;}
   const tg=G.marchInfo.targets[cid];
   let def=G.armies[cid];
@@ -11292,7 +11692,7 @@ function cellClick(cid){
     const col=G.col&&G.col[cid];
     if(!col){toast('That column has already halted.');G.targeting=false;G.marchInfo=null;renderAll();return;}
     def=col;
-    const force={};for(const t in want)if(want[t])force[t]=want[t];
+    const force=withGen(from,want);for(const t in force)if(!force[t])delete force[t];
     const p=oddsOfIntercept(force,cid,G.player,from);
     showModal('Strike the column?',
       battleCard(force,G.player,def.u,def.e)+
@@ -11303,7 +11703,7 @@ function cellClick(cid){
     return;
   }
   if(def&&def.e!==G.player&&!allied(G.player,def.e)){
-    const force={};for(const t in want)if(want[t])force[t]=want[t];
+    const force=withGen(from,want);for(const t in force)if(!force[t])delete force[t];
     const fc=battleForecast(force,cid,G.player,from,forced), plan=marchPlan(from,cid,force,G.player,forced);
     const cell=cellOf(cid);
     const nm=cell.city?provOf(cell.p).city:'the enemy army';
@@ -11332,7 +11732,7 @@ function cellClick(cid){
 function doIntercept(from,cid,want){
   if(NET.on){
     const r=doOrder({type:'intercept',from,id:cid,want});
-    G.targeting=false;G.marchInfo=null;G.send={};G.sendSplit=false;
+    G.targeting=false;G.marchInfo=null;G.send={};G.sendGen=undefined;G.sendSplit=false;
     return;
   }
   const army=G.armies[from];
@@ -11342,7 +11742,7 @@ function doIntercept(from,cid,want){
   const dmap=G._takenD;
   if(!cnt(force)){G.targeting=false;G.marchInfo=null;renderAll();return;}
   const rep=intercept5(from,cid,force,G.player,{dmap});
-  G.targeting=false;G.marchInfo=null;G.send={};G.sendSplit=false;
+  G.targeting=false;G.marchInfo=null;G.send={};G.sendGen=undefined;G.sendSplit=false;
   G.selArmy=(G.armies[from]&&G.armies[from].e===G.player)?from:null;
   playAnims(()=>{
     renderAll();
@@ -11364,7 +11764,7 @@ function doIntercept(from,cid,want){
 function uiCross(from,dest,want){
   if(NET.on){doOrder({type:'cross',from,to:dest,want});G.targeting=false;G.marchInfo=null;return;}
   const r=orderCrossing(from,dest,want,G.player);
-  G.targeting=false;G.marchInfo=null;G.send={};G.sendSplit=false;
+  G.targeting=false;G.marchInfo=null;G.send={};G.sendGen=undefined;G.sendSplit=false;
   if(!r){toast('They cannot reach the water from here.');renderAll();return;}
   const where=provOf(cellOf(dest).p).city;
   log('Your men put to sea for <b>'+where+'</b> &mdash; they will come ashore at <b>'+placeName(r.plan.cell)+'</b>.','');
@@ -11377,7 +11777,7 @@ function uiCross(from,dest,want){
 function cellClickSea(cid){
   const a=G.armies[G.selArmy];
   if(!a)return;
-  const want={};UKEYS.forEach(t=>{want[t]=Math.max(0,Math.min((G.send&&G.send[t])||0,a.u[t]||0));});
+  const want=sendWant(a);
   const force=cnt(want)?want:a.u;
   const plan=planCrossing(G.selArmy,cid,G.player);
   if(!plan){toast('No sea route there.');return;}
@@ -11401,7 +11801,7 @@ function doMarch(from,cid,want,forced){
     // back a moment later and the map redraws itself; there is nothing sensible to open until it
     // does, so the column panel is only opened for a game running on this device.
     const r=doOrder({type:isHostileCell(cid)?'attack':'march',from,to:cid,want,forced:!!forced});
-    G.forced=false;G.targeting=false;G.marchInfo=null;G.send={};G.sendSplit=false;
+    G.forced=false;G.targeting=false;G.marchInfo=null;G.send={};G.sendGen=undefined;G.sendSplit=false;
     if(!r.ok){renderAll();return;}
     if(r.pending){renderAll();return;}
     const id=r.column;
@@ -11418,7 +11818,7 @@ function doMarch(from,cid,want,forced){
   G.selArmy=(r&&(r.type==='intercept'||(r.type==='battle'&&!r.rep.win)))
     ?(G.armies[from]?from:null)
     :(G.armies[cid]&&G.armies[cid].e===G.player?cid:null);
-  G.send={};G.sendSplit=false;
+  G.send={};G.sendGen=undefined;G.sendSplit=false;
   playAnims(()=>{
     renderAll();
     if(r&&r.type==='intercept'){
@@ -11466,6 +11866,7 @@ function openFightPanel(id){
     const mine=iAmAtt?f.att.u:(def?def.u:{});
     h+='<div class="meta">You have <b>'+cnt(mine)+'</b> in the line and have lost <b>'+myLost+'</b> so far.</div>';
     h+='<div class="meta">You have cut down <b>'+theirLost+'</b> of theirs.</div>';
+    if(mine[GEN])h+=genLedBy(mine[GEN]);
     h+='<div class="meta" style="color:var(--gold)">&#9873; Any column that reaches this province before the fighting ends will join in. March them now.</div>';
     h+='<div class="meta" style="color:var(--gold)">&#10148; Archers standing within range can help too. Select them, press Loose and tap this battle.</div>';
   }else{
@@ -11498,6 +11899,7 @@ function openColumnPanel(id){
     const dest=provOf(CELLPROV[c.ord]);
     const left=columnEta(c);
     h+='<div class="meta">'+armyStr(c.u)+'</div>';
+    if(c.u[GEN])h+=genLedBy(c.u[GEN]);
     h+='<div class="meta">&#10084; Health <b>'+armyCondition(c)+'%</b>'+(c.fm?' &middot; <b>forced march</b>, losing '+Math.round(FORCED_TOLL*100)+'% an hour':'')+'</div>';
     h+='<div class="meta">Making for <b>'+(dest?dest.city:'?')+'</b>'+
        (left!==null?' &mdash; about '+etaLabel(left):'')+'</div>';
@@ -11912,6 +12314,8 @@ function openCityPanel(pid){
         h+='<div class="meta">&#9876; In training: '+tq.length+' unit'+(tq.length>1?'s':'')+' &mdash; next in '+etaLabel(soonest*DAY_H)+'.</div>';
       }
     }
+    if(mine&&!G.over&&pid===EMPIRES[G.player].cap)
+      h+='<button style="width:100%;margin-top:6px" onclick="showGenerals()">&#9733; Generals</button>';
     if(mine&&!G.over){
       h+='<div class="meta">'+(isPort(pid)?'&#9875; <b>Port city</b> &mdash; build galleys from the Recruit tab.':'Inland city &mdash; no harbour.')+'</div>';
     }
@@ -12204,6 +12608,7 @@ function renderBar(){
   const rng=armyRange(G.player,a.u);
   if(rng)h+='<div class="meta">&#10148; Archers reach <b>'+rng+'</b> stretch'+(rng>1?'es':'')+
             (a.lc>0?' &middot; gathering arrows, ready in '+etaLabel(a.lc):' &middot; ready to loose')+'</div>';
+  h+=genCardLine(G.selArmy);
   if(over)h+='<div class="meta" style="color:var(--danger)">&#9888; '+over+' over the stack limit of '+lim+
              '. They fight at '+Math.round(STACK_OVER_EFF*100)+'%'+(lim===STACK_LIMIT?' and the march is ':', and marching out as one army it would be ')+
              Math.round((stackSlow(tot,STACK_LIMIT,STACK_SLOW_PER)-1)*100)+'% slower. Split the army to lose the penalty.</div>';
@@ -12282,7 +12687,7 @@ function uiPutToSea(){
   if(!a)return;
   const nodes=provSeaNodes(cellOf(cid).p).filter(n=>{const o=navyAt(n);return !o||o.e===G.player;});
   if(!nodes.length){toast('No open water off this coast.');return;}
-  const want={};UKEYS.forEach(t=>{want[t]=Math.max(0,Math.min((G.send&&G.send[t])||0,a.u[t]||0));});
+  const want=sendWant(a);
   if(!cnt(want)){toast('Choose at least one unit to send.');return;}
   const go=sid=>{
     const v=embarkTroops(cid,sid,want);
@@ -12348,6 +12753,13 @@ function drawSplit(){
   });
   const sending=cnt(G.send), tot=cnt(a.u);
   const none=sending<=0;
+  if(a.u[GEN]){
+    const goes=!!genGoes(G.selArmy,sendWant(a)), all=sending>=tot;
+    h+='<div class="spRow"><div class="genIc">'+artSvg(GENERALS[a.u[GEN]].icon,26,'#c9a227')+'</div>'+
+       '<div class="spMid"><div class="spNm">'+genName(G.player,a.u[GEN])+' '+(goes?'marches with them':'stays here')+'</div>'+
+       '<div class="spNote" style="text-align:left">'+GENERALS[a.u[GEN]].name+(all?'. The whole army is going.':none?'':'')+'</div></div>'+
+       '<button class="genSw" onclick="setSplitGen('+!goes+')" '+(all||none?'disabled':'')+'>'+(goes?'Leave':'Send')+'</button></div>';
+  }
   h+='<div class="spAct">'+
      abtn('&#187;','Move',"splitGo('move')",none,'March the chosen troops',none?'':'go')+
      abtn('&#9876;','Attack',"splitGo('attack')",none,'Send the chosen troops in',none?'':'hit')+
@@ -12361,6 +12773,15 @@ function drawSplit(){
 // v7.7: the flag that tells renderBar to stop topping the send up. It is set by the player's own
 // hand and by nothing else, so an arrival can never quietly undo a split, and a split can never
 // quietly strand a new arrival.
+// What is chosen to go, and whether the general goes too. G.sendGen is undefined until the player
+// says: then the rules decide, and he rides with the larger part.
+function sendWant(a){
+  const want={};
+  UKEYS.forEach(t=>{want[t]=Math.max(0,Math.min((G.send&&G.send[t])||0,a.u[t]||0));});
+  if(G.sendGen!==undefined)want[GEN]=G.sendGen;
+  return want;
+}
+function setSplitGen(go){G.sendGen=go;drawSplit();}
 function markSendSplit(){
   const a=G.armies[G.selArmy];
   G.sendSplit=!!(a&&cnt(G.send)<cnt(a.u));
@@ -12384,6 +12805,7 @@ function showArmyInfo(){
     '<div class="meta"><b>&#10084; Health</b> &mdash; how much fight is left in them, and how hard they hit. At 80% health they do 80% of their damage, and they die sooner. Wounds heal by the hour, fastest inside your own cities.</div>'+
     '<div class="meta"><b>&#187; Move</b> &mdash; tap anywhere you can reach and the column sets off. Foot cross a province in 6 hours, 3.6 on a road; horse in 3.</div>'+
     '<div class="meta"><b>&#9876; Strength</b> &mdash; an estimate of what this stack hits for, counting damage, armour and your research.</div>'+
+    '<div class="meta"><b>&#9733; General</b> &mdash; who leads this army and what they add. Tap your capital, then Generals, to hire one.</div>'+
     '<div class="meta"><b>&#127983; Walls</b> &mdash; the defence the city adds while the garrison holds it.</div>'+
     '<div class="meta" style="margin-top:8px">Press <b>Move</b> or <b>Attack</b> first, then tap where. <b>Split</b> divides the stack so only part of it goes.</div>'+
     '<div class="meta"><b>More &rarr; Route</b> is for when the short way is the wrong way: tap each stop in turn and they march through them in order.</div>',
@@ -12472,14 +12894,13 @@ function routeGo(){
   const from=G.selArmy, a=G.armies[from];
   const stops=(G.route||[]).slice();
   if(!a||!stops.length){toast('Tap where you want them to go first.');return;}
-  const want={};
-  UKEYS.forEach(t=>{want[t]=Math.max(0,Math.min((G.send&&G.send[t])||0,a.u[t]||0));});
+  const want=sendWant(a);
   if(!cnt(want)){toast('Choose at least one unit to send.');return;}
   delete a.ord; delete a.siege;
   const h=forcedRoute(from,stops,want);
   const r=doOrder({type:'march',from,to:stops[0],want,wp:stops.slice(1),forced:!!G.forced});
   G.forced=false;
-  G.route=[];G.mode=null;G.targeting=false;G.marchInfo=null;G.send={};G.sendSplit=false;
+  G.route=[];G.mode=null;G.targeting=false;G.marchInfo=null;G.send={};G.sendGen=undefined;G.sendSplit=false;
   if(!r.ok||r.pending){renderAll();return;}
   const id=r.column;
   G.selArmy=G.armies[from]?from:null; G.selCol=id;
@@ -12506,7 +12927,7 @@ function renderModeBar(){
     const a=G.armies[G.selArmy];
     let h=null;
     if(a&&stops.length){
-      const want={};UKEYS.forEach(t=>{want[t]=Math.max(0,Math.min((G.send&&G.send[t])||0,a.u[t]||0));});
+      const want=sendWant(a);
       h=forcedRoute(G.selArmy,stops,cnt(want)?want:a.u);
     }
     const txt=stops.length
@@ -12723,7 +13144,7 @@ function doSiege(from,cid,want){
   if(G.armies[from])delete G.armies[from].ord;
   if(NET.on){doOrder({type:'siege',from,to:cid,want});G.targeting=false;G.marchInfo=null;return;}
   const ok=layStartSiege(from,cid,want,G.player);
-  G.targeting=false;G.marchInfo=null;G.send={};G.sendSplit=false;
+  G.targeting=false;G.marchInfo=null;G.send={};G.sendGen=undefined;G.sendSplit=false;
   playAnims(()=>{
     // reselect the besieging army (it's now on the cell adjacent to the city)
     let where=null;for(const c in G.armies){if(G.armies[c].e===G.player&&G.armies[c].siege===cid){where=c;break;}}
@@ -12920,6 +13341,7 @@ function openSeaPanel(sid){
     const sh=fleetShips(f);
     SHIPK.forEach(t=>{if(sh[t])h+='<tr><td>'+uicon('ship')+shipDef(t).name+'</td><td>'+sh[t]+'</td></tr>';});
     h+='</table>';
+    h+=genCardLine(sid);
     // v10.7: ships against the fleet limit
     const fOver=Math.max(0,f.n-FLEET_LIMIT);
     h+='<div class="meta"'+(fOver?' style="color:var(--danger)"':'')+'>Ships <b>'+f.n+' / '+FLEET_LIMIT+'</b>'+
@@ -12950,6 +13372,7 @@ h+='<div class="meta">Sail left: <b>'+(Math.round(fleetRange(f)*10)/10)+'</b> of
       h+='<table class="utable">';
       UKEYS.forEach(t=>{if(f.load[t])h+='<tr><td>'+uicon(t)+UNITS[t].name+'</td><td>'+f.load[t]+'</td></tr>';});
       h+='</table>';
+      if(f.load[GEN])h+=genLedBy(f.load[GEN]);
     }
     if(!G.over){
       // ---- v9.6: the guns ----------------------------------------------------------------
@@ -13670,7 +14093,7 @@ function netAdopt(state){
   // does not shut every three seconds.
   const keep = G ? {selArmy: G.selArmy, selCity: G.selCity, selSea: G.selSea, selCol: G.selCol,
                     selFight: G.selFight, mode: G.mode, targeting: G.targeting,
-                    marchInfo: G.marchInfo, send: G.send, sendSplit: G.sendSplit,
+                    marchInfo: G.marchInfo, send: G.send, sendSplit: G.sendSplit, sendGen: G.sendGen,
                     forced: G.forced, moreOpen: G.moreOpen, cityTab: G.cityTab,
                     recDom: G.recDom, recSub: G.recSub, route: G.route,
                     _outcomeShown: G._outcomeShown} : {};
@@ -13728,6 +14151,9 @@ async function netRefresh(){
 // world comes out. Either way the answer is the same shape, so nothing that calls it has to know
 // which kind of game it is in.
 function doOrder(o){
+  // v12.0: every order that sends men says whether the general goes. As plain true or false, because
+  // the mark inside the force itself does not survive the trip to a server.
+  if(o.want && o.gen === undefined && o.want[GEN] !== undefined) o.gen = !!o.want[GEN];
   if(!NET.on){
     const r = applyOrder(G.player, o);
     if(!r.ok && r.why) toast(r.why);
