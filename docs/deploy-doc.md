@@ -74,6 +74,30 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v12.3** — COMPUTER CROWNS TRAIN TOP UNITS. Picked by Nabeel on a card, 29 Dec 2026.
+
+- **The cause.** Nothing forbade it. A crown thinks every six hours and spends what it has, so it never held the 80 to 120
+  gold (and more in reserve) that a second building level costs. In v12.2 most games ended with no top unit anywhere.
+- **What they do now** (`aiTopUnits`, `aiTopStep`, `aiTopChoices` in `rules.js`). From 40% of the winning cities (12 of 30) a
+  crown works towards ONE arm, the one its character likes best: building, middle unit, second level, top unit. It books the
+  gold a turn ahead, then a third of its recruits are that unit. They use `startBuild` and `startResearch`, so they pay, wait
+  and share the two research places like a player. Every difficulty.
+- **From 60% (18 of 30) it goes back to numbers.** Without that, games ran 42 days (40 worlds).
+- **`aiResearch` no longer buys top units.** A second Barracks level opens three at once and it bought them all.
+- **ONE BOOKING AT A TIME.** `reserve` used to ADD every booking. A top unit on top of an annexation asked for about 300 gold
+  before one man was hired, and there is always another city to annex, so it never ended. That lost 14 games to 25.
+- **Dials** in `data.js`: `AI_TOP_MIN`, `AI_TOP_END`, `AI_TOP_SHARE`.
+- **Measured against v12.2, same seeds.** Normal, 40 worlds: median 37 days against 31. Hard, 24: 35 against 28. Easy, 12: 49
+  against 51. A top unit appears in every Normal game, first on about day 15; about 58% of crowns field one by day 30.
+  Twenty tier 2 men attacking a crown's field army on open ground: win 56%, was 65%. Ten: 19%, was 31%. Cities: no change.
+- **New crowns against v12.2 crowns in the same world** (`v123-ab.mjs`, 64 games): 30 wins to 34. So they are NOT better at
+  beating each other, they are harder for a player to beat army for army.
+- **TRIED AND WORSE, do not repeat without measuring:** starting on day one (6 wins to 18), several arms at once, only
+  Swords, counting expensive men as more than one in the AI's own sums.
+- **Seen, not fixed:** 25 to 45% of a crown's men stand idle in home cities with no enemy they can reach by land.
+- Tests: `v123-top.mjs`, `v123-ab.mjs`. `v122-research.mjs` now looks at day 20, not 18, for the slowest crown.
+- The older browser tests open `/home/claude/age-of-crowns/aoc-v6.html`: link that path to the source folder first.
+
 **v12.2** — UNIT RESEARCH. Nabeel's answers on six cards, 29 Dec 2026.
 
 - **His rulings.** Every unit has its own research: it unlocks the unit, then upgrades it. A city still needs the right
@@ -438,6 +462,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v12.3 | **Computer crowns train top units.** From 12 cities they save for one arm, build and research it by the player's rules, and field it | Nabeel's pick, 29 Dec |
 | v12.2 | **Unit research.** Every unit is unlocked by its own research and then upgraded. It takes time, two at once. The four group branches are gone | Nabeel's answers, 29 Dec |
 | v12.1 | **Swords attacks, Spears defends.** The game says when each of the two generals is best. No number changed | Nabeel's answer, 28 Dec |
 | v12.0 | **Generals.** Seven types hired in the capital, each upgraded by research from 5% to 15%, one to an army. Computer crowns use them on Hard | Nabeel's answers, 24 and 25 Dec |
