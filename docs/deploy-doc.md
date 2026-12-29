@@ -74,6 +74,18 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v12.1** — SWORDS ATTACKS, SPEARS DEFENDS. Nabeel's answer on a card, 28 Dec 2026.
+
+- Words only. The Generals list and the Research screen now say **Best when you attack** for the Swords General and
+  **Best when you are attacked** for the Spears General (`best` in `GENERALS`). The help says why. No number changed.
+- **Why:** v12.0 was measured on attacks only, and Swords looked far stronger. The two are opposites. An attacker has
+  a short battle to beat every defender, so extra damage decides it. A defender only has to last.
+- **Measured at 5/10/15%, 44 close fights on open ground** where the attack wins 51% with no general. Attacking:
+  Swords 89/99/100, Spears 53/56/58. Defending: Spears 81/96/100, Swords 53/56/59. A city with one wall is the same.
+- He first picked giving each half of the other's bonus, then changed to this. It measured: attack 90/99/100 and
+  76/91/97, defence 82/97/100 and 69/85/94. Cutting Swords to 2/4/6% was the third choice.
+- Test: `tools/v121-balance.mjs [town]`. It fails if the battles stop matching the words on screen.
+
 **v12.0** — GENERALS. Nabeel's answers on cards, 24 and 25 Dec 2026.
 
 - **His rulings.** One type per arm plus the navy: Spears, Swords, Bows, Crossbows, Horse, Siege, Admiral. One of
@@ -94,7 +106,8 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
   biggest army directly. Nobody else can do that.
 - **Measured, win chance with no general, then 5/10/15%.** 18 v 10 foot: 13, Swords 73/99/100, Spears 14/18/21.
   5 crossbows and 5 swords v 7: 50, Crossbows 57/62/67, Swords 79/96/100. 4 catapults and 6 swords at a walled town
-  v 9: 39, Siege 61/80/91, Swords 79/96/100. **Swords is the strongest by far**, because every round counts it.
+  v 9: 39, Siege 61/80/91, Swords 79/96/100. (Attacks only. This read as
+  "Swords is the strongest by far" until v12.1 measured defence too.)
 - Whole Hard games, 12 worlds each way: median 26 days with generals, 30 without. All finished, nobody went missing.
   Normal games are identical to v11.9 (5 worlds, same seeds).
 - Tests: `tools/v120-generals.mjs`, `tools/v120-generals-ui.js` (phone and laptop), `tools/v120-games.mjs`.
@@ -402,6 +415,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v12.1 | **Swords attacks, Spears defends.** The game says when each of the two generals is best. No number changed | Nabeel's answer, 28 Dec |
 | v12.0 | **Generals.** Seven types hired in the capital, each upgraded by research from 5% to 15%, one to an army. Computer crowns use them on Hard | Nabeel's answers, 24 and 25 Dec |
 | v11.9 | **Alliances.** Open borders, archers help, allies join when one is attacked, and the win is shared. One ally each, no limit between players online | Nabeel's answers, 23 Dec |
 | v11.8 | **The help tells the truth about grain.** Running out never hurt an army, and the game no longer says it does | Nabeel's answer, 23 Dec |
