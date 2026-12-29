@@ -74,6 +74,29 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v12.2** — UNIT RESEARCH. Nabeel's answers on six cards, 29 Dec 2026.
+
+- **His rulings.** Every unit has its own research: it unlocks the unit, then upgrades it. A city still needs the right
+  building. Everyone starts with the basic units except siege. Research takes time, two at once, half a day to two days,
+  and ships and generals share those two. Computer crowns follow the same rules on every difficulty. In a game already
+  running, whatever your cities can train counts as researched and keeps the strength already bought.
+- **It replaced** Blades, Fletching, Horsemanship and Siegecraft, and the two researches a day. Seamanship stays.
+- **Claude's picks, easy to change** (`UNLOCK`, `UP_COST`, `UP_HRS`, `SEA_HRS`, `GEN_UP_HRS` in `data.js`): the prices and
+  hours; a top unit needs the middle one of its arm first (`unlockNeeds`); three upgrades of +10% damage each; stopping
+  gives half the gold back; Outriders ride with the Light Horse upgrades and have no research of their own.
+- **The old extras moved to single units.** Range 2 needs that bow fully upgraded. Faster riding needs that horse unit fully
+  upgraded. The bonus against a capital comes from the best siege unit in the army, so it now needs siege units there.
+- **How it is stored.** `emp.ur` unit -> 0 locked, 1 unlocked, 2 to 4 upgraded, holding only what differs from day one.
+  `emp.rq` is `[{k,x,left}]`, k = u, s or g. Slot 15 of the crown row in the save. A crown WITHOUT `ur` is how
+  `migrateResearch` recognises an older world. Units a crown has soldiers of count as researched too.
+- `canRecruit` is now research AND `bldAllows`. Orders: `research {k,x}`, `researchStop {k,x}`, `genUp {g}`.
+- **Measured, whole computer games, middle length, same seeds:** Normal about 32 days against 29 in v12.1 (24 worlds), Hard 28
+  against 32 (10 worlds). The spread is wide (15 to 67 days). All finished. Saving gold for every arm made it about 40, so
+  `aiResearch` saves only for an arm its character is very keen on.
+- **NOT NEW, but it matters more now:** computer crowns never train a tier 3 unit, because they never raise a second-level
+  Barracks, Range or Stables, nor a Workshop. The same was true in v12.1 (0% in 24 worlds). A good next thing to fix.
+- Tests: `v122-research.mjs`, `v122-research-ui.js`, `v122-online.mjs`, `v122-games.mjs`.
+
 **v12.1** — SWORDS ATTACKS, SPEARS DEFENDS. Nabeel's answer on a card, 28 Dec 2026.
 
 - Words only. The Generals list and the Research screen now say **Best when you attack** for the Swords General and
@@ -415,6 +438,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v12.2 | **Unit research.** Every unit is unlocked by its own research and then upgraded. It takes time, two at once. The four group branches are gone | Nabeel's answers, 29 Dec |
 | v12.1 | **Swords attacks, Spears defends.** The game says when each of the two generals is best. No number changed | Nabeel's answer, 28 Dec |
 | v12.0 | **Generals.** Seven types hired in the capital, each upgraded by research from 5% to 15%, one to an army. Computer crowns use them on Hard | Nabeel's answers, 24 and 25 Dec |
 | v11.9 | **Alliances.** Open borders, archers help, allies join when one is attacked, and the win is shared. One ally each, no limit between players online | Nabeel's answers, 23 Dec |
