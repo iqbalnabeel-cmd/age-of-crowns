@@ -74,6 +74,19 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v12.7** — THE NEW VERSION MESSAGE. Nabeel: "Yes plz add the message", 30 Dec 2026.
+
+- **What it does.** A green "New version is ready. Tap to reload" on the start screen and the map, and a row in More. The cross
+  puts it off until the player next comes back after five minutes away.
+- **How it knows.** `build.mjs` writes `GAME_VERSION` into `<meta name="aoc-version">` in the top of the page. A running game
+  reads the top of its own address 3 seconds after opening, when the player comes back, and at most every 5 minutes.
+  **Raise `GAME_VERSION` on every build or nobody is told.** The numbers are compared, so v12.10 beats v12.9.
+- **A reload cannot lose a game** (`verReload` in `src/update.js`). It downloads the whole page first, then saves and reads the save
+  back, then reloads into the same game. In a shared world it waits for orders on the way and rejoins. Any failure means no reload.
+- **It lives in the page**, so the Android app needs no new APK. Builds before v12.7 cannot show it.
+- `src/update.js` is a new file in the build, between `net.js` and `boot.js`.
+- Test: `v127-update-ui.js`, a real web server and the real world server, on a phone and a laptop.
+
 **v12.6** — THE RED TAG. Nabeel: "when a army stack has more than required units we need a indication overhead so we know that stack needs to be split", 30 Dec 2026.
 
 - **Map only.** No rule changed. A red "3 over" tag sits above any of the player's own stacks past `stackLimitAt`: 10 in the
@@ -499,6 +512,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v12.7 | **The new version message.** A running game says when a newer one is out, and one tap reloads into the same game | Nabeel, 30 Dec |
 | v12.6 | **The red tag.** Your own stacks past the limit say by how many, above their heads on the map | Nabeel, 30 Dec |
 | v12.5 | **Iron Mine and Stone Mine.** The mine is named for what its city digs. Names only | Nabeel, 30 Dec |
 | v12.4 | **Idle men go to sea.** Computer crowns gather men with nobody to march at and land them across the water, several crossings at once, leaving 3 in each port | Nabeel, 29 Dec |
