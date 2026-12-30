@@ -74,6 +74,25 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v13.0** — TEN IN A CITY TOO. Nabeel asked why computer cities stack more than 10, then picked "Lower the city limit to 10", 30 Dec 2026.
+
+- **The limit is 10 everywhere**, for every crown. `STACK_LIMIT_CITY` is gone and `stackLimitAt` always says 10. The penalty past it is
+  unchanged and starts with the 11th man: he confirmed "more than 10 units", with no time element.
+- **Why the men piled up.** In v12.9 most piles stood in ports of crowns with nobody to march at. `aiGather` sent every spare man to
+  one port, and recruits were raised in any city however full.
+- **What computer crowns do now** (Claude's design, rules.js, "NO MORE THAN TEN IN A CITY"). `aiRoom` counts the men there, on the
+  road there and in training there. A crown trains only where there is room, and sends men to the front or to a port only as far as they
+  fit; the rest stand in the country beside it. `aiSpill` runs last each turn and marches out whoever is still over. A siege camp that
+  would have been a full city of ours goes to another side of the walls.
+- **They can still pass 10 for a few hours**, when several columns reach one city together. They march out at the next think, 6 hours later.
+  Siege camps in the field can still be bigger than 10, as before.
+- **Measured**, 48 worlds of AI against AI, v12.9 then v13.0: city garrisons over 10 went from 2.5% to 0.6% of samples, over 20 from 0.74% to
+  0.11%, largest 171 to 102. Median game 31 then 34 days. Song won 25 then 23. All games finished.
+- **New crowns against old ones under the same limit** (`v130-ab.mjs`, 64 games): 35 to 29, which is no clear difference.
+- Two old tests moved to another seed, with a note in each: `v106-seats` (France is now conquered while it idles in that world) and
+  `v122-research` (one crown has no research by day 20: 6 of 187 crowns, 3 of 190 on v12.9).
+- Tests: `v130-limit.mjs` (rules) and `v130-cities.mjs` (whole games, also takes another rules.mjs to compare).
+
 **v12.9** — SEPARATE STACKS IN A BATTLE. Nabeel: two stacks at one enemy "should not merge until stack limit", 30 Dec 2026.
 
 - **The rule** (`stackIn`). A column that joins a battle falls in with the first stack on its side that has room for all of it.
@@ -545,6 +564,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v13.0 | **Ten in a city too.** The stack limit is 10 in cities as well, and computer crowns stop piling men up in theirs | Nabeel, 30 Dec |
 | v12.9 | **Separate stacks in a battle.** Two of a crown's armies in one battle, attacking or defending, fight side by side at full strength, and merge only when they fit the limit | Nabeel, 30 Dec |
 | v12.8 | **Both sides of a battle.** In your own battle both armies show every unit type and number, on the map and in the panel | Nabeel, 30 Dec |
 | v12.7 | **The new version message.** A running game says when a newer one is out, and one tap reloads into the same game | Nabeel, 30 Dec |
