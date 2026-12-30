@@ -74,6 +74,24 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v13.1** — THE DRAWN MAP. Nabeel asked how to improve the image quality, then picked "The map" out of four ideas, 30 Dec 2026.
+
+- **Drawing only.** `MAPD5` and `RIVERS` are read and never written; `server/rules.mjs` differs from v13.0 by the version line alone. So this is not
+  the "sharper coastlines" he dropped on 21 Nov, which would have re-carved the cells and broken saves.
+- **How** (ui.js, "THE DRAWN MAP"). `buildMapArt` bends every side of every cell a little, once, and both neighbours use the same bend. Sides near a
+  city or a cell's centre stay straight. Use `cellArt(cid)` wherever a cell is DRAWN and `MAPD5.cells[cid].d` wherever one is measured.
+- **Rivers** curve between their own points (`riverPts`) and never swing past a cell's centre, so the 96 crossings on screen are still the 96 in the rules.
+- **Ground** (`GROUNDART`, `groundArt`): trees, hills, dunes, reeds and grass are one path per colour per cell; mountains are sorted together. They keep
+  clear of names, cities and rivers. Hidden past `FARMAP_S` map units a pixel, which on his phone is the whole-world view.
+- **Shallow water is two SOLID strokes.** The first try used see-through ones and they were most of the cost of a frame. Do not add opacity to `#gShoal`.
+- **The laptop blur.** `will-change:transform` on `#map` plus the tilt left the map soft at one dot per pixel. It is now on only while the map moves, for
+  screens with a mouse at 100% scaling. Everything else keeps it all the time, because the smooth pinch (v11.0) needs it.
+- **Speed**, phone screen, against v13.0: pinch at 6x slowdown 16.8ms a frame against 16.5; a pan or zoom settles in about the same time at 4x; drawing the
+  map once when a game opens takes roughly 0.2 to 0.3s at 4x against 0.1s.
+- Pale seams between a few cells (one near Lyon) were there before; they are now land colour instead of sea.
+- Next in the queue, not asked for yet: cities as small towns, redrawn soldiers. Samples in the repo, `docs/image-quality`.
+- Test: `tools/v131-map-ui.js` (also takes another aoc-v6.html to compare speed with).
+
 **v13.0** — TEN IN A CITY TOO. Nabeel asked why computer cities stack more than 10, then picked "Lower the city limit to 10", 30 Dec 2026.
 
 - **The limit is 10 everywhere**, for every crown. `STACK_LIMIT_CITY` is gone and `stackLimitAt` always says 10. The penalty past it is
@@ -564,6 +582,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v13.1 | **The drawn map.** Shallow seas, winding rivers, real mountains and forests, finer borders, and a sharp map on laptops. Drawing only | Nabeel, 30 Dec |
 | v13.0 | **Ten in a city too.** The stack limit is 10 in cities as well, and computer crowns stop piling men up in theirs | Nabeel, 30 Dec |
 | v12.9 | **Separate stacks in a battle.** Two of a crown's armies in one battle, attacking or defending, fight side by side at full strength, and merge only when they fit the limit | Nabeel, 30 Dec |
 | v12.8 | **Both sides of a battle.** In your own battle both armies show every unit type and number, on the map and in the panel | Nabeel, 30 Dec |
@@ -1518,7 +1537,7 @@ Columns used to be `c1`,`c2`…, so a column id was **also** the id of a place. 
 - **The rivers on screen ARE the rivers in the rules.** 96 of 846 links.
 - **A road is a bridge**, and halves rough ground (`TER_ROAD_SHARE`). Inside a city only half the terrain counts (`TER_CITY_SHARE`).
 - **Terrain comes from geography, not noise** (`TERZONE`). **`oddsOf5` takes the origin cell**, or the estimate cannot know the attacker is wading a river.
-- **Terrain is hatching over a very light wash, never a flat colour**, and never on a city cell.
+- **Terrain is small drawings over a light wash, never a flat colour**, and kept clear of the city and the name (v13.1).
 - **The tracks on screen ARE the ways you can march.** 287 + 160. Paving draws heavy on the same track.
 - **`cellChain` walks `moveAdj`, never `CADJ`.** Raw shape-adjacency includes open water.
 
@@ -1659,7 +1678,7 @@ node art/bench.js                           # what the shaded art costs to draw
 - **The full-window city screen.** Built in v9.3.
 - **What a marketplace would trade.** Answered: the five materials, v9.4 built them and v9.5 trades them.
 - **Terrain-driven resources.** Measured and rejected; see the v9.4 section.
-- **Sharper coastlines.** He dropped it 21 Nov.
+- **Sharper coastlines by re-carving the cells.** He dropped it 21 Nov. v13.1 bends the drawn line only.
 - **The navy.** Built in v9.6.
 - **The five-tab bottom bar and the Armies list.** Built in v9.7.
 - **Resource buildings, one conquest at a time, and the host's win line.** All three built in v9.8.
