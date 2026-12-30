@@ -74,6 +74,27 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v12.9** — SEPARATE STACKS IN A BATTLE. Nabeel: two stacks at one enemy "should not merge until stack limit", 30 Dec 2026.
+
+- **The rule** (`stackIn`). A column that joins a battle falls in with the first stack on its side that has room for all of it.
+  Otherwise it is a stack of its own. 6 and 4 make 10; 9 and 10 stay two. Nabeel chose that both fight at once, and that
+  defenders get the same rule. The limit is 10, or 20 for defenders in their own city.
+- **The shape.** Attackers: `f.att` first, the rest in `f.more`. Defenders: the army on the cell first, the rest in `f.dmore`.
+  Each extra is `{e,u,d,from}`. Read them through `fightAtt(f)` and `fightDef(f)`, and count them with `fightMen(f)` and
+  `fightHeld(f)`, all in `rules.js`. The start and loss counts are for a whole side. `fightTidy` drops dead stacks and moves the next
+  one up, so while a side has anyone left its first stack is alive.
+- **The fighting.** `fightVolley` and `fightExchange` take a LIST for each side. Each stack throws its own damage under its own
+  limit, general, wounds and river. Damage to a side is shared out by the size of its stacks (Claude's pick).
+- **Afterwards** (`standApart`). Extra stacks join the first if they fit, or go back to where they set out from.
+- **Archers** shooting into a battle aim at the biggest stack of that side.
+- **The save** has two more slots at the end of a battle row, only when they are needed. Generals in them are marked `f3/1`
+  (attackers) and `f3/d0` (defenders).
+- Men who finish training during a battle still join the garrison, as before. How computer crowns choose targets is unchanged.
+- **Measured**, 48 worlds of AI against AI: median game 31 days (34.5 on v12.8), and Song won 25 instead of 17. A battle that
+  nobody joins gives exactly the same numbers as v12.8 (`v115-odds.mjs`).
+- `v119-games.mjs` reported one ally found in an allied city on v12.8, so that check can fail without this build.
+- Tests: `v129-stacks.mjs`, and extra stacks on both sides in `v128-battle-ui.js`.
+
 **v12.8** — BOTH SIDES OF A BATTLE. Nabeel: "When in direct battle units should be visible on both sides", 30 Dec 2026.
 
 - **Display only.** No battle rule changed. In a battle the player is in, both armies show by unit type and number, on the map
@@ -524,6 +545,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v12.9 | **Separate stacks in a battle.** Two of a crown's armies in one battle, attacking or defending, fight side by side at full strength, and merge only when they fit the limit | Nabeel, 30 Dec |
 | v12.8 | **Both sides of a battle.** In your own battle both armies show every unit type and number, on the map and in the panel | Nabeel, 30 Dec |
 | v12.7 | **The new version message.** A running game says when a newer one is out, and one tap reloads into the same game | Nabeel, 30 Dec |
 | v12.6 | **The red tag.** Your own stacks past the limit say by how many, above their heads on the map | Nabeel, 30 Dec |
