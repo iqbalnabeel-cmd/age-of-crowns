@@ -949,8 +949,9 @@ only mode the harness could see. If something behaves differently in a mode you 
 write down what changes in that mode and check those specific things by hand once.
 
 ### What is NOT built, and he chose that
-**Add to Home Screen is all he wants (confirmed 22 Nov).** No APK, no Play Store listing. Do not
-offer either again unless he raises it. See the CoN research note below for why both are parked.
+**He raised it on 30 Dec 2026 and chose an APK that opens the live game.** It is in `android/`, see
+`android/README.md`. This replaces the 22 Nov answer ("Add to Home Screen is all he wants"). Still no
+Play Store listing: do not offer that unless he raises it. See the CoN research note below for why both are parked.
 
 ## v9.8 — the conquest cap, and the dead rule it uncovered
 
