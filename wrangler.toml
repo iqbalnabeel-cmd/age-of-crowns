@@ -17,3 +17,8 @@ class_name = "World"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["World"]
+
+# Files in download/ are served as they are, before the game server is asked. This is where the
+# Android app lives: /age-of-crowns.apk. Every other address still goes to worker.js.
+[assets]
+directory = "./download"
