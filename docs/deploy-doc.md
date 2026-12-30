@@ -74,6 +74,23 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v12.9** — SEPARATE STACKS IN AN ATTACK. Nabeel: two stacks at one enemy "should not merge until stack limit", 30 Dec 2026.
+
+- **The rule** (`stackIn`). A column that joins its own side's attack falls in with the first stack that has room for all of it
+  under `STACK_LIMIT`. Otherwise it is a stack of its own. 6 and 4 make 10; 9 and 10 stay two. Nabeel chose that both fight at once.
+- **The shape.** `f.att` is the first stack, `f.more` the rest, each `{e,u,d,from}`. Read them through `fightAtt(f)` and
+  `fightMen(f)`, both in `rules.js`. `attStart`, `attLost` and the point where the attack draws off count all stacks together.
+- **The fighting.** `fightVolley` and `fightExchange` take a LIST of attackers. Each throws its own damage under its own limit,
+  general, wounds and river. The defenders' damage is shared out by the size of each stack (Claude's pick).
+- **Afterwards** (`standApart`). The first stack takes the ground. The next joins it if they fit (20 in a city just taken), or
+  goes back to where it set out from. Driven off, each goes home to its own ground.
+- **Archers** shooting into a battle aim at the biggest attacking stack.
+- **The save** has one more slot at the end of a battle row, only when there is a second stack. Generals in it are marked `f3/1`.
+- Computer crowns follow the same rule. How they choose targets is unchanged.
+- **Measured**, 48 worlds of AI against AI: median game 32 days (34.5 on v12.8), and Song won 29 instead of 17.
+- `v119-games.mjs` can report one ally found in an allied city. v12.8 does the same, so it is not from this build.
+- Tests: `v129-stacks.mjs`, and two stacks added to `v128-battle-ui.js`.
+
 **v12.8** — BOTH SIDES OF A BATTLE. Nabeel: "When in direct battle units should be visible on both sides", 30 Dec 2026.
 
 - **Display only.** No battle rule changed. In a battle the player is in, both armies show by unit type and number, on the map
@@ -524,6 +541,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v12.9 | **Separate stacks in an attack.** Two of a crown's armies at one enemy fight side by side at full strength, and merge only when they fit the limit | Nabeel, 30 Dec |
 | v12.8 | **Both sides of a battle.** In your own battle both armies show every unit type and number, on the map and in the panel | Nabeel, 30 Dec |
 | v12.7 | **The new version message.** A running game says when a newer one is out, and one tap reloads into the same game | Nabeel, 30 Dec |
 | v12.6 | **The red tag.** Your own stacks past the limit say by how many, above their heads on the map | Nabeel, 30 Dec |
