@@ -74,6 +74,19 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v13.2** — THE SOLDIERS, REDRAWN. Nabeel picked "The soldiers" as the second picture upgrade, 30 Dec 2026.
+
+- **Every land unit has a drawing of its own**, all 23, in `UNITFIG` (data.js, "THE SOLDIERS, REDRAWN"). Before, they shared six bodies with a mark on top,
+  so a camel was a horse with a hump drawn over it. They are put together from parts: headgear (`HEAD`), `man`, `horse`, `rider`, shields, bows, wheels.
+- **The rules of the drawing** are in the comment there. In short: a 32x32 box and nothing outside it, the top left corner clear for the rank marks,
+  `currentColor` on cloth, shields and flags only.
+- **One drawing for the map and the panels.** The flat far-zoom set, `TIERART` and `ART_TH` are gone. `ART` holds only the ship, still shaded the v9.2 way.
+- Drawing only: no rule, cost or number changed. The small 16x16 list icons (`ICON`) are as they were.
+- **Speed**: 200 armies, 4x slowdown, a full repaint takes about 37 to 47ms against 33 to 43 in v13.1 (noisy, from two runs each). Not tried on a real phone.
+- Next in the queue, not asked for yet: cities as small towns.
+- Test: `tools/v132-units-ui.js` paints every figure and checks the box, the corner, the crown colour, and that no two look alike. The art part of `tools/v92-ui.js`
+  was changed to match, since it asserted the old far-zoom set.
+
 **v13.1** — THE DRAWN MAP. Nabeel asked how to improve the image quality, then picked "The map" out of four ideas, 30 Dec 2026.
 
 - **Drawing only.** `MAPD5` and `RIVERS` are read and never written; `server/rules.mjs` differs from v13.0 by the version line alone. So this is not
@@ -89,7 +102,7 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 - **Speed**, phone screen, against v13.0: pinch at 6x slowdown 16.8ms a frame against 16.5; a pan or zoom settles in about the same time at 4x; drawing the
   map once when a game opens takes roughly 0.2 to 0.3s at 4x against 0.1s.
 - Pale seams between a few cells (one near Lyon) were there before; they are now land colour instead of sea.
-- Next in the queue, not asked for yet: cities as small towns, redrawn soldiers. Samples in the repo, `docs/image-quality`.
+- Samples for towns and soldiers are in the repo, `docs/image-quality`.
 - Test: `tools/v131-map-ui.js` (also takes another aoc-v6.html to compare speed with).
 
 **v13.0** — TEN IN A CITY TOO. Nabeel asked why computer cities stack more than 10, then picked "Lower the city limit to 10", 30 Dec 2026.
@@ -582,6 +595,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v13.2 | **The soldiers, redrawn.** All 23 land units have a drawing of their own, with real horses, a camel, an elephant and a cannon. Drawing only | Nabeel, 30 Dec |
 | v13.1 | **The drawn map.** Shallow seas, winding rivers, real mountains and forests, finer borders, and a sharp map on laptops. Drawing only | Nabeel, 30 Dec |
 | v13.0 | **Ten in a city too.** The stack limit is 10 in cities as well, and computer crowns stop piling men up in theirs | Nabeel, 30 Dec |
 | v12.9 | **Separate stacks in a battle.** Two of a crown's armies in one battle, attacking or defending, fight side by side at full strength, and merge only when they fit the limit | Nabeel, 30 Dec |
@@ -1424,6 +1438,7 @@ Measured per frame on a 390×844 phone (`tools/v92-zoombench.js`): viewBox alone
 `CHIPTH` 500 → **280**. The rule (zoomed out one total, zoomed in one chip per type) has been right since v5.6. 500 of a 1750-wide world is 28% of the map, which on a phone is a dozen provinces. This is the second time he reported it; the first time the rule was checked and the threshold was not.
 
 ### The unit art, and the zoom gate
+**Replaced in v13.2 for every land unit; only the ship still uses this. The zoom gate is gone.**
 `art/` is now folded into `src/data.js`: `shadeArt`, `shadeAll`, `groundPlate`, and `ART_LIT`/`TIERART_LIT` built lazily by `artLitReady()` so the server never pays for them.
 
 - **The shared gradients are STATIC MARKUP** in `shell-head.html` at the top of `<body>`, in their own 0×0 `<svg id="artdefs">`. An SVG id is document-global, so a `<defs>` per figure means a hundred duplicate ids; and `#map` is rebuilt by `innerHTML` on every repaint, so anything inside it is thrown away.
@@ -1503,7 +1518,7 @@ Columns used to be `c1`,`c2`…, so a column id was **also** the id of a place. 
 - Room on a short screen is found by making things **narrower, not shorter**.
 
 ## Zoom
-- **`ZOOM_MIN_SHORT` is 64**, **`ZOOM_OUT_MARGIN` is 1.04**, **`CHIPTH` is 280** (v9.2), **`ZOOMTH` 780**, **`ART_TH` 780**, **`LANDLBL_TH` 900**.
+- **`ZOOM_MIN_SHORT` is 64**, **`ZOOM_OUT_MARGIN` is 1.04**, **`CHIPTH` is 280** (v9.2), **`ZOOMTH` 780**, **`LANDLBL_TH` 900**.
 - **Three places clamp zoom and all must read those constants**: `zoomBy`, the `wheel` handler, the floors in `fitAspect`.
 - **Empty parchment at full zoom out in portrait is correct.** The world is 1.6x wider than tall and the phone is the other way round. Do not "fix" it with a cover fit.
 - **`applyVB` does NOT rebuild the map on every call since v9.2.** See the v9.2 section. If you add a new zoom threshold to `updateMap`, **add it to `zoomBand()` as well** or it will only take effect after the 90ms settle, which reads as a glitch.
@@ -1686,7 +1701,7 @@ node art/bench.js                           # what the shaded art costs to draw
 - **Replacing horses with salt or another material.** He kept horses.
 - **Supply lines.** Declined 11 Nov.
 - **Changing how units are named.** Declined 11 Nov. It stays `<ordinal> <arm> of <city>`.
-- **3D models for the units.** Answered in v9.2 as far as it can be: the art is generated and shaded, and the honest finding is that further gain needs REDRAWING all 23 by hand, days of work, with every tier overlay re-aligned. Do not propose Blender.
+- **3D models for the units.** Dropped 20 Nov. The flat redraw of all 23, picked by Nabeel 30 Dec, shipped in v13.2. Do not propose Blender.
 
 ## How Conflict of Nations actually reaches phones (asked 19 Nov, answered from sources)
 - The one real source is a **PocketGamer.biz interview, January 2025**, with Dorado's head of product. It is thin: the only technical wording is "a web-based technology foundation for our custom game engine" and the game plays on "nearly any platform that supports a browser".
