@@ -74,6 +74,25 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v12.4** — IDLE MEN GO TO SEA. Nabeel: "Fix it now", 29 Dec 2026.
+
+- **The cause.** Nearly every idle man stood in a PORT with enemies only across the water. The v6.4 crossing was there, but
+  their own warships filled the harbour (`navyAt(start)` refused it), one crossing at a time was the limit, treaty land counted
+  as a road in `landReach`, and ports held ones and twos, each lot too few to sail.
+- **What they do now** (`aiEmbark`, `aiGather`, `aiStuck`, `aiFerryFrom` in `rules.js`). Up to 4 crossings a crown, each for a
+  different city. Men ride with their own warships, as a player's do, and those ships do not pick fights until the men are
+  ashore. Men with nobody to walk to gather in one port, on foot, or sail to a city of ours nearer a fight. A port keeps 3.
+- **Two small fixes on the way.** Computer landings now respect the days of grace. Men who sail through a fleet of their own
+  side keep their order to land (`sailOrders`); it used to be dropped, for a player's crossing too.
+- **Dials** in `data.js`: `AI_SEA_REACH`, `AI_SEA_FORCES`, `AI_PORT_GUARD`, `AI_SEA_MIN`.
+- **Measured against v12.3, same seeds, men beyond the guards with nobody to march at** (`v124-idle.mjs`): Normal, 40 worlds,
+  about 19% to 10%. Hard, 12: 22% to 13%. Easy, 12: 16% to 7%. Game length on Normal about the same. Cost per tick the same.
+- **New crowns against v12.3 crowns in the same world** (`v124-ab.mjs`): 50 wins to 46 on 96 fresh games. A tie, in other words.
+- **TRIED AND WORSE:** leaving one man in a port (39 wins to 57), planning over 6 or 8 stretches of water (40 to 55, 42 to 54).
+- **What is still idle:** men on pockets of land with no port, garrisons too strong to beat yet, and crowns with nobody to fight.
+- `v123-top.mjs` had a false alarm: a city captured in the same hour its old owner hired a top unit. It now allows for that.
+- Tests: `v124-sea.mjs`, `v124-idle.mjs`, `v124-ab.mjs`.
+
 **v12.3** — COMPUTER CROWNS TRAIN TOP UNITS. Picked by Nabeel on a card, 29 Dec 2026.
 
 - **The cause.** Nothing forbade it. A crown thinks every six hours and spends what it has, so it never held the 80 to 120
@@ -462,6 +481,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v12.4 | **Idle men go to sea.** Computer crowns gather men with nobody to march at and land them across the water, several crossings at once, leaving 3 in each port | Nabeel, 29 Dec |
 | v12.3 | **Computer crowns train top units.** From 12 cities they save for one arm, build and research it by the player's rules, and field it | Nabeel's pick, 29 Dec |
 | v12.2 | **Unit research.** Every unit is unlocked by its own research and then upgraded. It takes time, two at once. The four group branches are gone | Nabeel's answers, 29 Dec |
 | v12.1 | **Swords attacks, Spears defends.** The game says when each of the two generals is best. No number changed | Nabeel's answer, 28 Dec |
