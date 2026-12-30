@@ -4488,8 +4488,9 @@ function looseFightSide(f,e){
 }
 // The army a loose target stands for.
 function looseMark(cell,tg){
-  if(!tg.fight||tg.side!=='att')return G.armies[cell];
-  return fightAtt(G.fight[tg.fight]).reduce((a,b)=>cnt(b.u)>cnt(a.u)?b:a);   // v12.9: arrows go at the biggest stack
+  if(!tg.fight)return G.armies[cell];
+  const f=G.fight[tg.fight];
+  return (tg.side==='att'?fightAtt(f):fightDef(f)).reduce((a,b)=>cnt(b.u)>cnt(a.u)?b:a);   // v12.9: arrows go at the biggest stack
 }
 // Enemy armies this army's archers can reach: {cell: {loose:true, dist}}. A battle they can help
 // carries `fight` (its id) and `side` (the side they would shoot at) as well.
@@ -4598,7 +4599,7 @@ function loose(cid,tcid,e){
     const f=G.fight[tg.fight];
     rep.fight=tg.fight;rep.side=tg.side;rep.city=f.city;
     f[tg.side+'Lost']+=rep.killed;               // the battle panel counts them with the rest
-    if(tg.side==='att')fightTidy(f);
+    fightTidy(f);
   }else if(!cnt(t.u))delete G.armies[tcid];      // nobody takes the ground: arrows hold nothing
   if(!cnt(a.u))delete G.armies[cid];
   return rep;
@@ -4729,6 +4730,7 @@ function checkElim(k){
   if(provsOf(k).length===0){
     G.emp[k].alive=false;
     armiesOf(k).forEach(c=>{delete G.armies[c];});
+    for(const id in (G.fight||{}))if(G.fight[id].defE===k)delete G.fight[id].dmore;
     cellsOf(k).forEach(c=>{G.cellOwner[c]='neutral';});
     naviesOf(k).forEach(sid=>{delete G.navy[sid];});
     log(EMPIRES[k].name+' has been wiped from the map!','turnmark');
@@ -4815,6 +4817,8 @@ function resolveCollapse(){
       if(gar&&gar.e===e){
         if(gar.u[GEN])genRideHome(e,gar.u[GEN]);          // v12.0: and so does the general
         delete G.armies[pv.citycell];                     // the garrison goes home
+        const fid=fightAt(pv.citycell), fg=fid&&G.fight[fid];     // v12.9: with any relief fighting beside it
+        if(fg&&fg.dmore){fg.dmore.forEach(a=>{if(a.u[GEN])genRideHome(e,a.u[GEN]);});delete fg.dmore;}
       }
       log('<b>'+pv.city+'</b> throws off '+empName(e)+
           (to==='neutral'?' and declares for itself.':' and swears to '+empName(to)+'.'),
@@ -5082,6 +5086,7 @@ function battleForecast(force,toCell,attackerKey,fromCell,forced){
   let over=path&&path.length>1?path[path.length-2]:fromCell;
   let len=fightHours(u0,def.u), start=cnt(u0), done=0, next=FIGHT_ROUND_H, volleys=true;
   const run=G.fight&&G.fight[fightAt(toCell)];
+  const defs=run?fightDef(run):[def];          // and every stack that holds the ground
   let stacks=[att0];                           // v12.9: ours, and any already fighting there
   if(run&&run.att.e===attackerKey){            // our own battle is already under way: they would join it
     stacks=fightAtt(run).map(a=>Object.assign(copyArmy(a),{from:a.from||run.from}));
@@ -5093,14 +5098,14 @@ function battleForecast(force,toCell,attackerKey,fromCell,forced){
   const end=Math.ceil(Math.max(len,done)/TICK_H-1e-9)*TICK_H;   // a battle ends on a tick, and an exchange due on it is fought
   const men=l=>l.reduce((n,x)=>n+cnt(x.u),0), a0=men(stacks), roll=forecastDice(), r={win:0,held:0,lost:0,attLost:0};
   for(let i=0;i<FORECAST_N;i++){
-    const a=stacks.map(x=>Object.assign(copyArmy(x),{from:x.from})), d=copyArmy(def);
+    const a=stacks.map(x=>Object.assign(copyArmy(x),{from:x.from})), d=defs.map(copyArmy);
     if(volleys)fightVolley(a,d,toCell);
-    for(let h=next;h<=end&&men(a)&&cnt(d.u);h+=FIGHT_ROUND_H){
+    for(let h=next;h<=end&&men(a)&&men(d);h+=FIGHT_ROUND_H){
       fightExchange(a,d,toCell,over,k,roll);
       if(men(a)<start*FIGHT_BREAK)break;       // the attacker draws off
     }
     if(!men(a))r.lost++;
-    else if(cnt(d.u))r.held++;
+    else if(men(d))r.held++;
     else r.win++;
     r.attLost+=a0-men(a);
   }
@@ -6874,6 +6879,7 @@ function packSave(){
   }
   const packU=o=>{const v=[];if(o)for(const t in o)if(o[t])v.push(UI(t),o[t]);return v;};
   const packD=o=>{const v=[];if(o)for(const t in o)if(o[t])v.push(UI(t),Math.round(o[t]*100));return v;};
+  const packS=l=>(l||[]).map(a=>[packU(a.u),packD(a.d),a.from?CK.indexOf(a.from):-1]);
   const fg=[];
   for(const id in (G.fight||{})){
     const f=G.fight[id];
@@ -6884,7 +6890,8 @@ function packSave(){
              f.round|0,f.attLost|0,f.defLost|0,f.joined|0,f.city||'',
              Math.round((f.scale||1)*1000),f.attVolley|0,f.defVolley|0,
              // v12.9: the attacking stacks after the first. Absent means there is only one.
-             ...(f.more&&f.more.length?[f.more.map(a=>[packU(a.u),packD(a.d),a.from?CK.indexOf(a.from):-1])]:[])]);
+             // Then the defending stacks after the garrison, the same way.
+             ...(f.more||f.dmore?[packS(f.more)]:[]),...(f.dmore?[packS(f.dmore)]:[])]);
   }
   return {v:9,t:G.turn,p:EI(G.player),df:G.diff||'norm',o:G.over?1:0,rd,
           // v9.0: the win line this world is played under. An old code has no nd and falls back
@@ -7035,7 +7042,9 @@ function unpackSave(S){
       round:r[13]|0, attLost:r[14]|0, defLost:r[15]|0, joined:r[16]|0, city:r[17]||null,
       scale:(r[18]||1000)/1000, attVolley:r[19]|0, defVolley:r[20]|0
     };
-    if(r[21]&&r[21].length)g.fight[r[0]].more=r[21].map(a=>({e:EN(r[3]),u:unU(a[0]),d:unD(a[1]),from:a[2]>=0?CK[a[2]]:null}));
+    const unS=(l,e)=>l.map(a=>({e,u:unU(a[0]),d:unD(a[1]),from:a[2]>=0?CK[a[2]]:null}));
+    if(r[21]&&r[21].length)g.fight[r[0]].more=unS(r[21],EN(r[3]));
+    if(r[22]&&r[22].length)g.fight[r[0]].dmore=unS(r[22],EN(r[6]));
   });
   // v6: a save written by v5.6m or earlier has armies sitting on ordinary cells, because movement
   // was cell to cell then. In v6 only city cells have neighbours, so those armies would load with
@@ -8169,11 +8178,16 @@ function fightAt(cid){
 // stacks when together they would be past the limit, so 9 and 10 both hit at full strength, and
 // become one when they fit, so 6 and 4 are a stack of 10. f.att is the first stack and f.more holds
 // the rest, each {e,u,d,from}. The start and loss counts on the fight are for all of them together.
+// He wanted the same for help that reaches a defender. The first defending stack is still the army
+// standing on the cell, and f.dmore holds the rest. Their limit is 20 in their own city, 10 outside.
 function fightAtt(f){return [f.att].concat(f.more||[]);}
-function fightMen(f){return fightAtt(f).reduce((n,a)=>n+cnt(a.u),0);}
+function stacksCnt(l){return l.reduce((n,a)=>n+cnt(a.u),0);}
+function fightMen(f){return stacksCnt(fightAtt(f));}
+function fightDef(f){const a=G.armies[f.cell];return (a&&a.e===f.defE?[a]:[]).concat(f.dmore||[]);}
+function fightHeld(f){return stacksCnt(fightDef(f));}
 // Put `a` in beside the stacks in `list`: into the first with room for all of it, or on its own.
-function stackIn(list,a){
-  const n=cnt(a.u), t=list.find(x=>cnt(x.u)+n<=STACK_LIMIT);
+function stackIn(list,a,lim){
+  const n=cnt(a.u), t=list.find(x=>cnt(x.u)+n<=(lim||STACK_LIMIT));
   if(!t){list.push(a);return a;}
   addForce(t.u,a.u,a.e);
   t.d=t.d||{};
@@ -8182,6 +8196,18 @@ function stackIn(list,a){
 }
 // A stack with nobody left in it goes. If that was the first, the next takes its place.
 function fightTidy(f){
+  if(f.dmore){
+    f.dmore=f.dmore.filter(a=>cnt(a.u));
+    const on=G.armies[f.cell];
+    if(on&&on.e!==f.defE&&cnt(on.u)){          // somebody else took the ground, from the sea say
+      f.dmore.forEach(a=>{const c=nearestStand(a.from||f.cell,a.e);if(c)standApart(c,a.e,a);});
+      f.dmore=[];
+    }else if(f.dmore.length&&!(on&&cnt(on.u))){
+      const a=f.dmore.shift();
+      G.armies[f.cell]={e:a.e,u:a.u,d:a.d||{},mv:0,w:0};
+    }
+    if(!f.dmore.length)delete f.dmore;
+  }
   if(!f.more)return;
   const live=fightAtt(f).filter(a=>cnt(a.u));
   if(live.length&&live[0]!==f.att){f.att=live[0];if(f.att.from)f.from=f.att.from;}
@@ -8243,9 +8269,9 @@ function startFight(fromCell,cell,force,e,dmap){
 function volley(id){
   const f=G.fight[id], def=G.armies[f.cell];
   if(!f||!def)return;
-  const a0=fightMen(f), d0=cnt(def.u);
-  fightVolley(fightAtt(f),def,f.cell);
-  f.attVolley=(f.attVolley||0)+(d0-cnt(def.u));
+  const a0=fightMen(f), d0=fightHeld(f);
+  fightVolley(fightAtt(f),fightDef(f),f.cell);
+  f.attVolley=(f.attVolley||0)+(d0-fightHeld(f));
   f.defVolley=(f.defVolley||0)+(a0-fightMen(f));
   fightTidy(f);
 }
@@ -8257,8 +8283,9 @@ function volley(id){
 // real battle runs them on the armies on the map and battleForecast runs them on copies. Change a
 // rule here and the number the player is shown changes with it.
 //
-// v12.9: `atts` is a list, because an attack can be several stacks. Each one throws its own damage
-// under its own limit, general and wounds. The defenders aim at the lot and hit each by its size.
+// v12.9: both sides are lists, because each can be several stacks. Each stack throws its own damage
+// under its own limit, general and wounds. A side aims at the whole other side and hits each stack
+// in it by its size.
 function hitStacks(atts,raw,ap){
   const n=atts.map(a=>cnt(a.u)), tot=n.reduce((x,y)=>x+y,0);
   if(tot)atts.forEach((a,i)=>applyDamage(a,raw*n[i]/tot,ap));
@@ -8268,15 +8295,19 @@ function stacksMen(atts){
   const u={};atts.forEach(a=>{for(const t in a.u)u[t]=(u[t]||0)+a.u[t];});
   return u;
 }
-function fightVolley(atts,def,cell){
-  const hit=mixDmg(atts.map(a=>[hitsOf(a,def.u,a.e,'ranged',0,'volley')*FIGHT_VOLLEY,apShareOf(a.u,def.u,a.e,'ranged')]));
-  applyDamage(def,hit.d,hit.ap);
-  const all=stacksMen(atts);
-  hitStacks(atts,hitsOf(def,all,def.e,'ranged',stackLimitAt(cell,def.e),'volley')*FIGHT_VOLLEY,apShareOf(def.u,all,def.e,'ranged'));
+function fightVolley(atts,defs,cell){
+  const D=stacksMen(defs);
+  const hit=mixDmg(atts.map(a=>[hitsOf(a,D,a.e,'ranged',0,'volley')*FIGHT_VOLLEY,apShareOf(a.u,D,a.e,'ranged')]));
+  hitStacks(defs,hit.d,hit.ap);
+  const back=stacksMen(atts);
+  const ans=mixDmg(defs.map(a=>[hitsOf(a,back,a.e,'ranged',stackLimitAt(cell,a.e),'volley')*FIGHT_VOLLEY,apShareOf(a.u,back,a.e,'ranged')]));
+  hitStacks(atts,ans.d,ans.ap);
 }
 // One exchange. `from` is the ground the attack comes over, unless a stack has its own, `k` spreads the violence across the
 // length of the battle, and `roll` is the dice: the forecast brings its own.
-function fightExchange(atts,def,cell,from,k,roll){
+function fightExchange(atts,defs,cell,from,k,roll){
+  if(!defs.length||!atts.length)return;
+  const dE=defs[0].e, D=stacksMen(defs);
   const c=cellOf(cell);
   const isCity=!!c.city, isCap=isCity&&!!provOf(c.p).cap;
   const luck=roll(0.9,1.1);
@@ -8290,7 +8321,7 @@ function fightExchange(atts,def,cell,from,k,roll){
   // v11.6: no longer *(1-0.2*def.w). v9.2 took the marching penalty out of the old instant battle
   // and missed this one, so an army that had marched to a place defended it at 80% from then on.
   let dMult=roll(0.9,1.1)*terDefAt(cell);
-  if(isCity&&ownerOf(c.p)===def.e){
+  if(isCity&&ownerOf(c.p)===dE){
     dMult*=1.5;
     dMult*=1+0.15*bldLv(c.p,'walls');
   }
@@ -8298,14 +8329,16 @@ function fightExchange(atts,def,cell,from,k,roll){
   const parts=[];
   for(const a of atts){
     const m=aMult(a);
-    parts.push([hitsOf(a,def.u,a.e,'melee',0,wallsUp(cell,def.e))*m,apShareOf(a.u,def.u,a.e,'melee')],
-               [hitsOf(a,def.u,a.e,'ranged')*ARCHER_CLOSE*m,apShareOf(a.u,def.u,a.e,'ranged')]);
+    parts.push([hitsOf(a,D,a.e,'melee',0,wallsUp(cell,dE))*m,apShareOf(a.u,D,a.e,'melee')],
+               [hitsOf(a,D,a.e,'ranged')*ARCHER_CLOSE*m,apShareOf(a.u,D,a.e,'ranged')]);
   }
   const aMix=mixDmg(parts), all=stacksMen(atts);
-  const dLim=stackLimitAt(cell,def.e);
-  const dMix=mixDmg([[hitsOf(def,all,def.e,'melee',dLim),apShareOf(def.u,all,def.e,'melee')],
-                     [hitsOf(def,all,def.e,'ranged',dLim)*ARCHER_CLOSE,apShareOf(def.u,all,def.e,'ranged')]]);
-  applyDamage(def,aMix.d*k,aMix.ap);
+  const dLim=stackLimitAt(cell,dE), back=[];
+  for(const a of defs)
+    back.push([hitsOf(a,all,a.e,'melee',dLim),apShareOf(a.u,all,a.e,'melee')],
+              [hitsOf(a,all,a.e,'ranged',dLim)*ARCHER_CLOSE,apShareOf(a.u,all,a.e,'ranged')]);
+  const dMix=mixDmg(back);
+  hitStacks(defs,aMix.d*k,aMix.ap);
   hitStacks(atts,dMix.d*dMult*k,dMix.ap);
 }
 
@@ -8319,8 +8352,11 @@ function joinFight(id,e,force,dmap,from){
     if(all.length>1)f.more=all.slice(1);
     f.attStart+=n;
   }else{
-    placeArmy(f.cell,e,force,0,false,dmap);        // the defender's relief joins the garrison
-    f.defStart+=cnt(force);
+    const n=cnt(force), all=fightDef(f);
+    stackIn(all,{e,u:force,d:dmap||{},from:from||null},stackLimitAt(f.cell,e));
+    if(all.length>1)f.dmore=all.slice(1);
+    fightTidy(f);
+    f.defStart+=n;
   }
   f.joined++;
   f.len+=1;                                        // fresh troops drag the fight out a little
@@ -8341,9 +8377,9 @@ function fightRound(id){
   const f=G.fight[id];
   const def=G.armies[f.cell];
   if(!f||!def||!cnt(def.u)||!fightMen(f))return;
-  const d0=cnt(def.u), a0=fightMen(f);
-  fightExchange(fightAtt(f),def,f.cell,f.from,f.scale||1,rand);
-  f.defLost+=d0-cnt(def.u);
+  const d0=fightHeld(f), a0=fightMen(f);
+  fightExchange(fightAtt(f),fightDef(f),f.cell,f.from,f.scale||1,rand);
+  f.defLost+=d0-fightHeld(f);
   f.attLost+=a0-fightMen(f);
   fightTidy(f);
   f.round++;
@@ -8358,7 +8394,7 @@ function endFight(id){
   const c=cellOf(f.cell);
   const rep={fromCell:f.from,toCell:f.cell,attackerKey:f.att.e,defOwner:f.defE,
              attVolley:f.attVolley||0,defVolley:f.defVolley||0,
-             attLost:f.attStart-fightMen(f),defLost:f.defStart-(def?cnt(def.u):0),
+             attLost:f.attStart-fightMen(f),defLost:f.defStart-(def?cnt(def.u):0)-stacksCnt(f.dmore||[]),
              win:false,held:false,city:f.city,defWas:f.defWas,rounds:f.round,
              hours:Math.round((gameHours()-f.t0)*10)/10,joined:f.joined};
   if(!def||!cnt(def.u)){
@@ -8375,12 +8411,15 @@ function endFight(id){
     for(const a of (f.more||[]))standApart(nearestStand(a.from||f.from,a.e)||a.from||f.from,a.e,a);
     coolDown(def);
   }
+  // the relief that held the line: in with the garrison if they fit, or back where they came from
+  if(def&&cnt(def.u))for(const a of (f.dmore||[]))standApart(f.cell,a.e,a);
   return rep;
 }
 
 function tickFights(h){
   for(const id of Object.keys(G.fight||{})){
     const f=G.fight[id];
+    fightTidy(f);
     const def=G.armies[f.cell];
     if(!def||!cnt(def.u)||!fightMen(f)){logBattle5(endFight(id));continue;}
     while(f.next<=gameHours()){
@@ -8488,16 +8527,21 @@ function genMarks(w){
   const see=(k,id,u)=>{if(u&&u[GEN]&&cnt(u)>0)out.push([k,id,u[GEN]]);};
   for(const c in g.armies)see('a',c,g.armies[c].u);
   for(const id in (g.col||{}))see('c',id,g.col[id].u);
-  for(const id in (g.fight||{}))fightAtt(g.fight[id]).forEach((a,i)=>see('f',i?id+'/'+i:id,a.u));
+  for(const id in (g.fight||{})){
+    fightAtt(g.fight[id]).forEach((a,i)=>see('f',i?id+'/'+i:id,a.u));
+    (g.fight[id].dmore||[]).forEach((a,i)=>see('f',id+'/d'+i,a.u));
+  }
   for(const s in (g.navy||{})){
     see('n',s,g.navy[s].load);
     if(g.navy[s].adm&&g.navy[s].n>0)out.push(['s',s,'admiral']);
   }
   return out;
 }
-function fightStack(g,at){                // v12.9: 'f3' is the first stack of battle f3, 'f3/1' the next
+function fightStack(g,at){                // v12.9: 'f3' is the first stack of battle f3, 'f3/1' the next,
+                                         // 'f3/d0' the first defending stack after the garrison
   const [id,i]=String(at).split('/'), f=g.fight[id];
-  return f?fightAtt(f)[i|0]:null;
+  if(!f)return null;
+  return (i&&i[0]==='d'?(f.dmore||[])[+i.slice(1)]:fightAtt(f)[i|0])||null;
 }
 function genApply(g,list){
   for(const [k,id,t] of (list||[])){
