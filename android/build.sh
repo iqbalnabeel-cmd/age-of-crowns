@@ -22,11 +22,13 @@ if [ ! -f "$JAR" ]; then
 fi
 
 rm -rf out; mkdir -p out/gen out/classes
+# The test build opens the WebView debugging port, which tools/emulator-check.mjs reads.
+DEBUG=(); [ -n "${AOC_KEYSTORE:-}" ] || DEBUG=(--debug-mode)
 FRAMEWORK=/usr/share/android-framework-res/framework-res.apk
 aapt2 compile --dir res -o out/res.zip
 aapt2 link -I "$FRAMEWORK" --manifest AndroidManifest.xml --java out/gen -o out/base.apk \
   --min-sdk-version $MIN_SDK --target-sdk-version $TARGET_SDK \
-  --version-code $VERSION_CODE --version-name $VERSION_NAME out/res.zip
+  --version-code $VERSION_CODE --version-name $VERSION_NAME ${DEBUG[@]+"${DEBUG[@]}"} out/res.zip
 javac -nowarn --release 8 -cp "$JAR" -d out/classes \
   out/gen/com/nabeel/ageofcrowns/R.java src/com/nabeel/ageofcrowns/*.java
 dalvik-exchange --dex --min-sdk-version=$MIN_SDK --output=out/classes.dex out/classes

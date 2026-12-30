@@ -2,6 +2,7 @@ package com.nabeel.ageofcrowns;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.graphics.Insets;
 import android.os.Build;
 import android.os.Bundle;
@@ -59,6 +60,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        WebView.setWebContentsDebuggingEnabled(
+            (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0);   // test builds only
         root = new FrameLayout(this);
         root.setBackgroundColor(getColor(R.color.bg));
         offline = buildOffline();
