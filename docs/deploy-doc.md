@@ -74,6 +74,16 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v12.6** — THE RED TAG. Nabeel: "when a army stack has more than required units we need a indication overhead so we know that stack needs to be split", 30 Dec 2026.
+
+- **Map only.** No rule changed. A red "3 over" tag sits above any of the player's own stacks past `stackLimitAt`: 10 in the
+  field and on the road, 20 in your own city. It is `overTag` in the army drawing part of `ui.js`.
+- **Yours only.** Over an enemy it would give away a headcount that the fog rule hides.
+- Tags are written after every figure, so a crowd cannot bury one, and a tag that would cover another moves up. A garrison with
+  no figure (zoomed out, or no room) gets its tag above the city hex. An army leading an attack inside a battle gets none.
+- **Fleets have no tag.** They have a limit too (5 warships); he asked about armies.
+- Test: `v126-overtag-ui.js`, on a phone and a laptop.
+
 **v12.5** — IRON MINE AND STONE MINE. Nabeel: "name stone mine as stone mine and iron mine as iron mine", 30 Dec 2026.
 
 - **Names only.** It is still the one `mine` building, so saves, the server, costs, times and output are untouched. A city makes
@@ -489,6 +499,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v12.6 | **The red tag.** Your own stacks past the limit say by how many, above their heads on the map | Nabeel, 30 Dec |
 | v12.5 | **Iron Mine and Stone Mine.** The mine is named for what its city digs. Names only | Nabeel, 30 Dec |
 | v12.4 | **Idle men go to sea.** Computer crowns gather men with nobody to march at and land them across the water, several crossings at once, leaving 3 in each port | Nabeel, 29 Dec |
 | v12.3 | **Computer crowns train top units.** From 12 cities they save for one arm, build and research it by the player's rules, and field it | Nabeel's pick, 29 Dec |
