@@ -1,6 +1,6 @@
 # Better pictures: ideas and samples (30 Dec 2026)
 
-Nothing in the game has changed. The new look was laid over a test copy of v12.9 to take these pictures.
+**Update, 30 Dec:** Nabeel picked idea 2. It and idea 1 are built in v13.1. The text below describes the samples, which were laid over a test copy of v12.9.
 
 | Idea | What is wrong now | What changes |
 | --- | --- | --- |
