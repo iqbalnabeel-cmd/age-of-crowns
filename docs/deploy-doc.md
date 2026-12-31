@@ -74,6 +74,25 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v13.4** — THE FOUR BALANCE PICKS. Nabeel picked them on 24 Dec 2026 and asked for the build on 31 Dec. Numbers: Notion, "BALANCE — tweaks picked for the next build".
+
+- **Siege engines do double damage when they attack a city** (`SIEGE_CITY`, data.js; `siegeHit`, rules.js). Attackers only. `assaultOn(cell,defender)`
+  replaced `wallsUp`: it says `'walls'`, `'city'` (no walls) or `''`, and is what a hit's `how` carries. It needs the defender to own the city.
+  A Siege General's bonus still needs walls, and multiplies on top.
+- `apShareOf` takes `how` too, so a Bombard's doubled shot keeps its armour piercing. `strength` takes it for `aiOdds`, so computer crowns count the rule.
+- **Unit numbers** (gold, or as named): Ballistae 16, Catapults 28, Trebuchets 44, Bombard 50, Levy Swords 12, Axemen 25, War Elephants 60, Hand Crossbows 9 and
+  7 HP, Shortbows 7 HP, Longbows 5 damage 8 HP 1 armour, War Longbows 11 HP 2 armour.
+- **Measured against v13.3.** 7 Swordsmen and 3 Catapults against 8 Spearmen and 4 Shortbows: win chance 97% behind 2 rings (was 0%), 78% behind 3 (was 0%).
+  Counter matchups that fail at equal gold: 34 of 163 (was 47). Gap between best and worst value unit: 1.04 (was 1.37). The Notion page has slightly different
+  figures (39, and 1.35 from 1.57) because its scoring script is not in this tree.
+- **192 computer-only games on each**: in eight groups of 24, the group medians run 32 to 42 days, typically 37 (were 31 to 43,
+  typically 34), so games may be a few days longer. Song won 59 (was 46), Abbasids 58 (was 58). The Song rise is within
+  chance (about 1.5 standard errors), but Song also rose at v12.9, so look at it again before the next combat change.
+- Siege engines are still poor value in the open. That is the design: their job is cities.
+- Test: `tools/v134-balance.mjs` (give it another `server/rules.mjs` to measure that one) and `tools/v134-siege-ui.js`. Two old tests depended on lucky worlds:
+  `v106-seats` uses seed 108, and `v96-navy` looks at six worlds, not four. Both were checked over many seeds on v13.3 and v13.4 and behave the same.
+- `v90-winline` needs more than 5 minutes on a busy machine. It is not hung.
+
 **v13.3** — THE CITIES AS SMALL TOWNS. Nabeel picked it on 31 Dec 2026, the last of the four picture ideas.
 
 - **`townArt(cap,wall,small)`** (ui.js, "THE CITIES AS SMALL TOWNS") replaces the six sided marker. Crown colour is on the roofs, the flag and the ground.
