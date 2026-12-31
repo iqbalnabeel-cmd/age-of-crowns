@@ -74,6 +74,21 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v13.3** — THE CITIES AS SMALL TOWNS. Nabeel picked it on 31 Dec 2026, the last of the four picture ideas.
+
+- **`townArt(cap,wall,small)`** (ui.js, "THE CITIES AS SMALL TOWNS") replaces the six sided marker. Crown colour is on the roofs, the flag and the ground.
+- **The picture tells the truth.** A keep with a gold flag is a capital, in place of the star. The ring of wall is the city's real wall level, 0 to 3.
+  No new information leaks: the wall pin under a city has been there for everyone since v9.7.
+- **Size.** `cityW` is the half width. About one and a half times `cityHexR` where there is room, and near the old size where cities crowd. The tap area
+  (`cityTapR`) did not change. Anything placed above a city must use `cityTop`, not `cityHexR`.
+- **Names.** Compared with v13.2 at six zooms on phone and laptop, the number of city names shown is the same or higher at nine and 2 to 3 lower at three.
+- **Two old bugs fixed on the way.** The gold building progress ring was painted black, because the page's `.pin circle` rule beats an SVG attribute: put
+  ring colours in `style`. And a red "over" tag could slide under a ship badge, where a tap opened the fleet; tags now keep clear of ships.
+- Drawing only: `server/rules.mjs` differs from v13.2 by the version line alone.
+- **Speed**: a repaint with 200 armies measures the same as v13.2. `v110-pinch` misses its smoothness bar on the machine used today, and so does the
+  untouched v13.2 (both 19.4ms a frame at 6x slowdown). Not tried on a real phone.
+- Test: `tools/v133-towns-ui.js`. `v110-pinch` now follows the city's tap circle, since a town is not symmetrical.
+
 **v13.2** — THE SOLDIERS, REDRAWN. Nabeel picked "The soldiers" as the second picture upgrade, 30 Dec 2026.
 
 - **Every land unit has a drawing of its own**, all 23, in `UNITFIG` (data.js, "THE SOLDIERS, REDRAWN"). Before, they shared six bodies with a mark on top,
@@ -83,7 +98,6 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 - **One drawing for the map and the panels.** The flat far-zoom set, `TIERART` and `ART_TH` are gone. `ART` holds only the ship, still shaded the v9.2 way.
 - Drawing only: no rule, cost or number changed. The small 16x16 list icons (`ICON`) are as they were.
 - **Speed**: 200 armies, 4x slowdown, a full repaint takes about 37 to 47ms against 33 to 43 in v13.1 (noisy, from two runs each). Not tried on a real phone.
-- Next in the queue, not asked for yet: cities as small towns.
 - Test: `tools/v132-units-ui.js` paints every figure and checks the box, the corner, the crown colour, and that no two look alike. The art part of `tools/v92-ui.js`
   was changed to match, since it asserted the old far-zoom set.
 
@@ -595,6 +609,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v13.3 | **The cities as small towns.** Houses, a keep for a capital, and the real walls. Also the gold building ring and red tags near ships fixed | Nabeel, 31 Dec |
 | v13.2 | **The soldiers, redrawn.** All 23 land units have a drawing of their own, with real horses, a camel, an elephant and a cannon. Drawing only | Nabeel, 30 Dec |
 | v13.1 | **The drawn map.** Shallow seas, winding rivers, real mountains and forests, finer borders, and a sharp map on laptops. Drawing only | Nabeel, 30 Dec |
 | v13.0 | **Ten in a city too.** The stack limit is 10 in cities as well, and computer crowns stop piling men up in theirs | Nabeel, 30 Dec |
