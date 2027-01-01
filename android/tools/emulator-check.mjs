@@ -84,6 +84,15 @@ async function main() {
   await back();
   say(inFront() && await js(`document.getElementById('modal').style.display==='none'`), 'back closes the save code box');
 
+  // v13.5: signing in leaves for the real browser, because Google refuses to run inside an app. The
+  // link is put in by hand here, so this also holds while the live game is an older version.
+  await js(`document.body.insertAdjacentHTML('beforeend','<a id="outLink" style="position:fixed;left:20px;top:40%;z-index:99999;padding:30px;background:#fff" href="https://nabeel-personal-project.iqbalnabeel-bca.workers.dev/api/auth/back">out</a>')`);
+  await tap('#outLink'); await sleep(4000);
+  say(!inFront(), 'a sign-in link opens outside the app', sh('dumpsys activity activities | grep ResumedActivity').slice(0, 120)); shot('browser');
+  launch(); await sleep(1500);
+  say(inFront() && await js(`!!G&&!!document.getElementById('outLink')`), 'and the same game is still there on the way back');
+  await js(`document.getElementById('outLink').remove()`);
+
   sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); await sleep(3000);
   say(await until(`innerWidth>innerHeight && !!G`, 8), 'turning the phone keeps the game running', await js('innerWidth+"x"+innerHeight')); shot('sideways');
   sh('settings put system user_rotation 0'); await sleep(2500);

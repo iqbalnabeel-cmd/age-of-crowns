@@ -14,9 +14,23 @@ compatibility_date = "2026-01-01"
 name = "WORLD"
 class_name = "World"
 
+# One per signed-in player: their solo game and the crowns they hold. See src/account.js.
+[[durable_objects.bindings]]
+name = "ACCOUNT"
+class_name = "Account"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["World"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Account"]
+
+# Sign in with Google. This is a public address label, not a secret, and no secret is needed.
+# While it is empty the sign-in page says signing in is not switched on yet.
+[vars]
+GOOGLE_CLIENT_ID = ""
 
 # Files in download/ are served as they are, before the game server is asked. This is where the
 # Android app lives: /age-of-crowns.apk. Every other address still goes to worker.js.
