@@ -17,15 +17,16 @@ const say = (ok, name, extra = '') => { console.log(`${ok ? 'PASS' : 'FAIL'} ${n
 const shot = n => writeFileSync(join(SHOTS, `${++shotNo}-${n}.png`), adbRaw('exec-out', 'screencap', '-p'));
 const inFront = () => sh('dumpsys activity activities | grep ResumedActivity').includes(PKG);
 
+// The waits are long because the emulator can freeze for many seconds after drawing the map.
 async function js(expression) {
   const pid = sh(`pidof ${PKG} || true`);
   if (!pid) throw Error('app is not running');
   adbRaw('forward', 'tcp:9222', `localabstract:webview_devtools_remote_${pid}`);
-  const page = (await (await fetch('http://127.0.0.1:9222/json', {signal: AbortSignal.timeout(5000)})).json()).find(t => t.type === 'page');
+  const page = (await (await fetch('http://127.0.0.1:9222/json', {signal: AbortSignal.timeout(25000)})).json()).find(t => t.type === 'page');
   const ws = new WebSocket(page.webSocketDebuggerUrl);
   try {
     return await new Promise((res, rej) => {
-      setTimeout(() => rej(Error('page did not answer')), 8000);
+      setTimeout(() => rej(Error('page did not answer')), 25000);
       ws.onerror = () => rej(Error('socket error'));
       ws.onopen = () => ws.send(JSON.stringify({id: 1, method: 'Runtime.evaluate',
         params: {expression, returnByValue: true, awaitPromise: true, userGesture: true}}));
