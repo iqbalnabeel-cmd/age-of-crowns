@@ -17,15 +17,16 @@ const say = (ok, name, extra = '') => { console.log(`${ok ? 'PASS' : 'FAIL'} ${n
 const shot = n => writeFileSync(join(SHOTS, `${++shotNo}-${n}.png`), adbRaw('exec-out', 'screencap', '-p'));
 const inFront = () => sh('dumpsys activity activities | grep ResumedActivity').includes(PKG);
 
+// The waits are long because the emulator can freeze for many seconds after drawing the map.
 async function js(expression) {
   const pid = sh(`pidof ${PKG} || true`);
   if (!pid) throw Error('app is not running');
   adbRaw('forward', 'tcp:9222', `localabstract:webview_devtools_remote_${pid}`);
-  const page = (await (await fetch('http://127.0.0.1:9222/json', {signal: AbortSignal.timeout(5000)})).json()).find(t => t.type === 'page');
+  const page = (await (await fetch('http://127.0.0.1:9222/json', {signal: AbortSignal.timeout(25000)})).json()).find(t => t.type === 'page');
   const ws = new WebSocket(page.webSocketDebuggerUrl);
   try {
     return await new Promise((res, rej) => {
-      setTimeout(() => rej(Error('page did not answer')), 8000);
+      setTimeout(() => rej(Error('page did not answer')), 25000);
       ws.onerror = () => rej(Error('socket error'));
       ws.onopen = () => ws.send(JSON.stringify({id: 1, method: 'Runtime.evaluate',
         params: {expression, returnByValue: true, awaitPromise: true, userGesture: true}}));
@@ -83,6 +84,14 @@ async function main() {
   say(await until(`/copied/i.test(document.body.innerText)`, 5), 'Copy save code works'); shot('save-code');
   await back();
   say(inFront() && await js(`document.getElementById('modal').style.display==='none'`), 'back closes the save code box');
+
+  // v13.5: signing in leaves for the real browser, because Google refuses to run inside an app. The
+  // link is put in by hand here, so this also holds while the live game is an older version.
+  await js(`document.body.insertAdjacentHTML('beforeend','<a id="outLink" style="position:fixed;left:20px;top:40%;z-index:99999;padding:30px;background:#fff" href="https://nabeel-personal-project.iqbalnabeel-bca.workers.dev/api/auth/back">out</a>')`);
+  await tap('#outLink'); await sleep(4000);
+  say(!inFront(), 'a sign-in link opens outside the app', sh('dumpsys activity activities | grep ResumedActivity').slice(0, 120)); shot('browser');
+  launch();                    // Chrome's first start keeps the emulator busy, so give the page time to answer
+  say(await until(`(()=>{const l=document.getElementById('outLink');if(l)l.remove();return !!G&&!!l;})()`) && inFront(), 'and the same game is still there on the way back');
 
   sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); await sleep(3000);
   say(await until(`innerWidth>innerHeight && !!G`, 8), 'turning the phone keeps the game running', await js('innerWidth+"x"+innerHeight')); shot('sideways');

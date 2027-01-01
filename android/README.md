@@ -7,8 +7,9 @@ uploading a new `index.html` updates everyone and the app never needs a reinstal
 (served by Cloudflare from `download/`; the same file is on GitHub Pages at `download/age-of-crowns.apk`).
 
 - **The game's address must not change.** The app keeps saved games under that address.
-- **Saves are the app's own.** It cannot see games saved in the browser. Move one with Save code
-  in the browser, then Import save code in the app.
+- **Saves are the app's own.** It cannot see games saved in the browser. Sign in with Google in
+  both and the game follows you, or move one with Save code and Import save code.
+- **Signing in** opens the phone's browser, because Google does not allow it inside an app.
 - **Back** closes what is open in the game. With nothing open it goes to the home screen.
 - **No internet:** it opens the copy of the game the phone kept, if there is one.
 - **Invite links** open in the browser. In the app, type the world code instead.

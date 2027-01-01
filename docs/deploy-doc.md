@@ -38,7 +38,7 @@
 
 ### The split points
 The build concatenates in this order:
-`shell-head.html` + `data.js` + `rules.js` + `orders.js` + `ui.js` + `net.js` + `boot.js` + `shell-tail.html`.
+`shell-head.html` + `data.js` + `rules.js` + `orders.js` + `ui.js` + `net.js` + `sync.js` + `update.js` + `boot.js` + `shell-tail.html`.
 Each half begins with a `// ==================== NAME ====================` banner: `DATA + TOP-LEVEL`, `RULES — pure game logic`, `v7.9: ORDERS`, `INTERFACE — browser only`, `v7.9: PLAYING ONLINE`, `BOOT — browser only, runs at load`. **The banners appear more than once in `data.js`** (inside a long explanatory comment), so take the LAST occurrence before the real code, and **prove the boundaries by diffing the `orders.js` slice out of the HTML against the one out of `worker.js`: they must be identical.**
 
 ## Standing rules (Nabeel)
@@ -74,6 +74,27 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v13.5** — YOUR GAME ON EVERY DEVICE. Nabeel asked on 1 Jan 2027 how to move saves without copying them, and picked "Sign in with Google".
+
+- **New source files**: `src/sync.js` (browser, after net.js) and `src/account.js` (server, after worker.js). `worker.js` now has two Durable Object classes:
+  `World` and `Account`. `wrangler.toml` gained the `ACCOUNT` binding, migration `v2` and `GOOGLE_CLIENT_ID`. **Never remove or rename a migration.**
+  Cloudflare refuses a new migration on a branch build (error 10211), so PR 31's Cloudflare check was red by design. Only the deploy from main applies it, and
+  the server cannot be rolled back past it.
+- **Signing in.** Google refuses to run inside an app window, and the Android app is one. So the game makes a secret, opens `/api/auth/start?c=<hash of it>`
+  in the real browser, and polls `/api/auth/take` with the secret. The app already sends outside links to the browser, so it needs no new APK.
+- **No client secret exists.** Google is asked for an ID token only (`response_type=id_token`), checked on the server against Google's public keys.
+  The redirect address registered with Google is `https://nabeel-personal-project.iqbalnabeel-bca.workers.dev/api/auth/back`.
+- **The four figures** on both screens are there so a sign-in link sent by a stranger gives itself away.
+- **What is kept**: the solo save, the seat tokens of shared worlds, and hashes of the devices' keys. Not the email. "Delete the online copy" removes all of it.
+- **The rule for two different games: the newest always wins** (Nabeel, 1 Jan 2027). Newest means the latest ORDER. The server decides, from how long ago the
+  device says it was, so a wrong clock does not matter. `rev` counts copies, `act` is the last one that held orders. `saveGame(1)` means only the clock moved,
+  which never beats an order. An empty slot never beats a game being played. An open game looks for a newer one every 30 seconds, because otherwise one
+  tap on a stale screen would be "the newest".
+- **Every write of the solo save must call `syncMark`**, or the other devices never hear of it. `saveGame` and `clearSave` do.
+- **Bug fixed on the way**: a shared world that ended used to delete the player's own solo save. The list of shared worlds now holds 30, not 12.
+- Test: `tools/v135-sync-ui.js`, on Cloudflare's local runtime with a stand-in for Google. Real Google sign-in can only be tried once it is live.
+- The rules are untouched: `server/rules.mjs` differs from v13.4 by the version and the help text.
+
 **v13.4** — THE FOUR BALANCE PICKS. Nabeel picked them on 24 Dec 2026 and asked for the build on 31 Dec. Numbers: Notion, "BALANCE — tweaks picked for the next build".
 
 - **Siege engines do double damage when they attack a city** (`SIEGE_CITY`, data.js; `siegeHit`, rules.js). Attackers only. `assaultOn(cell,defender)`

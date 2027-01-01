@@ -1,6 +1,6 @@
 # Age of Crowns
 
-A medieval strategy game of world conquest, built to be played on a phone. One HTML file, no install, no account.
+A medieval strategy game of world conquest, built to be played on a phone. One HTML file, no install, no account needed.
 
 **Play:** https://iqbalnabeel-cmd.github.io/age-of-crowns/
 
@@ -22,6 +22,7 @@ country, projected from actual coordinates. Hold 30 cities to win.
 - **Rivers, roads and nine kinds of ground**, all of which change how far and how fast you march.
 - **A navy** of three ships that can blockade and bombard, but never capture, because ships do
   not hold ground.
+- **Your game on every device**, if you choose to sign in with Google.
 - **Multiplayer** on a Cloudflare Worker: a world code, one server clock, all 8 crowns.
 
 ## The files in here
