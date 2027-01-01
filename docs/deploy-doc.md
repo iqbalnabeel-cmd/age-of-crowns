@@ -78,6 +78,8 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 
 - **New source files**: `src/sync.js` (browser, after net.js) and `src/account.js` (server, after worker.js). `worker.js` now has two Durable Object classes:
   `World` and `Account`. `wrangler.toml` gained the `ACCOUNT` binding, migration `v2` and `GOOGLE_CLIENT_ID`. **Never remove or rename a migration.**
+  Cloudflare refuses a new migration on a branch build (error 10211), so PR 31's Cloudflare check was red by design. Only the deploy from main applies it, and
+  the server cannot be rolled back past it.
 - **Signing in.** Google refuses to run inside an app window, and the Android app is one. So the game makes a secret, opens `/api/auth/start?c=<hash of it>`
   in the real browser, and polls `/api/auth/take` with the secret. The app already sends outside links to the browser, so it needs no new APK.
 - **No client secret exists.** Google is asked for an ID token only (`response_type=id_token`), checked on the server against Google's public keys.

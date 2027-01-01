@@ -89,9 +89,8 @@ async function main() {
   await js(`document.body.insertAdjacentHTML('beforeend','<a id="outLink" style="position:fixed;left:20px;top:40%;z-index:99999;padding:30px;background:#fff" href="https://nabeel-personal-project.iqbalnabeel-bca.workers.dev/api/auth/back">out</a>')`);
   await tap('#outLink'); await sleep(4000);
   say(!inFront(), 'a sign-in link opens outside the app', sh('dumpsys activity activities | grep ResumedActivity').slice(0, 120)); shot('browser');
-  launch(); await sleep(1500);
-  say(inFront() && await js(`!!G&&!!document.getElementById('outLink')`), 'and the same game is still there on the way back');
-  await js(`document.getElementById('outLink').remove()`);
+  launch();                    // Chrome's first start keeps the emulator busy, so give the page time to answer
+  say(await until(`(()=>{const l=document.getElementById('outLink');if(l)l.remove();return !!G&&!!l;})()`) && inFront(), 'and the same game is still there on the way back');
 
   sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); await sleep(3000);
   say(await until(`innerWidth>innerHeight && !!G`, 8), 'turning the phone keeps the game running', await js('innerWidth+"x"+innerHeight')); shot('sideways');
