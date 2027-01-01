@@ -86,8 +86,10 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
   The redirect address registered with Google is `https://nabeel-personal-project.iqbalnabeel-bca.workers.dev/api/auth/back`.
 - **The four figures** on both screens are there so a sign-in link sent by a stranger gives itself away.
 - **What is kept**: the solo save, the seat tokens of shared worlds, and hashes of the devices' keys. Not the email. "Delete the online copy" removes all of it.
-- **The rule for two different games**: the server counts copies (`rev`) and remembers the last one that held orders (`act`). One game follows the other
-  unless orders were given on both, and then the player is asked. `saveGame(1)` means only the clock moved, which never causes a question.
+- **The rule for two different games: the newest always wins** (Nabeel, 1 Jan 2027). Newest means the latest ORDER. The server decides, from how long ago the
+  device says it was, so a wrong clock does not matter. `rev` counts copies, `act` is the last one that held orders. `saveGame(1)` means only the clock moved,
+  which never beats an order. An empty slot never beats a game being played. An open game looks for a newer one every 30 seconds, because otherwise one
+  tap on a stale screen would be "the newest".
 - **Every write of the solo save must call `syncMark`**, or the other devices never hear of it. `saveGame` and `clearSave` do.
 - **Bug fixed on the way**: a shared world that ended used to delete the player's own solo save. The list of shared worlds now holds 30, not 12.
 - Test: `tools/v135-sync-ui.js`, on Cloudflare's local runtime with a stand-in for Google. Real Google sign-in can only be tried once it is live.
