@@ -74,6 +74,20 @@ Product Roadmap / Age of Crowns          39f7af6e-5d2c-80fe-82a8-c47004d9d1b2
 **Age of Crowns is the only row in the Product Roadmap database** and that is fine: his Claude project houses every game he builds, so the second game becomes the second row. Its Objective and Risk Assessment are in his words; Scope, Timeline and the Date were stale template leftovers and were filled in on 11 Nov. **Do not rewrite his Objective.**
 
 ## Current build
+**v13.6** — THE SHIPS, REDRAWN. Nabeel picked "Redraw the ships" on 2 Jan 2027. Built on v13.4: v13.5 (save sync, PR 31) was still waiting when this was made, so the number skips it.
+
+- **Each ship has a drawing of its own** in `UNITFIG` (data.js, "THE SHIPS, REDRAWN"): `ship_galley`, `ship_archer`, `ship_fire`, and `ship_cog` for soldiers at sea
+  with no warship. Before, one small boat stood for all of them. `ship` on its own is the War Galley (dock, market, Seamanship, Admiral).
+- **On the map** (`fleetArt`, ui.js) your own fleet is drawn as its commonest ship, the better one on a tie. **A foreign fleet is always a War Galley**, because its
+  card gives only its size and the picture must not say more. Ships are about the size of soldiers now, and only a chosen fleet has a ring.
+- The Sea tab, the training list and the fleet card show the ships too. The small 16x16 list icons (`ICON`) are still the old ones.
+- **The v9.2 shading is gone**: `ART`, `shadeArt`, `groundPlate`, `artLitReady` and the gradients in `shell-head.html`. Nothing else used them.
+- Drawing only: `server/rules.mjs` differs from v13.4 by drawings and the version line.
+- **Speed**: fleets off the screen are no longer drawn, as armies have not been since v10.3. With 40 fleets at 4x slowdown a repaint takes about 18ms close in against 37,
+  24 against 43 at middle zoom, and 55 against 40 with the whole world on screen. Not tried on a real phone.
+- `v105-cities` has a speed bar that can miss when other tests run beside it. Run it alone.
+- Test: `tools/v136-ships-ui.js`. Two checks in `tools/v92-ui.js` asked for the old shading: one is gone and one now asks for the drawing.
+
 **v13.4** — THE FOUR BALANCE PICKS. Nabeel picked them on 24 Dec 2026 and asked for the build on 31 Dec. Numbers: Notion, "BALANCE — tweaks picked for the next build".
 
 - **Siege engines do double damage when they attack a city** (`SIEGE_CITY`, data.js; `siegeHit`, rules.js). Attackers only. `assaultOn(cell,defender)`
@@ -628,6 +642,7 @@ Both the download button and its dropdown answer **"This file type cannot be ope
 | v8.9 | **The free lords.** Eleven free cities were falling on day one. Every grey city becomes a small state: walls from the first morning, a garrison sized to its income, levies holding its own country | v8.9 — the free lords |
 | v9.0 | **The win line, measured.** 48 of 80 had quietly stopped being reachable. It becomes 30, stored per world and packed into the save. The parked crown-scaling question answered: it did not need to scale, it needed to be lower | v9.0 — the win line |
 | v9.1 | **The shared-worlds lobby.** Multiplayer had had no shell since v7.9. A full lobby screen with My Worlds, Join and New, cards that say what the world did while you were away, every number of which was already on the wire and never read | v9.1 — the shared-worlds lobby |
+| v13.6 | **The ships, redrawn.** War Galley, Archer Galley, Fire Galley and soldiers at sea each have a drawing of their own. Drawing only | Nabeel, 2 Jan |
 | v13.3 | **The cities as small towns.** Houses, a keep for a capital, and the real walls. Also the gold building ring and red tags near ships fixed | Nabeel, 31 Dec |
 | v13.2 | **The soldiers, redrawn.** All 23 land units have a drawing of their own, with real horses, a camel, an elephant and a cannon. Drawing only | Nabeel, 30 Dec |
 | v13.1 | **The drawn map.** Shallow seas, winding rivers, real mountains and forests, finer borders, and a sharp map on laptops. Drawing only | Nabeel, 30 Dec |
@@ -1472,7 +1487,7 @@ Measured per frame on a 390×844 phone (`tools/v92-zoombench.js`): viewBox alone
 `CHIPTH` 500 → **280**. The rule (zoomed out one total, zoomed in one chip per type) has been right since v5.6. 500 of a 1750-wide world is 28% of the map, which on a phone is a dozen provinces. This is the second time he reported it; the first time the rule was checked and the threshold was not.
 
 ### The unit art, and the zoom gate
-**Replaced in v13.2 for every land unit; only the ship still uses this. The zoom gate is gone.**
+**All gone: replaced in v13.2 for the soldiers and in v13.6 for the ships. Kept here as history.**
 `art/` is now folded into `src/data.js`: `shadeArt`, `shadeAll`, `groundPlate`, and `ART_LIT`/`TIERART_LIT` built lazily by `artLitReady()` so the server never pays for them.
 
 - **The shared gradients are STATIC MARKUP** in `shell-head.html` at the top of `<body>`, in their own 0×0 `<svg id="artdefs">`. An SVG id is document-global, so a `<defs>` per figure means a hundred duplicate ids; and `#map` is rebuilt by `innerHTML` on every repaint, so anything inside it is thrown away.
